@@ -18,8 +18,13 @@ function useActiveSection() {
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
     let frame = 0;
+    // After a nav click the clicked link stays active until scrolling settles, so the
+    // smooth scroll past other sections doesn't flicker their links on the way.
+    let pinned = false;
+    let idle = 0;
     const update = () => {
       frame = 0;
+      if (pinned) return;
       const headerH = document.getElementById("top")?.offsetHeight ?? 0;
       const line = headerH + (innerHeight - headerH) * 0.3;
       const box = (sel: string) => document.querySelector(sel)?.getBoundingClientRect();
@@ -34,12 +39,28 @@ function useActiveSection() {
       setActive(hit?.[0] ?? null);
     };
     const schedule = () => {
+      if (pinned) {
+        clearTimeout(idle);
+        idle = window.setTimeout(() => {
+          pinned = false;
+          schedule();
+        }, 180);
+        return;
+      }
       if (!frame) frame = requestAnimationFrame(update);
     };
     const click = (e: MouseEvent) => {
       const a = (e.target as Element).closest<HTMLAnchorElement>("a[href^='#']");
       const href = a?.getAttribute("href");
-      if (href && nav.some((n) => n.href === href)) setActive(href);
+      if (href && nav.some((n) => n.href === href)) {
+        setActive(href);
+        pinned = true;
+        clearTimeout(idle);
+        idle = window.setTimeout(() => {
+          pinned = false;
+          schedule();
+        }, 1200); // released earlier by the scroll idle timer once the smooth scroll ends
+      }
     };
     update();
     addEventListener("scroll", schedule, { passive: true });
@@ -49,6 +70,7 @@ function useActiveSection() {
     ro.observe(document.body);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(idle);
       removeEventListener("scroll", schedule);
       removeEventListener("resize", schedule);
       document.removeEventListener("click", click);
