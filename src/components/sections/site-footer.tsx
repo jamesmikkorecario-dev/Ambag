@@ -8,28 +8,30 @@ import { reveal } from "./reveal";
 
 export function SiteFooter() {
   return (
-    <footer className="mx-auto max-w-6xl px-5 pt-10 pb-12 sm:px-6 lg:px-8">
-      <motion.div {...reveal()} className="flex flex-col gap-6 border-t border-dashed border-border pt-10 md:flex-row md:items-center md:justify-between">
-        <a href="#" className="flex min-h-11 items-center gap-2.5 text-lg font-extrabold tracking-tight">
-          <LogoMark variant="tile" size={32} />
-          {site.name}
-        </a>
-        <nav aria-label="Footer">
-          <ul className="flex flex-wrap gap-x-6 gap-y-1">
-            {footer.links.map((l) => (
-              <li key={l.href}>
-                <a href={l.href} className="inline-flex min-h-11 items-center text-sm font-semibold hover:text-accent">
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </motion.div>
-      <motion.div {...reveal(1)} className="mt-6 flex items-center gap-3">
-        <Mascot pose="idle" size={40} animated={false} className="shrink-0" />
-        <p className="max-w-[65ch] text-sm text-muted-foreground">{footer.note}</p>
-      </motion.div>
+    <footer className="mx-auto max-w-6xl px-3 pt-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
+      <div className="neu-raised flex flex-col gap-6 rounded-[1.75rem] p-5 sm:p-8">
+        <motion.div {...reveal()} className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+          <a href="#" className="flex min-h-11 items-center gap-2.5 text-lg font-extrabold tracking-tight">
+            <LogoMark variant="tile" size={40} className="overflow-hidden rounded-[0.875rem]" />
+            {site.name}
+          </a>
+          <nav aria-label="Footer">
+            <ul className="grid grid-cols-2 gap-2 md:flex md:gap-1">
+              {footer.links.map((l) => (
+                <li key={l.href}>
+                  <a href={l.href} className="neu-item flex min-h-11 items-center justify-center rounded-[0.875rem] px-4 text-center text-sm font-semibold hover:text-accent">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </motion.div>
+        <motion.div {...reveal(1)} className="flex items-center gap-4 border-t border-dashed border-border pt-6">
+          <Mascot pose="idle" size={48} animated={false} className="shrink-0" />
+          <p className="max-w-[65ch] text-sm text-muted-foreground">{footer.note}</p>
+        </motion.div>
+      </div>
     </footer>
   );
 }

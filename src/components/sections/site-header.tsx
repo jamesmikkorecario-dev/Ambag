@@ -11,7 +11,7 @@ import { SlidingIndicator } from "@/components/ui/sliding-indicator";
 import { cta, nav, site } from "@/lib/content";
 import { easeOut } from "@/lib/motion";
 
-const linkClass = "neu-item relative isolate flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-semibold hover:text-accent aria-[current=location]:text-accent";
+const linkClass = "neu-item relative isolate flex min-h-11 items-center whitespace-nowrap rounded-[0.875rem] px-3.5 text-sm font-semibold hover:text-accent aria-[current=location]:text-accent";
 
 /** Which nav section holds the read line. "How it works" spans its heading through the whole story. */
 function useActiveSection() {
@@ -118,11 +118,11 @@ export function SiteHeader() {
       <div className="relative mx-auto flex h-full max-w-6xl items-center">
         <div className="relative w-full">
           {/* One elevation at a time: resting and scrolled layers cross-fade by opacity only, never box-shadow. */}
-          <span aria-hidden data-on={scrolled || undefined} className="neu-raised-sm pointer-events-none absolute inset-0 rounded-full transition-opacity duration-200 ease-out data-on:opacity-0" />
-          <span aria-hidden data-on={scrolled || undefined} className="neu-raised pointer-events-none absolute inset-0 rounded-full opacity-0 transition-opacity duration-200 ease-out data-on:opacity-100" />
-        <div className="relative flex h-14 w-full items-center justify-between gap-2 rounded-full px-1.5 md:pr-2 md:pl-2.5">
-          <a href="#top" className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-full pr-2">
-            <LogoMark variant="tile" size={40} />
+          <span aria-hidden data-on={scrolled || undefined} className="neu-raised-sm pointer-events-none absolute inset-0 rounded-[1.375rem] transition-opacity duration-200 ease-out data-on:opacity-0" />
+          <span aria-hidden data-on={scrolled || undefined} className="neu-raised pointer-events-none absolute inset-0 rounded-[1.375rem] opacity-0 transition-opacity duration-200 ease-out data-on:opacity-100" />
+        <div className="relative flex h-16 w-full items-center justify-between gap-2 rounded-[1.375rem] p-2">
+          <a href="#top" className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-[0.875rem] pr-2">
+            <LogoMark variant="tile" size={40} className="overflow-hidden rounded-[0.875rem]" />
             <span className="text-lg font-extrabold tracking-tight max-[379px]:sr-only">{site.name}</span>
           </a>
 
@@ -143,7 +143,7 @@ export function SiteHeader() {
               <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
               {open ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
             </button>
-            <ButtonLink href={cta.href} size="sm" className="min-h-11! px-3! text-[13px]! min-[380px]:px-4! min-[380px]:text-sm!">
+            <ButtonLink href={cta.href} size="sm" className="min-h-11! rounded-[0.875rem]! px-3! text-[13px]! min-[380px]:px-4! min-[380px]:text-sm!">
               {cta.label}
             </ButtonLink>
           </div>
@@ -158,9 +158,9 @@ export function SiteHeader() {
               aria-label="Main"
               data-lenis-prevent
               exit={{ opacity: 0, filter: "blur(4px)", transition: { duration: 0.15, ease: easeOut } }}
-              className="neu-raised absolute inset-x-0 top-[calc(100%-0.5rem)] flex flex-col gap-1 rounded-3xl p-2 md:hidden"
+              className="neu-raised absolute inset-x-0 top-[calc(100%-0.5rem)] flex flex-col gap-1 rounded-[1.375rem] p-2 md:hidden"
             >
-              {links("neu-item relative isolate flex min-h-12 items-center whitespace-nowrap rounded-2xl px-4 font-semibold hover:text-accent aria-[current=location]:text-accent", "nav-indicator-mobile", close)}
+              {links("neu-item relative isolate flex min-h-12 items-center whitespace-nowrap rounded-[0.875rem] px-4 font-semibold hover:text-accent aria-[current=location]:text-accent", "nav-indicator-mobile", close)}
             </motion.nav>
           )}
         </AnimatePresence>
