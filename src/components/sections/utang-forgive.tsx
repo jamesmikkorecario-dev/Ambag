@@ -60,7 +60,7 @@ export function UtangForgive({
             </Button>
             <button
               type="button"
-              className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-danger px-5 text-[15px] font-semibold text-background active:scale-[var(--press-scale)]"
+              className="btn-danger inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-2xl px-5 text-[15px] font-semibold"
               onClick={() => {
                 setConfirming(false);
                 onForgive(row);

@@ -21,6 +21,9 @@
   --accent-solid-foreground: light-dark(#ffffff, #1f1610);
   --success: light-dark(#276b43, #7fcf9b);
   --danger: light-dark(#9c3a12, #ff9b78);
+  --danger-solid-from: light-dark(#b03a1a, #ff9b78);
+  --danger-solid-to: light-dark(#8e2c10, #f07f5a);
+  --danger-solid-foreground: light-dark(#ffffff, #1f1610);
   --screen: light-dark(#f7f1ea, #1f1914);
   --device: light-dark(#2a1f17, #120e0b);
 
@@ -35,6 +38,7 @@
   --neu-raised-sm: 3px 3px 8px var(--shade), -3px -3px 8px var(--highlight);
   --neu-inset: inset 2px 2px 5px var(--shade), inset -2px -2px 5px var(--highlight);
   --neu-accent: 5px 5px 12px light-dark(rgb(163 61 18 / 0.34), rgb(0 0 0 / 0.5)), -5px -5px 12px var(--highlight);
+  --neu-danger: 5px 5px 12px light-dark(rgb(142 44 16 / 0.32), rgb(0 0 0 / 0.5)), -5px -5px 12px var(--highlight);
 
   /* Motion tokens, mirrored in src/lib/motion.ts. UI motion stays <= 400 ms. */
   --dur-fast: 100ms;
@@ -195,6 +199,31 @@ p { text-wrap-style: pretty; }
   &:active::after { opacity: 1; }
 }
 
+/* Destructive confirm: same neumorphic construction as btn-accent, in the danger palette. */
+@utility btn-danger {
+  position: relative;
+  isolation: isolate;
+  color: var(--danger-solid-foreground);
+  background: linear-gradient(160deg in oklab, var(--danger-solid-from), var(--danger-solid-to));
+  box-shadow: inset 1px 1px 1px rgb(255 255 255 / 0.3), inset -1px -1px 2px rgb(0 0 0 / 0.14);
+  transition: scale var(--dur-base) var(--ease-out);
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+  &::before { box-shadow: var(--neu-danger); }
+  &::after { box-shadow: inset 3px 3px 6px rgb(0 0 0 / 0.3), inset -2px -2px 5px rgb(255 255 255 / 0.16); opacity: 0; }
+  &:active { scale: var(--press-scale); }
+  &:active::before { opacity: 0.35; }
+  &:active::after { opacity: 1; }
+}
+
 /*
  * Item inside a group that shows its selection with a shared sliding indicator (see ui/sliding-indicator.tsx):
  * flat, press feedback only. The indicator (a `neu-indicator` element) slides between items.
@@ -209,7 +238,7 @@ p { text-wrap-style: pretty; }
 
 /* Windows high contrast: shadows vanish, so draw real edges. */
 @media (forced-colors: active) {
-  .neu-raised, .neu-raised-sm, .neu-inset, .neu-pressable, .neu-ghost, .neu-indicator, .btn-accent { border: 1px solid CanvasText; }
+  .neu-raised, .neu-raised-sm, .neu-inset, .neu-pressable, .neu-ghost, .neu-indicator, .btn-accent, .btn-danger { border: 1px solid CanvasText; }
 }
 
 /* ---------- Lenis smooth scroll (see src/components/smooth-scroll.tsx) ---------- */
