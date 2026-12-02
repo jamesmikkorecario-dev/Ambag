@@ -57,7 +57,7 @@ export function StoryHero() {
           </li>
         ))}
       </motion.ul>
-      <Mascot pose="wave" size={72} className="pointer-events-none size-[72px] shrink-0 self-start sm:hidden" />
+      <Mascot pose="wave" size={140} className="pointer-events-none mx-auto my-8 size-[120px] shrink-0 min-[360px]:size-[140px] sm:hidden" />
     </div>
   );
 }

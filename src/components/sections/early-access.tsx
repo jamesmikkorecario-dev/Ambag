@@ -24,7 +24,9 @@ export function EarlyAccess() {
         <motion.p {...reveal(1)} className="mt-4 max-w-[46ch] text-[1.0625rem] text-muted-foreground">
           {earlyAccess.body}
         </motion.p>
-        <Mascot pose="wave" size={240} className="pointer-events-none my-auto hidden pt-8 lg:block" />
+        <div className="mt-8 hidden flex-1 place-items-center lg:grid">
+          <Mascot pose="wave" size={260} className="pointer-events-none size-[200px] xl:size-[260px]" />
+        </div>
       </div>
       <motion.div {...reveal(1)} className="min-w-0">
         <EarlyForm />
