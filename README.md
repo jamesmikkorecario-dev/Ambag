@@ -1,17 +1,31 @@
-# Orbit — 3D landing page mockup
+# Ambag: landing page mockup
 
-A design mockup of a product landing page with an interactive 3D hero. "Orbit" and all copy are placeholders.
+Design mockup of a landing page for Ambag, a fictional group expense splitter for Filipino barkadas and org events (GCash and Maya settle-ups, receipt scanning, an utang tracker). The hero and chapters walk through the app with a 3D phone that follows scroll. All data is mock.
 
-Stack (same as the portfolio): Next.js 16.4.6 (App Router), React 19.3, TypeScript, Tailwind CSS 4.3.3 (Turbopack loader), Motion, next-themes, lucide-react, ESLint, Playwright + axe. 3D: three.js 0.187 with @react-three/fiber 9.8.
+![Desktop landing page](test-results/screens/1440x900.png)
+
+The screenshot is written by `npm run test:e2e`. Run the suite once before expecting the file to exist.
+
+## Quick start
+
+Requires Node.js 20 or later.
 
 ```bash
 npm install
 npm run dev          # http://localhost:3000
-npm run lint
-npm run typecheck
-npm run test:e2e     # builds and serves production on port 3400
 ```
 
-- The hero scene (`src/components/hero-scene.tsx`) loads client-side only; a surface-coloured placeholder holds its space while three.js loads and when WebGL is unavailable.
-- Reduced motion: the scene renders once and stays still.
-- Light/dark follow the device; the header toggle stores a manual choice.
+## Scripts
+
+- `npm run dev`: development server
+- `npm run build`: production build
+- `npm run lint`: ESLint
+- `npm run typecheck`: Next typegen and `tsc --noEmit`
+- `npm run test:e2e`: build, serve on port 3400, run Playwright (desktop and mobile)
+
+## Documentation
+
+- [docs/README.md](docs/README.md): full project guide, architecture, testing, and how to change copy or add sections
+- [docs/DESIGN.md](docs/DESIGN.md): design system
+- [docs/AI_GUIDE.md](docs/AI_GUIDE.md): working with AI models and agents
+- [docs/CLAUDE.md](docs/CLAUDE.md): project rules for Claude Code

@@ -1,0 +1,172 @@
+# Ambag: landing page mockup
+
+Ambag is a fictional group expense splitter for Filipino barkadas and org events. It handles GCash and Maya settle-ups, receipt scanning, and an "utang tracker" with gentle reminders. This repository is a design mockup of its single landing page (`/`), with a pinned 3D phone that walks through the product as you scroll.
+
+Disclaimer: Ambag is fictional. All names, amounts, receipts, and quotes are mock data. GCash and Maya appear as plain text only. There are no real logos, no backend, no accounts, and nothing is stored in the browser (no `localStorage`, no cookies, no network calls from the forms).
+
+## Stack
+
+- Next.js 16.4 (App Router), React 19.3, TypeScript
+- Tailwind CSS 4.3 with `@tailwindcss/turbopack`
+- `motion` 14 (import from `motion/react`) for animation
+- next-themes for light and dark mode
+- lucide-react for icons
+- three.js 0.187 and @react-three/fiber 9.8 for the 3D phone
+- Playwright and @axe-core/playwright for end-to-end and accessibility tests
+- Fonts: Schibsted Grotesk (sans) and IBM Plex Mono (mono), loaded through `next/font`
+
+## Getting started
+
+Requirements: Node.js 20 or later, npm.
+
+```bash
+npm install
+npm run dev          # http://localhost:3000
+```
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Next.js dev server with hot reload. |
+| `npm run build` | Production build. |
+| `npm run start` | Serves the last production build. |
+| `npm run lint` | ESLint (`eslint-config-next`). |
+| `npm run typecheck` | `next typegen && tsc --noEmit`. |
+| `npm run test:e2e` | Builds, serves production on port 3400, and runs Playwright. |
+
+`test:e2e` runs two projects: `desktop` (Desktop Chrome at 1440×900) and `mobile` (Pixel 7). Set `PLAYWRIGHT_BASE_URL` to test a deployed site; the local server is then not started. Responsive screenshots are written to `test-results/screens/`. Playwright traces go to `test-results/e2e/`.
+
+## Project structure
+
+```
+src/
+  app/
+    layout.tsx              Root layout: fonts, metadata, ThemeProvider
+    page.tsx                Page composition (the only route)
+    globals.css             Design tokens, neumorphic utilities, base styles
+  components/
+    theme-provider.tsx      next-themes wrapper
+    ui/                     Primitives: button.tsx, field.tsx, segmented.tsx
+    sections/               One file per page section
+      site-header.tsx       Sticky header, nav, menu, theme toggle, CTA
+      story.tsx             Hero + four scroll chapters + progress rail + callouts
+      story-*.tsx           Story helpers (added as needed)
+      org-features.tsx      Feature cards with detail dialogs
+      utang-tracker.tsx     Owed/owing tabs, reminders, forgive flow
+      early-access.tsx      Two-step waitlist form
+      site-footer.tsx       Footer links and note
+    scene/
+      story-canvas.tsx      Client-only 3D phone, driven by scroll progress
+  lib/
+    content.ts              All copy, demo data, STOPS, formatPeso
+    motion.ts               Motion tokens (duration, easeOut, springs, exit)
+    story.tsx               StoryProvider and useStory (scroll progress)
+docs/
+  DESIGN.md                 Design system (tokens, components, motion, layout, 3D)
+  README.md                 This file
+  AI_GUIDE.md               Working with AI models and agents
+  CLAUDE.md                 Project rules for Claude Code (imported by root CLAUDE.md)
+e2e/                        Playwright specs
+playwright.config.ts
+```
+
+## Architecture
+
+### Page composition
+
+`src/app/page.tsx` renders, in order:
+
+1. `SiteHeader`, sticky, outside `<main>`
+2. `<main>` containing `Story`, `OrgFeatures`, `UtangTracker`, `EarlyAccess`
+3. `SiteFooter`
+
+Each section lives in its own file and keeps its exported name. The section files are independent, so they can be changed in parallel.
+
+### Scroll story and the 3D phone
+
+`StoryProvider` (`src/lib/story.tsx`) wraps the hero and the four chapters in a `<div data-story>`. It uses `useScroll` with the offset `["start start", "end end"]` to produce a `progress` MotionValue from 0 to 1 across the wrapper.
+
+- Stops are `STOPS = ["overview", "add", "scan", "settle", "utang"]` (`src/lib/content.ts`). Stop `i` sits at progress `i / 4`.
+- `progress` is read inside the scene's `useFrame`, so scrolling never re-renders React for the 3D phone.
+- `stop` is React state. It updates only when the nearest stop changes. The progress rail and the active chapter use it.
+
+Data flow:
+
+```
+native scroll
+  -> useScroll (inside StoryProvider) -> progress: MotionValue<number>
+       -> StoryCanvas: useFrame reads progress, eases the phone pose, crossfades screens
+       -> useMotionValueEvent -> stop (React state)
+            -> progress rail (aria-current="step") and callout cards
+```
+
+`StoryCanvas` (`src/components/scene/story-canvas.tsx`) is loaded with `next/dynamic` and `ssr: false`. Until three.js loads, and when WebGL is unavailable, a surface-coloured placeholder holds the space. The phone is built in code (no GLTF): a rounded body from `ExtrudeGeometry`, a screen plane with a `CanvasTexture` drawn from `screens` in `content.ts`, a camera island, and side buttons. Pixel ratio is capped at 1 to 1.5 (2 on desktop). There is no post-processing. Rendering pauses off-screen. With reduced motion, the phone holds one still pose per stop and crossfades screens.
+
+### Copy and data
+
+Every string on the page and all demo data live in `src/lib/content.ts`. Components import from it and never hardcode copy. The e2e tests assert on these exact strings, so a copy change touches `content.ts` and `e2e/` together.
+
+`formatPeso` and `formatPesoCents` (`en-PH`, PHP) format amounts. Use them for every peso value.
+
+### Styling and motion
+
+- `src/app/globals.css` defines semantic tokens (`--background`, `--foreground`, `--muted-foreground`, `--accent`, `--success`, `--danger`, `--border`, `--screen`, `--device`). They use `light-dark()`, so the device preference applies by default. A `.light` or `.dark` class on `<html>` overrides it. Components use the Tailwind names (`bg-background`, `text-accent`), never raw hex.
+- Neumorphic utilities: `neu-raised`, `neu-raised-sm`, `neu-inset`, `neu-pressable`, and `btn-accent` (the primary fill).
+- Motion tokens are mirrored in CSS (`--dur-fast/base/slow`, `--ease-out`, `--press-scale`) and in `src/lib/motion.ts` (`duration`, `easeOut`, `spring`, `softSpring`, `exit`).
+
+The full rules are in `docs/DESIGN.md`.
+
+## Design system
+
+[`docs/DESIGN.md`](DESIGN.md) is the reference: palette and contrast, typography, elevation, components, motion rules, responsive layout, and the 3D phone spec. Read it before changing any visual decision.
+
+## Accessibility and responsive guarantees
+
+Target: WCAG 2.2 AA in light and dark.
+
+- axe runs in the e2e suite on the page in both themes.
+- No horizontal scroll from 320px up, and on short landscape phones (844×390). The check is `document.documentElement.scrollWidth <= innerWidth`.
+- Touch targets are at least 44px.
+- Hover styles apply only inside `@media (hover: hover)`. Tailwind's `hover:` variant already does this.
+- Heights use `svh` and `dvh`, not `vh`.
+- `prefers-reduced-motion` turns movement into fades and holds the 3D phone still per stop.
+- Visible focus rings come from a global `:focus-visible` style.
+- Status is never shown by colour alone. Amounts pair colour with `+` or `−`, and feedback uses text.
+- Forced-colors mode (Windows high contrast) gets real 1px borders in place of shadows.
+- Form errors name the field, set `aria-invalid`, link through `aria-describedby`, and move focus to the first invalid field.
+
+## Testing
+
+Specs are in `e2e/` and run against a production build:
+
+- `landing`: page renders, header, CTA, sections present
+- `story`: progress rail, `aria-current`, chapter anchors, canvas wrapper
+- `interactions`: org detail dialogs, utang tabs and reminders, forgive flow, early-access form
+- `responsive`: no horizontal scroll at each width, screenshots to `test-results/screens/`
+
+Run `npm run test:e2e`. To run one spec, pass its path, for example `npx playwright test e2e/story.spec.ts`.
+
+## Changing copy
+
+1. Edit the string in `src/lib/content.ts`. Keep the sentence case and the "you" voice.
+2. Search `e2e/` for the old string and update the assertion.
+3. Run `npm run test:e2e`.
+
+## Adding a section
+
+1. Create `src/components/sections/<name>.tsx` and export one component.
+2. Put its copy in `src/lib/content.ts`.
+3. Import and place it in `src/app/page.tsx`.
+4. Give it an `id` and an `h2` label, and add it to `nav` in `content.ts` if it needs a header link.
+5. Use the primitives in `src/components/ui/` and the tokens in `globals.css`.
+6. Add an e2e assertion for the section.
+
+## Known limitations
+
+- Mockup only. No backend, no accounts, no real payments or GCash/Maya integration.
+- The early-access form and the utang forgive flow are visual. Nothing is sent or saved.
+- Demo data is fixed in `content.ts`.
+- The 3D phone needs WebGL. Without it the placeholder shows and the page still works.
+- The phone is drawn in code, not from a model, so its look is approximate.
+- Tests run in Chromium only (desktop and Pixel 7 emulation). Safari and Firefox are not covered.

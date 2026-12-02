@@ -1,0 +1,71 @@
+# Ambag landing page: rules for Claude Code
+
+Ambag is a fictional group expense splitter. This repo is a Next.js 16 landing page mockup (App Router, React 19, TypeScript, Tailwind 4, `motion`, three.js via @react-three/fiber). Single route `/`. All data is mock.
+
+Read `docs/DESIGN.md` before any visual or motion change. It is the source of truth.
+
+## Commands
+
+- `npm run dev`: dev server on port 3000
+- `npm run lint`: ESLint
+- `npm run typecheck`: typegen and `tsc --noEmit`
+- `npm run build`: production build
+- `npm run test:e2e`: builds, serves on port 3400, runs Playwright (desktop and mobile)
+
+## Where things live
+
+- `src/app/page.tsx`: section order. Only `src/app` route is `/`.
+- `src/app/globals.css`: tokens (`light-dark()`), neumorphic utilities, motion CSS mirrors.
+- `src/lib/content.ts`: all copy, demo data, `STOPS`, `formatPeso`.
+- `src/lib/motion.ts`: `duration`, `easeOut`, `spring`, `softSpring`, `exit`.
+- `src/lib/story.tsx`: `StoryProvider`, `useStory()` (scroll `progress`, `stop`).
+- `src/components/ui/`: `Button`, `ButtonLink`, `Field`, `Segmented`.
+- `src/components/sections/`: one file per section, keep export names.
+- `src/components/scene/`: 3D phone, client-only, loaded with `next/dynamic`.
+- `e2e/`: Playwright specs. Assert on `content.ts` strings.
+
+## Conventions
+
+- Colours: semantic tokens only (`bg-background`, `text-foreground`, `text-muted-foreground`, `text-accent`, `text-success`, `text-danger`, `bg-screen`, `bg-device`, `border-border`). No raw hex in components.
+- Copy: import from `src/lib/content.ts`. Never hardcode a string a user reads.
+- Primitives: use `Button`, `ButtonLink`, `Field`, `Segmented` from `src/components/ui/`. Do not build a new button or input.
+- Surfaces: `neu-raised`, `neu-raised-sm`, `neu-inset`, `neu-pressable`, `btn-accent`.
+- Motion: durations and springs from `src/lib/motion.ts`; CSS from `--dur-*` and `--ease-out`. Max 400 ms for UI.
+- Animate `transform` and `opacity` only (plus `filter: blur` on short exits). Never `box-shadow`, `width`, `height`, `top`, or `transition: all`.
+- Reduced motion: movement becomes a fade. Use `useReducedMotion`, `motion-safe:`, or `motion-reduce:`.
+- Heights: `svh` or `dvh`, never `vh`.
+- Hover: Tailwind `hover:` only (it is gated to `@media (hover: hover)`).
+- Touch targets: at least 44px.
+- Sentence case for all UI text. Smart punctuation (’ “ ” — – …).
+- Amounts: `formatPeso` or `formatPesoCents`, with `tabular-nums`.
+- Status: never colour alone. Pair with a sign (`+` or `−`), an icon, or a label.
+- Forms: labels above inputs; validate on submit; errors name the fix; focus the first invalid field; primary action bottom-right, "Back" bottom-left.
+- Destructive actions: separate below a dashed divider, `danger` colour, with a confirm step that names the amount.
+- Body line length max 65ch (lede 46ch).
+- Imports: use the `@/` alias for `src/`.
+- Client components need `"use client"` at the top (story, scene, interactive sections).
+
+## Definition of done
+
+- The requested behaviour works end to end, in light and dark.
+- `npm run lint` and `npm run typecheck` pass.
+- `npm run test:e2e` passes, including axe, unless the change is docs-only.
+- No horizontal scroll at 320px or 844×390.
+- Keyboard works and focus is visible.
+- Copy is in `content.ts`, and e2e assertions match it.
+- No new dependency, unless the user approved it.
+- Changed files are only the ones the task owns.
+
+## Never
+
+- Never push, open a PR, deploy, or change production configuration without explicit approval.
+- Never add a dependency for a few lines of code.
+- Never use real GCash, Maya, or other brand logos. Text names only.
+- Never commit secrets, tokens, `.env` contents, or real personal data.
+- Never add `Co-Authored-By`, `Signed-off-by`, or "Generated with" lines naming an AI tool to a commit.
+- Never weaken a test or change behaviour just to make a check pass.
+- Never edit `docs/DESIGN.md` unless the task is a design-system change the user asked for.
+- Never run `git push --force`, `reset --hard`, or `clean -f` without explicit approval.
+- Never animate `box-shadow` or use `transition: all`.
+- Never call `setState` inside `useFrame`.
+- Never add a stub, placeholder, TODO, or no-op in place of a requested feature.
