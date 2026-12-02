@@ -226,11 +226,17 @@ export const utang = {
     { id: "andeng", name: "Andeng", group: "Jollibee run", amount: 274, via: "Maya" },
   ],
   empty: {
+    owedToYou: {
+      title: "No one owes you right now.",
+      body: "When you pay for the group, Ambag adds everyone's share here and can remind them for you.",
+    },
     youOwe: {
       title: "Nothing you owe. Nice.",
       body: "When a friend logs an expense you're part of, it shows up here with a one-tap GCash or Maya button.",
     },
   },
+  forgiveHeading: "Forgive an utang",
+  forgiveSelectLabel: "Who to forgive",
   remindLabel: (name: string) => `Send reminder to ${name}`,
   remindedNote: (name: string) => `You reminded ${name} today. You can send the next reminder tomorrow.`,
   sentStatus: (name: string) => `Reminder sent to ${name}.`,
