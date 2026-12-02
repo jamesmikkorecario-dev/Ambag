@@ -46,17 +46,15 @@ export function SiteHeader() {
 
   const close = () => setOpen(false);
 
-  // Return focus to the menu button whenever the open menu closes (Escape or link click).
-  const wasOpen = useRef(false);
-  useEffect(() => {
-    if (wasOpen.current && !open) button.current?.focus();
-    wasOpen.current = open;
-  }, [open]);
+  // Escape returns focus to the menu button; link clicks leave focus to the anchor navigation.
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") {
+        close();
+        button.current?.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);

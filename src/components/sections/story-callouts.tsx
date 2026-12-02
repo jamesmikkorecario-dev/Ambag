@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { STOPS, callouts } from "@/lib/content";
 import { duration, easeOut } from "@/lib/motion";
 import { useStory } from "@/lib/story";
@@ -19,19 +19,18 @@ const pos = [
 
 export function StoryCallouts() {
   const { stop } = useStory();
-  const reduce = useReducedMotion();
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       <AnimatePresence mode="popLayout">
         <motion.div
           key={stop}
           className="absolute inset-0"
-          initial={{ opacity: 0, y: reduce ? 0 : 8 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0, transition: { duration: duration.base, ease: easeOut } }}
           exit={{
             opacity: 0,
-            y: reduce ? 0 : -4,
-            filter: reduce ? "blur(0px)" : "blur(4px)",
+            y: -4,
+            filter: "blur(4px)",
             transition: { duration: 0.15, ease: easeOut },
           }}
         >

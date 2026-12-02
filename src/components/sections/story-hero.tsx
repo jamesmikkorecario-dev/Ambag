@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { Receipt } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { hero } from "@/lib/content";
@@ -14,10 +14,9 @@ const badges = [
 ];
 
 export function StoryHero() {
-  const reduce = useReducedMotion();
   // One-time staggered entrance in small groups; reduced motion = plain fade.
   const group = (i: number) => ({
-    initial: { opacity: 0, y: reduce ? 0 : 12 },
+    initial: { opacity: 0, y: 12 },
     animate: { opacity: 1, y: 0 },
     transition: { duration: duration.slow, ease: easeOut, delay: i * 0.06 },
   });

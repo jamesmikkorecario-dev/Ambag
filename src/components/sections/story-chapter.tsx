@@ -1,19 +1,18 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { Check } from "lucide-react";
 import type { chapters } from "@/lib/content";
 import { duration, easeOut } from "@/lib/motion";
 import { stopMin } from "./story-layout";
 
 export function StoryChapter({ chapter }: { chapter: (typeof chapters)[number] }) {
-  const reduce = useReducedMotion();
   return (
     <div className={`flex items-center py-6 ${stopMin}`}>
       <motion.article
         id={`chapter-${chapter.id}`}
         data-chapter={chapter.id}
-        initial={{ opacity: 0, y: reduce ? 0 : 16 }}
+        initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: duration.slow, ease: easeOut }}
