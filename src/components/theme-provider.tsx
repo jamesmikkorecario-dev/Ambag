@@ -21,7 +21,7 @@ export function ThemeToggle() {
       onClick={() => setTheme(dark ? "light" : "dark")}
       aria-label="Toggle dark theme"
       aria-pressed={dark}
-      className="grid size-10 place-items-center rounded-full border border-border hover:border-accent"
+      className="neu-pressable grid size-11 shrink-0 place-items-center rounded-full"
     >
       {/* Both icons render on the server; CSS picks one so there is no hydration mismatch. */}
       <Sun aria-hidden className="size-4 dark:hidden" />

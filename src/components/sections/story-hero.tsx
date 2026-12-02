@@ -1,0 +1,61 @@
+"use client";
+
+import { motion, useReducedMotion } from "motion/react";
+import { Receipt } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button";
+import { hero } from "@/lib/content";
+import { duration, easeOut } from "@/lib/motion";
+import { stopMin } from "./story-layout";
+
+const badges = [
+  <span key="g" aria-hidden className="grid size-6 place-items-center rounded-lg bg-accent text-xs font-bold text-accent-solid-foreground">G</span>,
+  <span key="m" aria-hidden className="grid size-6 place-items-center rounded-lg bg-success text-xs font-bold text-background">M</span>,
+  <span key="r" aria-hidden className="grid size-6 place-items-center rounded-lg bg-foreground text-background"><Receipt className="size-3.5" /></span>,
+];
+
+export function StoryHero() {
+  const reduce = useReducedMotion();
+  // One-time staggered entrance in small groups; reduced motion = plain fade.
+  const group = (i: number) => ({
+    initial: { opacity: 0, y: reduce ? 0 : 12 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: duration.slow, ease: easeOut, delay: i * 0.06 },
+  });
+
+  return (
+    <div className={`flex flex-col justify-center gap-6 py-8 ${stopMin}`}>
+      <motion.p
+        {...group(0)}
+        className="neu-inset inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-medium tracking-wide text-muted-foreground"
+      >
+        <span aria-hidden className="size-2 rounded-full bg-accent" />
+        {hero.eyebrow}
+      </motion.p>
+      <motion.h1
+        {...group(1)}
+        className="text-[clamp(2.75rem,7vw+0.5rem,5rem)] leading-[0.98] font-extrabold tracking-[-0.045em]"
+      >
+        {hero.titleParts[0]}
+        <span className="text-accent">{hero.titleParts[1]}</span>
+        {hero.titleParts[2]}
+      </motion.h1>
+      <motion.p {...group(2)} className="max-w-[46ch] text-lg text-muted-foreground">
+        {hero.body}
+      </motion.p>
+      <motion.div {...group(3)} className="flex flex-wrap gap-3">
+        <ButtonLink href={hero.primary.href}>{hero.primary.label}</ButtonLink>
+        <ButtonLink href={hero.secondary.href} variant="soft">
+          {hero.secondary.label}
+        </ButtonLink>
+      </motion.div>
+      <motion.ul {...group(4)} className="flex flex-wrap gap-3">
+        {hero.chips.map((chip, i) => (
+          <li key={chip} className="neu-raised-sm flex items-center gap-2 rounded-xl py-2 pr-4 pl-2.5 text-sm font-semibold">
+            {badges[i]}
+            {chip}
+          </li>
+        ))}
+      </motion.ul>
+    </div>
+  );
+}

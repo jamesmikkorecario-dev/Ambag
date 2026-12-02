@@ -1,14 +1,113 @@
-import { ThemeToggle } from "@/components/theme-provider";
-import { cta, site } from "@/lib/content";
+"use client";
 
-// Stub from P0 contract; replaced by its owning worker.
+import { AnimatePresence, motion } from "motion/react";
+import { Menu, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ThemeToggle } from "@/components/theme-provider";
+import { ButtonLink } from "@/components/ui/button";
+import { cta, nav, site } from "@/lib/content";
+import { easeOut } from "@/lib/motion";
+
+const linkClass = "neu-pressable flex min-h-11 items-center rounded-full px-3.5 text-sm font-semibold hover:text-accent";
+
+/** Which nav section is in view. Chapters count as "How it works". */
+function useActiveSection() {
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    const map = new Map<Element, string>();
+    for (const n of nav) {
+      const el = document.querySelector(n.href);
+      if (el) map.set(el, n.href);
+    }
+    document.querySelectorAll("[data-chapter]").forEach((el) => map.set(el, "#how-it-works"));
+    const live = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) (e.isIntersecting ? live.add(e.target) : live.delete(e.target));
+        const hrefs = new Set([...live].map((el) => map.get(el)));
+        setActive(nav.find((n) => hrefs.has(n.href))?.href ?? null);
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    map.forEach((_, el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  return active;
+}
+
 export function SiteHeader() {
+  const active = useActiveSection();
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+
+  const close = () => {
+    setOpen(false);
+    button.current?.focus();
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const links = (cls: string, onClick?: () => void) =>
+    nav.map((n) => (
+      <a key={n.href} href={n.href} onClick={onClick} aria-current={active === n.href ? "location" : undefined} className={cls}>
+        {n.label}
+      </a>
+    ));
+
   return (
-    <header className="sticky top-0 z-40 mx-auto flex h-(--header-h) max-w-6xl items-center justify-between px-6">
-      <span className="font-bold">{site.name}</span>
-      <div className="flex items-center gap-3">
-        <ThemeToggle />
-        <a href={cta.href}>{cta.label}</a>
+    <header id="top" className="sticky top-0 z-40 h-(--header-h) bg-background px-3 sm:px-6 lg:px-8">
+      <div className="relative mx-auto flex h-full max-w-6xl items-center">
+        <div className="neu-raised-sm flex h-14 w-full items-center justify-between gap-1.5 rounded-full px-1.5 min-[380px]:gap-2 md:pr-2 md:pl-2.5">
+          <a href="#top" className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-full pr-2">
+            <span aria-hidden className="btn-accent grid size-10 place-items-center rounded-xl text-xl leading-none font-extrabold">
+              a
+            </span>
+            <span className="text-lg font-extrabold tracking-tight max-[379px]:sr-only">{site.name}</span>
+          </a>
+
+          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+            {links(linkClass)}
+          </nav>
+
+          <div className="flex items-center gap-1.5 min-[380px]:gap-2">
+            <ThemeToggle />
+            <button
+              ref={button}
+              type="button"
+              aria-expanded={open}
+              aria-controls={menuId}
+              onClick={() => setOpen((o) => !o)}
+              className="neu-pressable grid size-11 shrink-0 place-items-center rounded-full md:hidden"
+            >
+              <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+              {open ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
+            </button>
+            <ButtonLink href={cta.href} size="sm" className="min-h-11! px-3! text-[13px]! min-[380px]:px-4! min-[380px]:text-sm!">
+              {cta.label}
+            </ButtonLink>
+          </div>
+        </div>
+
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              id={menuId}
+              key="menu"
+              exit={{ opacity: 0, filter: "blur(4px)", transition: { duration: 0.15, ease: easeOut } }}
+              className="neu-raised absolute inset-x-0 top-[calc(100%-0.5rem)] flex flex-col gap-1 rounded-3xl p-2 md:hidden"
+            >
+              {links("neu-pressable flex min-h-12 items-center rounded-2xl px-4 font-semibold hover:text-accent", close)}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </header>
   );
