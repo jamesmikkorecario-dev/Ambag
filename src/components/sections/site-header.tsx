@@ -23,7 +23,10 @@ function useActiveSection() {
     const live = new Set<Element>();
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) (e.isIntersecting ? live.add(e.target) : live.delete(e.target));
+        for (const e of entries) {
+          if (e.isIntersecting) live.add(e.target);
+          else live.delete(e.target);
+        }
         const hrefs = new Set([...live].map((el) => map.get(el)));
         setActive(nav.find((n) => hrefs.has(n.href))?.href ?? null);
       },
@@ -41,10 +44,14 @@ export function SiteHeader() {
   const button = useRef<HTMLButtonElement>(null);
   const menuId = useId();
 
-  const close = () => {
-    setOpen(false);
-    button.current?.focus();
-  };
+  const close = () => setOpen(false);
+
+  // Return focus to the menu button whenever the open menu closes (Escape or link click).
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !open) button.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -98,14 +105,15 @@ export function SiteHeader() {
 
         <AnimatePresence>
           {open && (
-            <motion.div
+            <motion.nav
               id={menuId}
               key="menu"
+              aria-label="Main"
               exit={{ opacity: 0, filter: "blur(4px)", transition: { duration: 0.15, ease: easeOut } }}
               className="neu-raised absolute inset-x-0 top-[calc(100%-0.5rem)] flex flex-col gap-1 rounded-3xl p-2 md:hidden"
             >
               {links("neu-pressable flex min-h-12 items-center rounded-2xl px-4 font-semibold hover:text-accent", close)}
-            </motion.div>
+            </motion.nav>
           )}
         </AnimatePresence>
       </div>

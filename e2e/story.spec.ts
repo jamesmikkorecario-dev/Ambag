@@ -28,7 +28,7 @@ for (const c of chapters) {
 }
 
 test.describe("mobile menu", () => {
-  test.skip(({}, testInfo) => testInfo.project.name !== "mobile");
+  test.skip(({ isMobile }) => !isMobile, "mobile project only");
 
   test("toggles, closes on Escape and restores focus", async ({ page }) => {
     await page.goto("/");
