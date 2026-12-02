@@ -1,10 +1,28 @@
-import { footer } from "@/lib/content";
+import { footer, site } from "@/lib/content";
 
-// Stub from P0 contract; replaced by its owning worker.
 export function SiteFooter() {
   return (
-    <footer className="mx-auto max-w-6xl px-6 py-10 text-sm text-muted-foreground">
-      <p>{footer.note}</p>
+    <footer className="mx-auto max-w-6xl px-5 pt-10 pb-12 sm:px-6 lg:px-8">
+      <div className="flex flex-col gap-6 border-t border-dashed border-border pt-10 md:flex-row md:items-center md:justify-between">
+        <a href="#" className="flex min-h-11 items-center gap-2.5 text-lg font-extrabold tracking-tight">
+          <span aria-hidden className="neu-raised-sm grid size-9 place-items-center rounded-xl text-accent">
+            A
+          </span>
+          {site.name}
+        </a>
+        <nav aria-label="Footer">
+          <ul className="flex flex-wrap gap-x-6 gap-y-1">
+            {footer.links.map((l) => (
+              <li key={l.href}>
+                <a href={l.href} className="inline-flex min-h-11 items-center text-sm font-semibold hover:text-accent">
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+      <p className="mt-6 max-w-[65ch] text-sm text-muted-foreground">{footer.note}</p>
     </footer>
   );
 }
