@@ -56,7 +56,13 @@ for (const [w, h] of sizes) {
       );
       expect(wide).toEqual([]);
 
+      const vh = await page.evaluate(() => innerHeight);
+      for (let y = 0; y < (await page.evaluate(() => document.documentElement.scrollHeight)); y += vh) {
+        await page.evaluate((top) => scrollTo(0, top), y);
+        await page.waitForTimeout(100);
+      }
       await page.evaluate(() => scrollTo(0, 0));
+      await page.waitForTimeout(500);
       const path = `test-results/screens/${w}x${h}.png`;
       await page.screenshot({ path, fullPage: true });
       await testInfo.attach(`${w}x${h}`, { path, contentType: "image/png" });

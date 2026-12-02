@@ -76,7 +76,7 @@ test.describe("utang tracker", () => {
     await expect(s.getByRole("heading", { name: utang.forgiveHeading })).toBeAttached();
     const select = s.getByLabel(utang.forgiveSelectLabel);
     await select.scrollIntoViewIfNeeded();
-    await select.selectOption({ label: "Kat" }).catch(() => select.selectOption({ index: 1 }));
+    await select.selectOption(utang.owedToYou[1].id);
     const kat = utang.owedToYou[1];
     const amount = formatPeso(kat.amount);
     const forgive = s.getByRole("button", { name: utang.forgive.label("Kat") });
@@ -138,9 +138,9 @@ test.describe("early access form", () => {
     await expect(s.getByText(f.groupSize.error)).toBeVisible();
     await expect(size).toBeFocused();
 
-    await s.getByText(f.groupType.options[1]).click();
+    await s.getByRole("radio", { name: f.groupType.options[1] }).check({ force: true });
     await size.fill("12");
-    await s.getByText(f.wallet.options[0]).click();
+    await s.getByRole("radio", { name: f.wallet.options[0] }).check({ force: true });
     await s.getByRole("button", { name: earlyAccess.submit }).click();
     await expect(s.getByRole("heading", { name: earlyAccess.success.title })).toBeVisible();
     await expect(s.getByRole("status")).toContainText(earlyAccess.success.body("Ana"));

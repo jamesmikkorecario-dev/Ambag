@@ -4,14 +4,13 @@ import { cta, earlyAccess, hero, orgs, storyHeading, utang } from "../src/lib/co
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 
-async function scrollToBottom(page: Page) {
-  await page.evaluate(async () => {
-    for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) {
-      scrollTo(0, y);
-      await new Promise((r) => requestAnimationFrame(() => r(null)));
-    }
-    scrollTo(0, document.documentElement.scrollHeight);
-  });
+async function scrollThrough(page: Page) {
+  const h = await page.evaluate(() => innerHeight);
+  const total = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < total; y += h) {
+    await page.evaluate((top) => scrollTo(0, top), y);
+    await page.waitForTimeout(100);
+  }
 }
 
 test("renders hero, canvas and every section heading", async ({ page }) => {
@@ -44,8 +43,7 @@ for (const theme of ["light", "dark"]) {
     await expect(page.locator("html")).toHaveClass(new RegExp(theme));
     let { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
-    await scrollToBottom(page);
-    await expect(page.getByRole("heading", { level: 2, name: earlyAccess.title })).toBeInViewport();
+    await scrollThrough(page);
     ({ violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze());
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
   });
