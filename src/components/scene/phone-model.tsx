@@ -100,6 +100,7 @@ export function Phone({ progress, stop, still, tilt }: PhoneProps) {
 
   // Wake demand/never loops when the stop changes or rendering resumes.
   useEffect(() => invalidate(), [stop, frameloop, invalidate]);
+  useEffect(() => progress.on("change", () => invalidate()), [progress, invalidate]);
 
   useFrame((_, delta) => {
     const g = group.current;
@@ -147,6 +148,16 @@ export function Phone({ progress, stop, still, tilt }: PhoneProps) {
       s.enter = MathUtils.damp(s.enter, 0, 7, dt);
       s.tx = MathUtils.damp(s.tx, tilt.current.x, 6, dt);
       s.ty = MathUtils.damp(s.ty, tilt.current.y, 6, dt);
+
+      // Keep rendering until every damped value has settled.
+      const target = progress.get() * LAST;
+      if (
+        Math.abs(target - s.u) > 1e-4 ||
+        Math.abs(s.enter) > 1e-4 ||
+        Math.abs(tilt.current.x - s.tx) > 1e-4 ||
+        Math.abs(tilt.current.y - s.ty) > 1e-4
+      )
+        invalidate();
     }
 
     g.rotation.set(rx * DEG - s.ty * MAX_TILT, ry * DEG + s.tx * MAX_TILT, rz * DEG);
