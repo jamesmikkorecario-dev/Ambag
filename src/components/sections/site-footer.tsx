@@ -19,7 +19,7 @@ export function SiteFooter() {
             <ul className="grid grid-cols-2 gap-2 md:flex md:gap-1">
               {footer.links.map((l) => (
                 <li key={l.href}>
-                  <a href={l.href} className="neu-item flex min-h-11 items-center justify-center rounded-[0.875rem] px-4 text-center text-sm font-semibold hover:text-accent">
+                  <a href={l.href} className="neu-item flex min-h-11 items-center justify-center rounded-[0.875rem] px-2 text-center text-[13px] font-semibold whitespace-nowrap min-[360px]:px-4 min-[360px]:text-sm hover:text-accent">
                     {l.label}
                   </a>
                 </li>
