@@ -1,0 +1,125 @@
+# Ambag — DESIGN.md
+
+Design system for the Ambag landing page mockup, written in the [getdesign.md](https://getdesign.md/) DESIGN.md format so humans and AI agents build from the same reference. Tokens live in `src/app/globals.css` (CSS) and `src/lib/motion.ts` (motion). Copy lives in `src/lib/content.ts`.
+
+## 1. Visual theme
+
+Warm neumorphism with a clean fintech look. Surfaces are made of the page itself: they rise out of it (raised) or sink into it (inset), lit from the top-left. One terracotta accent carries brand and primary actions. Calm, friendly, money-safe: no neon, no glassmorphism, no gradients on text.
+
+Mood words: warm sand, terracotta, soft clay, barkada-friendly, trustworthy.
+
+## 2. Colour palette and roles
+
+Every token is semantic and has a separate dark value (dark mode is its own palette, not an inversion). Text pairs are measured against `--background`, which is also every neumorphic surface.
+
+| Token | Light | Dark | Role | Contrast |
+|---|---|---|---|---|
+| `--background` | `#f1e8de` | `#2a221c` | Page and every neumorphic surface | — |
+| `--foreground` | `#2a1f17` | `#f3e9df` | Body and heading text | 13.3 / 13.0 |
+| `--muted-foreground` | `#6b5646` | `#c2ae9c` | Secondary text, hints | 5.7 / 7.3 |
+| `--accent` | `#a8461a` | `#f08a4b` | Accent text and icons | 4.9 / 6.3 |
+| `--accent-solid(-from/-to)` | `#c0521f → #a33d12` | `#f0925a → #e07a3c` | Primary button fill | — |
+| `--accent-solid-foreground` | `#ffffff` | `#1f1610` | Text on primary button | ≥ 4.7 / 6.6 |
+| `--success` | `#276b43` | `#7fcf9b` | Money owed to you, settled | ≥ 4.5 / 8.4 |
+| `--danger` | `#9c3a12` | `#ff9b78` | Errors, destructive actions | 5.7 / 7.6 |
+| `--border` | `#dccbb9` | `#3d3129` | Hairline dividers only | decorative |
+| `--screen` / `--device` | `#f7f1ea` / `#2a1f17` | `#1f1914` / `#120e0b` | Phone screen and body in 3D | — |
+| `--shade` / `--highlight` | `#d5c5b3` / `#fff` | `#1b1511` / `#3a2f27` | Neumorphic light sources | — |
+
+Rules:
+- Never use colour alone for status: pair it with a sign (`+₱`/`−₱`), an icon, or a label.
+- `accent` is the brand; body text is never accent.
+- Amounts owed to you use `success` with a `+`; amounts you owe use `accent` with a `−`.
+
+## 3. Typography
+
+- Sans: Schibsted Grotesk (`--font-sans`), weights 400–800. Mono: IBM Plex Mono (`--font-mono`) for small data labels only.
+- Display (h1): `clamp(2.75rem, 7vw + 0.5rem, 5rem)`, weight 800, line-height 0.98, tracking −0.045em.
+- Section title (h2): `clamp(2rem, 4vw + 0.5rem, 3.25rem)`, weight 800, line-height 1.02, tracking −0.035em.
+- Card title (h3): 1.25rem, weight 700, tracking −0.02em.
+- Body: 1rem–1.1875rem, line-height 1.55, `text-muted-foreground` for secondary copy.
+- Line length: body copy max `65ch` (lede `46ch`).
+- `text-wrap: balance` on headings, `pretty` on paragraphs (set globally).
+- `tabular-nums` on every amount, counter and timer.
+- Sentence case everywhere. Smart punctuation (’ “ ” — – …). Peso amounts via `formatPeso` (`₱1,240`).
+
+## 4. Depth and elevation
+
+| Level | Utility | Use |
+|---|---|---|
+| Raised | `neu-raised` | Cards, panels, phone plate |
+| Raised small | `neu-raised-sm` | Chips, nav bar, selected segment |
+| Inset | `neu-inset` | Inputs, segmented track, progress track, empty states |
+| Pressable | `neu-pressable` | Soft buttons, tabs, toggles: raised at rest, inset when `:active`, `aria-pressed`, `aria-selected`, `aria-current` or containing `:checked` |
+| Accent | `btn-accent` | The one primary action per view |
+
+Pressable crossfades two pre-rendered shadows on `::before`/`::after` by opacity, so no `box-shadow` is ever animated. Forced-colors mode replaces shadows with 1px `CanvasText` borders.
+
+Radii are concentric: outer radius = inner radius + padding. Defaults: chip 12px, button 16px, input 16px, card 28px, panel 32px, phone plate 40px.
+
+## 5. Components
+
+Primitives in `src/components/ui/`:
+- `Button` / `ButtonLink` (`variant: "primary" | "soft"`, `size: "md" | "sm"`). Labels start with a verb. 48px tall (44px min touch). The icon side gets less padding.
+- `Field`: label above input, hint below, error replaces nothing and explains the fix, wired with `aria-invalid` + `aria-describedby`.
+- `Segmented`: native radios; selected option is raised and shows a check icon.
+
+Patterns:
+- **Main button same spot.** "Get early access" sits top-right in the sticky header on every screen; in forms the primary action is bottom-right on every step, "Back" bottom-left.
+- **Errors explain the fix.** Validate on submit, keep the submit button enabled, focus the first invalid field.
+- **Selected states** are inset + check icon/`aria-current`/`aria-selected`.
+- **Separate destructive actions** below a dashed divider, `danger` text, with a confirm step naming the amount.
+- **Empty states teach**: title + what will appear here + how.
+- **Disabled buttons explain why** via adjacent text linked with `aria-describedby`.
+- **Show progress**: story progress rail, form "Step 1 of 2" with a bar.
+- **Preserve scroll position**: closing a detail view returns focus and scroll to its card; anchors clear the sticky header via `scroll-padding-top`.
+
+## 6. Motion
+
+Tokens: `fast` 100 ms (toggles), `base` 200 ms (default), `slow` 400 ms (max for UI), `easeOut` `cubic-bezier(0.23, 1, 0.32, 1)`, `spring` (UI), `softSpring` (layout morphs, phone settle).
+
+Rules (each is enforced in review):
+1. Answer fast: feedback starts within 100 ms; nothing in the UI takes longer than 400 ms.
+2. Keep it short: toggles ~100 ms, most transitions 200 ms.
+3. Frequency decides: hover, nav and the theme toggle are instant. No opening animation on things used often.
+4. Ease out: start fast, settle slowly.
+5. Springs for anything dragged or morphing; springs keep release velocity.
+6. Show where things came from: feature cards grow into their detail view (`layoutId`) and shrink back to their spot.
+7. Animate only `transform` and `opacity` (plus `filter: blur` on short exits).
+8. Let people interrupt: CSS transitions or springs, never keyframes, for anything a user can reverse.
+9. Motion must mean something: every animation explains a change of state or place.
+10. Exits are subtler than entrances: shorter travel, fade + 4px blur.
+11. No animation on page load except the hero's one-time entrance.
+12. Reduced motion: movement becomes a fade; the 3D phone holds a still pose per stop and crossfades screens; `--press-scale` becomes 1.
+
+Scroll story: native scroll drives `progress` (0..1) from `useStory()`. The scene reads it inside `useFrame` (no React renders). The phone rotates/tilts between stop poses and crossfades screens near each stop. Scroll-scrubbed motion follows the finger, so it has no duration; it is smoothed by a spring with a short settle.
+
+## 7. Layout and responsive behaviour
+
+Content max width 72rem (`max-w-6xl`), gutters `px-5 sm:px-6 lg:px-8`. Spacing between groups ≥ 2× spacing inside a group.
+
+| Breakpoint | Width | Layout |
+|---|---|---|
+| base | 320–639 | One column. Story: phone canvas sticky at top (`top: var(--header-h)`, height `min(52svh, 30rem)`); chapter text cards scroll below it with a solid surface background so text never sits on the canvas. |
+| `sm` | ≥ 640 | Same, wider cards, 2-up grids. |
+| `md` | ≥ 768 | Same as `sm`; canvas up to `56svh`. |
+| `lg` | ≥ 1024 | Two columns: text column scrolls (left), canvas column sticky (right, `top: var(--header-h)`, `height: calc(100svh - var(--header-h))`). |
+| `xl+` | ≥ 1280 | Same as `lg`; max width caps growth up to 1920+. |
+
+Short landscape phones (height < 500px): canvas is not sticky; it sits inline above the chapters at `70svh`.
+
+Hard rules: no horizontal scroll at any width from 320px up (`scrollWidth <= innerWidth`); touch targets ≥ 44px; hover styles only inside `@media (hover: hover)`; `svh`/`dvh` instead of `vh` for heights.
+
+## 8. 3D phone
+
+Built in code (no GLTF): rounded body via `ExtrudeGeometry` of a rounded rectangle with bevel, screen as a plane with a `CanvasTexture` drawn from `screens` in `content.ts`, camera island, side buttons. Lighting: `RoomEnvironment` + one warm key light. Screen ratio matches iPhone 15 (393×852). Pixel ratio capped at `[1, 1.5]` (2 on desktop), no post-processing, rendering pauses off-screen.
+
+## 9. Do and don't
+
+Do: one primary action per view; tabular amounts; real labels; explain errors; test both themes; test 320px.
+
+Don't: animate `box-shadow`, `width`, `height`, `top`; use `transition: all`; hijack scroll; use colour alone for status; put text directly on the canvas; add dependencies for a few lines; use real GCash or Maya logos.
+
+## 10. Agent prompt guide
+
+When asking an AI agent to build or change UI here, include: "Follow docs/DESIGN.md. Use tokens from globals.css and motion tokens from src/lib/motion.ts. Copy comes from src/lib/content.ts. Use the primitives in src/components/ui. No new dependencies. Must pass axe in light and dark and have no horizontal scroll at 320px."

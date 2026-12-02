@@ -2,38 +2,141 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Tokens use light-dark(): the device preference by default, `.light`/`.dark` on <html> when chosen. */
+/*
+ * Ambag design tokens. Full rationale: docs/DESIGN.md.
+ * Semantic names only; components never use raw hex values.
+ * light-dark() follows the device by default; `.light`/`.dark` on <html> when chosen.
+ * All text pairs below were measured against --background (= every neumorphic surface): >= 4.5:1.
+ */
 :root {
   color-scheme: light dark;
-  --background: light-dark(#f6f5f2, #0f1012);
-  --foreground: light-dark(#17181b, #f1efea);
-  --muted-foreground: light-dark(#5d6068, #a9adb6);
-  --surface: light-dark(#ecebe6, #1a1c20);
-  --border: light-dark(#d9d7d0, #2c2f35);
-  --accent: light-dark(#b54718, #ff985c);
-  --accent-foreground: light-dark(#ffffff, #0f1012);
+  --background: light-dark(#f1e8de, #2a221c);
+  --foreground: light-dark(#2a1f17, #f3e9df);
+  --muted-foreground: light-dark(#6b5646, #c2ae9c);
+  --border: light-dark(#dccbb9, #3d3129);
+  --accent: light-dark(#a8461a, #f08a4b);
+  --accent-solid: light-dark(#b54718, #e8834a);
+  --accent-solid-from: light-dark(#c0521f, #f0925a);
+  --accent-solid-to: light-dark(#a33d12, #e07a3c);
+  --accent-solid-foreground: light-dark(#ffffff, #1f1610);
+  --success: light-dark(#276b43, #7fcf9b);
+  --danger: light-dark(#9c3a12, #ff9b78);
+  --screen: light-dark(#f7f1ea, #1f1914);
+  --device: light-dark(#2a1f17, #120e0b);
+
+  /* Neumorphic light sources: top-left highlight, bottom-right shade. */
+  --shade: light-dark(#d5c5b3, #1b1511);
+  --highlight: light-dark(#ffffff, #3a2f27);
+  --neu-raised: 9px 9px 18px var(--shade), -9px -9px 18px var(--highlight);
+  --neu-raised-sm: 5px 5px 10px var(--shade), -5px -5px 10px var(--highlight);
+  --neu-inset: inset 5px 5px 10px var(--shade), inset -5px -5px 10px var(--highlight);
+  --neu-accent: 6px 6px 14px light-dark(#cdb39c, #17120e), -6px -6px 14px var(--highlight);
+
+  /* Motion tokens, mirrored in src/lib/motion.ts. UI motion stays <= 400 ms. */
+  --dur-fast: 100ms;
+  --dur-base: 200ms;
+  --dur-slow: 400ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --press-scale: 0.97;
+
+  --header-h: 5rem;
 }
 :root.light { color-scheme: light; }
 :root.dark { color-scheme: dark; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Swap movement for fades: no press scale, opacity transitions stay. */
+  :root { --press-scale: 1; }
+}
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
-  --color-surface: var(--surface);
+  --color-surface: var(--background);
   --color-border: var(--border);
   --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-solid: var(--accent-solid);
+  --color-accent-solid-foreground: var(--accent-solid-foreground);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-screen: var(--screen);
+  --color-device: var(--device);
   --font-sans: var(--font-schibsted), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --ease-out: var(--ease-out);
+}
+
+html {
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  overflow-wrap: break-word;
 }
+
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
 
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+/* ---------- Neumorphic surfaces ---------- */
+
+@utility neu-raised { background: var(--background); box-shadow: var(--neu-raised); }
+@utility neu-raised-sm { background: var(--background); box-shadow: var(--neu-raised-sm); }
+@utility neu-inset { background: var(--background); box-shadow: var(--neu-inset); }
+
+/*
+ * Press feedback without animating box-shadow (only transform + opacity animate):
+ * ::before holds the raised shadow, ::after the pressed one; state crossfades their opacity.
+ * Pressed/selected states: :active, aria-pressed, aria-selected, aria-current, or a checked input inside.
+ */
+@utility neu-pressable {
+  position: relative;
+  isolation: isolate;
+  background: var(--background);
+  transition: scale var(--dur-base) var(--ease-out);
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+  &::before { box-shadow: var(--neu-raised-sm); }
+  &::after { box-shadow: var(--neu-inset); opacity: 0; }
+  &:active { scale: var(--press-scale); }
+  &:active::before,
+  &[aria-pressed="true"]::before,
+  &[aria-selected="true"]::before,
+  &[aria-current]:not([aria-current="false"])::before,
+  &:has(:checked)::before { opacity: 0; }
+  &:active::after,
+  &[aria-pressed="true"]::after,
+  &[aria-selected="true"]::after,
+  &[aria-current]:not([aria-current="false"])::after,
+  &:has(:checked)::after { opacity: 1; }
+}
+
+/* Primary action: solid accent fill so it never relies on shadow alone. */
+@utility btn-accent {
+  color: var(--accent-solid-foreground);
+  background: linear-gradient(160deg in oklab, var(--accent-solid-from), var(--accent-solid-to));
+  box-shadow: var(--neu-accent);
+  transition: scale var(--dur-base) var(--ease-out);
+  &:active { scale: var(--press-scale); }
+}
+
+/* Windows high contrast: shadows vanish, so draw real edges. */
+@media (forced-colors: active) {
+  .neu-raised, .neu-raised-sm, .neu-inset, .neu-pressable, .btn-accent { border: 1px solid CanvasText; }
 }

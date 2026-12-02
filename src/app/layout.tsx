@@ -7,14 +7,16 @@ const schibsted = Schibsted_Grotesk({ variable: "--font-schibsted", subsets: ["l
 const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Orbit — 3D landing page mockup",
-  description: "A design mockup of a landing page with an interactive 3D hero.",
+  title: "Ambag — split the bill, not the barkada",
+  description: "Design mockup of a group expense splitter for barkadas and org events: GCash and Maya settle-ups, receipt scanning and an utang tracker.",
 };
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f5f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f1012" },
+    { media: "(prefers-color-scheme: light)", color: "#f1e8de" },
+    { media: "(prefers-color-scheme: dark)", color: "#2a221c" },
   ],
 };
 
