@@ -12,7 +12,7 @@ const variants: Record<Variant, string> = {
 // Icon side gets slightly less padding (optical balance); min-h keeps 44px touch targets.
 const sizes: Record<Size, string> = {
   md: "min-h-12 px-5 text-[15px] has-[>svg:last-child]:pr-4 has-[>svg:first-child]:pl-4",
-  sm: "min-h-10 px-3.5 text-sm rounded-xl",
+  sm: "min-h-11 px-3.5 text-sm rounded-xl",
 };
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", extra = "") {
