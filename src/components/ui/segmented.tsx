@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import { useId } from "react";
+import { SlidingIndicator } from "./sliding-indicator";
 
 /**
  * Single-choice control built on native radios (arrow keys, form semantics for free).
@@ -28,11 +29,11 @@ export function Segmented<T extends string>({
   return (
     <fieldset className={className} aria-describedby={hintId}>
       <legend className="text-sm font-semibold">{legend}</legend>
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className="mt-2 grid auto-cols-fr grid-flow-col gap-2">
         {options.map((option) => (
           <label
             key={option}
-            className="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-[scale] duration-[var(--dur-base)] ease-out neu-ghost has-checked:text-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent active:scale-[var(--press-scale)]"
+            className="neu-item flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-semibold whitespace-nowrap text-muted-foreground has-checked:text-foreground has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-accent sm:px-3 sm:text-sm"
           >
             <input
               type="radio"
@@ -42,7 +43,12 @@ export function Segmented<T extends string>({
               onChange={() => onChange(option)}
               className="sr-only"
             />
-            {value === option ? <Check aria-hidden className="size-3.5 text-accent" /> : null}
+            {value === option ? (
+              <>
+                <SlidingIndicator id={`${group}-indicator`} className="rounded-xl" />
+                <Check aria-hidden className="size-3.5 shrink-0 text-accent" />
+              </>
+            ) : null}
             {option}
           </label>
         ))}
