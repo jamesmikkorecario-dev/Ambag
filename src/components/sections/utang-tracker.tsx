@@ -3,7 +3,8 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, Bell } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { Button } from "@/components/ui/button";
+import { buttonClass } from "@/components/ui/button";
+import { SlidingIndicator } from "@/components/ui/sliding-indicator";
 import { formatPeso, utang } from "@/lib/content";
 import { Mascot } from "@/components/brand/mascot";
 import { reveal } from "./reveal";
@@ -20,11 +21,11 @@ export function UtangTracker() {
   const [status, setStatus] = useState("");
   const [refocus, setRefocus] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const selectRef = useRef<HTMLSelectElement>(null);
+  const selectRef = useRef<HTMLDivElement>(null);
   const emptyRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    if (refocus) (selectRef.current ?? emptyRef.current)?.focus();
+    if (refocus) (selectRef.current?.querySelector<HTMLElement>("[role=combobox]") ?? emptyRef.current)?.focus();
   }, [refocus]);
 
   function onTabKey(e: KeyboardEvent) {
@@ -51,7 +52,7 @@ export function UtangTracker() {
       aria-labelledby="utang-tracker-heading"
       className="mx-auto grid max-w-6xl gap-12 px-5 py-20 sm:px-6 md:py-28 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-16 lg:px-8"
     >
-      <div>
+      <div className="flex flex-col">
         <motion.h2
           {...reveal()}
           id="utang-tracker-heading"
@@ -62,7 +63,9 @@ export function UtangTracker() {
         <motion.p {...reveal(1)} className="mt-4 max-w-[65ch] text-[1.0625rem] text-muted-foreground">
           {utang.body}
         </motion.p>
-        <Mascot pose="coin" size={160} className="pointer-events-none mt-8 hidden lg:block" />
+        <div className="mt-8 hidden flex-1 place-items-center lg:grid">
+          <Mascot pose="coin" size={260} className="pointer-events-none" />
+        </div>
       </div>
 
       <motion.div {...reveal(1)} className="neu-raised min-w-0 rounded-[2rem] p-4 sm:p-6">
@@ -85,9 +88,9 @@ export function UtangTracker() {
               aria-controls={`${uid}-panel`}
               tabIndex={tab === i ? 0 : -1}
               onClick={() => setTab(i)}
-              className="neu-ghost inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-sm text-muted-foreground aria-selected:font-semibold aria-selected:text-foreground forced-colors:aria-selected:outline-2 forced-colors:aria-selected:outline-[CanvasText]"
+              className="neu-item relative inline-flex min-h-11 items-center justify-center rounded-xl px-2 text-[13px] whitespace-nowrap text-muted-foreground sm:text-sm aria-selected:font-semibold aria-selected:text-accent forced-colors:aria-selected:outline-2 forced-colors:aria-selected:outline-[CanvasText]"
             >
-              {tab === i ? <Check aria-hidden className="size-4 shrink-0" /> : null}
+              {tab === i ? <SlidingIndicator id="utang-tabs" className="rounded-xl" /> : null}
               {label}
             </button>
           ))}
@@ -120,24 +123,27 @@ export function UtangTracker() {
                           transition={{ duration: 0.2 }}
                           className="border-b border-border py-4 first:pt-0 last:border-b-0"
                         >
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-3 sm:grid sm:grid-cols-[auto_1fr_auto]">
                             <span aria-hidden className={avatar}>
                               {r.name[0]}
                             </span>
-                            <div className="min-w-0 flex-1 basis-32">
-                              <p className="font-semibold">{r.name}</p>
-                              <p className="text-sm text-muted-foreground">
-                                {r.group} · {r.days} days
-                              </p>
+                            <div className="flex min-w-0 flex-1 basis-32 items-center justify-between gap-3 sm:basis-auto">
+                              <div className="min-w-0">
+                                <p className="font-semibold">{r.name}</p>
+                                <p className="text-sm text-muted-foreground">
+                                  {r.group} · {r.days} days
+                                </p>
+                              </div>
+                              <p className="font-bold text-success">+{formatPeso(r.amount)}</p>
                             </div>
-                            <p className="font-bold text-success">+{formatPeso(r.amount)}</p>
-                            <Button
-                              variant="soft"
-                              size="sm"
+                            <button
+                              type="button"
                               aria-disabled={done}
                               aria-describedby={done ? noteId : undefined}
                               onClick={() => remind(r.name, r.id)}
-                              className="max-sm:w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
+                              className={`${buttonClass("soft", "sm", "w-full justify-center sm:w-56")} aria-disabled:cursor-not-allowed ${
+                                done ? "neu-inset bg-[color-mix(in_oklab,var(--accent)_8%,var(--background))] text-accent" : ""
+                              }`}
                             >
                               <span className="relative grid size-4 place-items-center">
                                 <AnimatePresence mode="popLayout" initial={false}>
@@ -154,8 +160,8 @@ export function UtangTracker() {
                                   </motion.span>
                                 </AnimatePresence>
                               </span>
-                              {utang.remindLabel(r.name)}
-                            </Button>
+                              {done ? utang.sentLabel(r.name) : utang.remindLabel(r.name)}
+                            </button>
                           </div>
                           {done ? (
                             <p id={noteId} className="mt-2 text-sm text-muted-foreground sm:pl-14">
@@ -218,7 +224,7 @@ export function UtangTracker() {
 function Empty({ title, body, pose, headingRef }: { title: string; body: string; pose: "sleepy" | "idle"; headingRef?: React.Ref<HTMLHeadingElement> }) {
   return (
     <div className="neu-inset flex flex-col items-center gap-2 rounded-2xl px-6 py-10 text-center">
-      <Mascot pose={pose} size={96} />
+      <Mascot pose={pose} size={120} />
       <h3 ref={headingRef} tabIndex={-1} className="text-[1.25rem] font-bold tracking-[-0.02em]">
         {title}
       </h3>
