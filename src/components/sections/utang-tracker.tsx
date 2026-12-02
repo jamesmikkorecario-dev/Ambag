@@ -158,7 +158,7 @@ export function UtangTracker() {
                                     exit={{ opacity: 0, scale: reduce ? 1 : 0.25, filter: reduce ? "none" : "blur(4px)" }}
                                     transition={{ duration: 0.2 }}
                                   >
-                                    {done ? <Check /> : <Bell />}
+                                    {done ? <Check className="size-4" /> : <Bell className="size-4" />}
                                   </motion.span>
                                 </AnimatePresence>
                               </span>
@@ -166,7 +166,7 @@ export function UtangTracker() {
                             </button>
                           </div>
                           {done ? (
-                            <p id={noteId} className="mt-2 text-sm text-muted-foreground sm:pl-14">
+                            <p id={noteId} className="sr-only">
                               {utang.remindedNote(r.name)}
                             </p>
                           ) : null}

@@ -76,7 +76,9 @@ test.describe("utang tracker", () => {
     const paolo = s.getByRole("button", { name: utang.sentLabel("Paolo") });
     await paolo.scrollIntoViewIfNeeded();
     await expect(paolo).toHaveAttribute("aria-disabled", "true");
-    await expect(s.getByText(utang.remindedNote("Paolo"))).toBeVisible();
+    const paoloNote = await paolo.getAttribute("aria-describedby");
+    await expect(s.locator(`#${paoloNote}`)).toHaveText(utang.remindedNote("Paolo"));
+    await expect(s.getByText(utang.remindedNote("Paolo"))).toBeAttached();
 
     const migs = s.getByRole("button", { name: utang.remindLabel("Migs") });
     await expect(migs).not.toHaveAttribute("aria-disabled", "true");
@@ -84,8 +86,9 @@ test.describe("utang tracker", () => {
     const sent = s.getByRole("button", { name: utang.sentLabel("Migs") });
     await expect(sent).toHaveAttribute("aria-disabled", "true");
     await expect(s.getByRole("status").filter({ hasText: utang.sentStatus("Migs") })).toBeAttached();
-    await expect(s.getByText(utang.remindedNote("Migs"))).toBeVisible();
-    await expect(sent).toHaveAttribute("aria-describedby", /.+/);
+    await expect(s.getByText(utang.remindedNote("Migs"))).toBeAttached();
+    const migsNote = await sent.getAttribute("aria-describedby");
+    await expect(s.locator(`#${migsNote}`)).toHaveText(utang.remindedNote("Migs"));
   });
 
   test("forgive flow", async ({ page }) => {
