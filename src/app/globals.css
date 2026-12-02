@@ -82,8 +82,9 @@ body {
   overflow-wrap: break-word;
 }
 
-h1, h2, h3 { text-wrap: balance; }
-p { text-wrap: pretty; }
+/* text-wrap-style (not the text-wrap shorthand) so utilities like `truncate`/`whitespace-nowrap` still stop wrapping. */
+h1, h2, h3 { text-wrap-style: balance; }
+p { text-wrap-style: pretty; }
 
 /* Below lg the phone canvas + rail stick under the header; chapter anchors land below them. */
 :root { --story-canvas-h: min(42svh, 24rem); --story-rail-h: 5.5rem; }
