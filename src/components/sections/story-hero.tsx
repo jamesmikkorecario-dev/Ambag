@@ -25,12 +25,12 @@ export function StoryHero() {
   return (
     <div className={`flex flex-col justify-center gap-6 py-8 ${stopMin}`}>
       <motion.div {...group(0)} className="flex items-center gap-3">
-        <p className="neu-inset inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-medium tracking-wide text-muted-foreground">
+        <p className="neu-inset inline-flex w-fit items-center gap-2 rounded-full px-3 py-2 font-mono text-[0.6875rem] font-medium tracking-wide whitespace-nowrap text-muted-foreground sm:px-4 sm:text-xs">
           <span aria-hidden className="size-2 rounded-full bg-accent" />
           {hero.eyebrow}
         </p>
         {/* Negative margin keeps the row at pill height so the h1 doesn't drop. */}
-        <Mascot pose="wave" size={112} className="pointer-events-none -my-9 size-[88px] shrink-0 lg:size-28" />
+        <Mascot pose="wave" size={112} className="pointer-events-none -my-9 hidden size-[88px] shrink-0 sm:block lg:size-28" />
       </motion.div>
       <motion.h1
         {...group(1)}
@@ -57,6 +57,7 @@ export function StoryHero() {
           </li>
         ))}
       </motion.ul>
+      <Mascot pose="wave" size={72} className="pointer-events-none size-[72px] shrink-0 self-start sm:hidden" />
     </div>
   );
 }

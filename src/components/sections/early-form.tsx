@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Mascot } from "@/components/brand/mascot";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { PhoneField } from "@/components/ui/phone-field";
 import { Segmented } from "@/components/ui/segmented";
 import { earlyAccess as ea } from "@/lib/content";
 import { easeOut } from "@/lib/motion";
@@ -52,7 +53,7 @@ export function EarlyForm() {
     const next: Errors = {};
     if (step === 1) {
       if (!v.name.trim()) next.name = ea.fields.name.error;
-      if (!/^09\d{9}$/.test(v.mobile.replace(/[\s-]/g, "").replace(/^\+63/, "0"))) next.mobile = ea.fields.mobile.error;
+      if (!/^(\+?63|0)?9\d{9}$/.test(v.mobile.replace(/[\s-]/g, ""))) next.mobile = ea.fields.mobile.error;
     } else {
       const n = Number(v.size);
       if (!/^\d+$/.test(v.size.trim()) || n < 2 || n > 500) next.size = ea.fields.groupSize.error;
@@ -89,7 +90,7 @@ export function EarlyForm() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.2, ease: easeOut }}
           >
-            <Mascot pose="cheer" size={112} />
+            <Mascot pose="cheer" size={140} />
           </motion.div>
           <h3 ref={headingRef} tabIndex={-1} className="text-[1.25rem] font-bold tracking-[-0.02em] outline-none">
             {ea.success.title}
@@ -122,7 +123,7 @@ export function EarlyForm() {
             />
           </div>
 
-          <div className="relative mt-6 min-h-80 overflow-x-clip">
+          <div className="relative -mx-2 mt-6 min-h-80 overflow-x-clip px-2">
             <AnimatePresence mode="wait" initial={false} custom={dir}>
               <motion.div
                 key={step}
@@ -153,15 +154,13 @@ export function EarlyForm() {
                       value={v.name}
                       onChange={(e) => set("name")(e.target.value)}
                     />
-                    <Field
+                    <PhoneField
                       label={ea.fields.mobile.label}
                       hint={ea.fields.mobile.hint}
                       error={errors.mobile}
-                      type="tel"
-                      autoComplete="tel"
                       placeholder={ea.fields.mobile.placeholder}
                       value={v.mobile}
-                      onChange={(e) => set("mobile")(e.target.value)}
+                      onChange={set("mobile")}
                     />
                   </>
                 ) : (

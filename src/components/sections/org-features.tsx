@@ -4,8 +4,7 @@ import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/r
 import { FileSpreadsheet, HandCoins, ShieldCheck, Wallet } from "lucide-react";
 import { useRef, useState } from "react";
 import { orgs } from "@/lib/content";
-import { softSpring } from "@/lib/motion";
-import { OrgDialog } from "./org-dialog";
+import { morph, OrgDialog } from "./org-dialog";
 import { reveal } from "./reveal";
 
 const icons = { budgets: Wallet, dues: HandCoins, export: FileSpreadsheet, roles: ShieldCheck } as const;
@@ -57,8 +56,8 @@ export function OrgFeatures() {
                   }}
                   type="button"
                   layoutId={reduce ? undefined : f.id}
-                  transition={softSpring}
-                  style={{ borderRadius: "1.75rem" }}
+                  transition={morph}
+                  style={{ borderRadius: 28 }}
                   onClick={() => setOpenId(f.id)}
                   className={`neu-pressable flex w-full flex-col items-start gap-3 p-6 text-left ${openId === f.id ? "invisible" : ""}`}
                 >
