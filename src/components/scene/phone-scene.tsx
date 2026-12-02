@@ -43,15 +43,15 @@ function Rig() {
 
 const placeholder = <div className="size-full rounded-[2.5rem] neu-inset" />;
 
-/** Hands the canvas's invalidate to the DOM wrapper so pointer tilt can wake the demand loop. */
-function Wake({ wake }: { wake: { current: () => void } }) {
+/** Hands the canvas's invalidate to the DOM wrapper so pointer tilt can wakeRef the demand loop. */
+function Wake({ wakeRef }: { wakeRef: { current: () => void } }) {
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
-    wake.current = invalidate;
+    wakeRef.current = invalidate;
     return () => {
-      wake.current = () => {};
+      wakeRef.current = () => {};
     };
-  }, [wake, invalidate]);
+  }, [wakeRef, invalidate]);
   return null;
 }
 
@@ -60,7 +60,7 @@ export default function PhoneScene() {
   const still = useReducedMotion() ?? false;
   const wrap = useRef<HTMLDivElement>(null);
   const tilt = useRef({ x: 0, y: 0 });
-  const wake = useRef<() => void>(() => {});
+  const wakeRef = useRef<() => void>(() => {});
   const [visible, setVisible] = useState(true);
   const dpr = useMemo<[number, number]>(() => (matchMedia("(pointer: coarse)").matches ? [1, 1.5] : [1, 2]), []);
 
@@ -82,11 +82,11 @@ export default function PhoneScene() {
         const r = e.currentTarget.getBoundingClientRect();
         tilt.current.x = ((e.clientX - r.left) / r.width - 0.5) * 2;
         tilt.current.y = ((e.clientY - r.top) / r.height - 0.5) * 2;
-        wake.current();
+        wakeRef.current();
       }}
       onPointerLeave={() => {
         tilt.current.x = tilt.current.y = 0;
-        wake.current();
+        wakeRef.current();
       }}
     >
       <Canvas
@@ -98,7 +98,7 @@ export default function PhoneScene() {
         fallback={placeholder}
       >
         <Rig />
-        <Wake wake={wake} />
+        <Wake wakeRef={wakeRef} />
         <directionalLight position={[2.5, 3.5, 4]} intensity={1.6} color="#ffd9b8" />
         <Phone progress={progress} stop={stop} still={still} tilt={tilt} />
       </Canvas>
