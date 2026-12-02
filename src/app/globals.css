@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tokens use light-dark(): the device preference by default, `.light`/`.dark` on <html> when chosen. */
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#f6f5f2, #0f1012);
+  --foreground: light-dark(#17181b, #f1efea);
+  --muted-foreground: light-dark(#5d6068, #a9adb6);
+  --surface: light-dark(#ecebe6, #1a1c20);
+  --border: light-dark(#d9d7d0, #2c2f35);
+  --accent: light-dark(#b54718, #ff985c);
+  --accent-foreground: light-dark(#ffffff, #0f1012);
+}
+:root.light { color-scheme: light; }
+:root.dark { color-scheme: dark; }
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --font-sans: var(--font-schibsted), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
