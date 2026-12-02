@@ -1,9 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/theme-provider";
+import { useScrollLock } from "@/components/smooth-scroll";
 import { ButtonLink } from "@/components/ui/button";
 import { cta, nav, site } from "@/lib/content";
 import { easeOut } from "@/lib/motion";
@@ -43,6 +44,9 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const menuId = useId();
+  const [scrolled, setScrolled] = useState(false);
+  useMotionValueEvent(useScroll().scrollY, "change", (y) => setScrolled(y > 8));
+  useScrollLock(open);
 
   const close = () => setOpen(false);
 
@@ -70,7 +74,14 @@ export function SiteHeader() {
   return (
     <header id="top" className="sticky top-0 z-40 h-(--header-h) bg-background px-3 sm:px-6 lg:px-8">
       <div className="relative mx-auto flex h-full max-w-6xl items-center">
-        <div className="neu-raised-sm flex h-14 w-full items-center justify-between gap-1.5 rounded-full px-1.5 min-[380px]:gap-2 md:pr-2 md:pl-2.5">
+        <div className="relative w-full">
+          {/* Stronger elevation layer: only its opacity animates, never box-shadow. */}
+          <span
+            aria-hidden
+            data-on={scrolled || undefined}
+            className="neu-raised pointer-events-none absolute inset-0 rounded-full opacity-0 transition-opacity duration-200 ease-out data-on:opacity-100"
+          />
+        <div className="neu-raised-sm relative flex h-14 w-full items-center justify-between gap-1.5 rounded-full px-1.5 min-[380px]:gap-2 md:pr-2 md:pl-2.5">
           <a href="#top" className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-full pr-2">
             <span aria-hidden className="btn-accent grid size-10 place-items-center rounded-xl text-xl leading-none font-extrabold">
               a
@@ -100,6 +111,7 @@ export function SiteHeader() {
             </ButtonLink>
           </div>
         </div>
+        </div>
 
         <AnimatePresence>
           {open && (
@@ -107,6 +119,7 @@ export function SiteHeader() {
               id={menuId}
               key="menu"
               aria-label="Main"
+              data-lenis-prevent
               exit={{ opacity: 0, filter: "blur(4px)", transition: { duration: 0.15, ease: easeOut } }}
               className="neu-raised absolute inset-x-0 top-[calc(100%-0.5rem)] flex flex-col gap-1 rounded-3xl p-2 md:hidden"
             >

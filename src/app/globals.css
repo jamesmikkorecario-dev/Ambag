@@ -146,3 +146,9 @@ p { text-wrap: pretty; }
 @media (forced-colors: active) {
   .neu-raised, .neu-raised-sm, .neu-inset, .neu-pressable, .btn-accent { border: 1px solid CanvasText; }
 }
+
+/* ---------- Lenis smooth scroll (see src/components/smooth-scroll.tsx) ---------- */
+html.lenis, html.lenis body { height: auto; }
+.lenis-smooth { scroll-behavior: auto !important; }
+.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis-stopped { overflow: hidden; }

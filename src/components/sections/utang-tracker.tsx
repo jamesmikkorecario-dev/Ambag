@@ -5,6 +5,7 @@ import { Bell, Check, HandCoins } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { formatPeso, utang } from "@/lib/content";
+import { reveal } from "./reveal";
 import { UtangForgive } from "./utang-forgive";
 
 const avatar = "neu-inset grid size-11 shrink-0 place-items-center rounded-xl font-bold";
@@ -50,16 +51,19 @@ export function UtangTracker() {
       className="mx-auto grid max-w-6xl gap-12 px-5 py-20 sm:px-6 md:py-28 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-16 lg:px-8"
     >
       <div>
-        <h2
+        <motion.h2
+          {...reveal()}
           id="utang-tracker-heading"
           className="text-[clamp(2rem,4vw+0.5rem,3.25rem)] leading-[1.02] font-extrabold tracking-[-0.035em]"
         >
           {utang.title}
-        </h2>
-        <p className="mt-4 max-w-[65ch] text-[1.0625rem] text-muted-foreground">{utang.body}</p>
+        </motion.h2>
+        <motion.p {...reveal(1)} className="mt-4 max-w-[65ch] text-[1.0625rem] text-muted-foreground">
+          {utang.body}
+        </motion.p>
       </div>
 
-      <div className="neu-raised min-w-0 rounded-[2rem] p-4 sm:p-6">
+      <motion.div {...reveal(1)} className="neu-raised min-w-0 rounded-[2rem] p-4 sm:p-6">
         <div
           role="tablist"
           aria-label="Utang filter"
@@ -204,7 +208,7 @@ export function UtangTracker() {
         <p role="status" className="sr-only">
           {status}
         </p>
-      </div>
+      </motion.div>
     </section>
   );
 }

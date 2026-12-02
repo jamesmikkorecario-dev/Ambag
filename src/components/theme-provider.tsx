@@ -7,11 +7,13 @@ import type { ReactNode } from "react";
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   return (
-    <NextThemesProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    <NextThemesProvider attribute="class" defaultTheme="system" enableSystem>
       <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </NextThemesProvider>
   );
 }
+
+const icon = "col-start-1 row-start-1 size-4 transition-[opacity,scale,filter] duration-200 ease-out";
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -24,9 +26,9 @@ export function ThemeToggle() {
       aria-pressed={dark}
       className="neu-pressable grid size-11 shrink-0 place-items-center rounded-full"
     >
-      {/* Both icons render on the server; CSS picks one so there is no hydration mismatch. */}
-      <Sun aria-hidden className="size-4 dark:hidden" />
-      <Moon aria-hidden className="hidden size-4 dark:block" />
+      {/* Both icons render on the server; CSS keyed on `.dark` cross-fades them (opacity + scale + blur, 200 ms), so there is no hydration mismatch. */}
+      <Sun aria-hidden className={`${icon} dark:opacity-0 motion-safe:dark:scale-25 motion-safe:dark:blur-[4px]`} />
+      <Moon aria-hidden className={`${icon} opacity-0 motion-safe:scale-25 motion-safe:blur-[4px] dark:opacity-100 motion-safe:dark:scale-100 motion-safe:dark:blur-[0px]`} />
     </button>
   );
 }

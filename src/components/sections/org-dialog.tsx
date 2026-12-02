@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useScrollLock } from "@/components/smooth-scroll";
 import { softSpring } from "@/lib/motion";
 
 /** Modal for one org feature. Shares `layoutId` with its card so it grows from / shrinks to the card. */
@@ -24,16 +25,9 @@ export function OrgDialog({
   const panel = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
 
-  // Lock scroll without moving the page: html keeps its scrollbar gutter, so layout and scrollY stay put.
+  useScrollLock(true);
   useEffect(() => {
-    const html = document.documentElement;
-    const prev = [html.style.overflow, html.style.scrollbarGutter];
-    html.style.scrollbarGutter = "stable";
-    html.style.overflow = "hidden";
     closeBtn.current?.focus({ preventScroll: true });
-    return () => {
-      [html.style.overflow, html.style.scrollbarGutter] = prev;
-    };
   }, []);
 
   useEffect(() => {
@@ -82,6 +76,7 @@ export function OrgDialog({
         transition={reduce ? { duration: 0.15 } : softSpring}
         style={{ borderRadius: "1.75rem" }}
         tabIndex={-1}
+        data-lenis-prevent
         className="neu-raised relative max-h-[85dvh] w-full max-w-lg overflow-y-auto p-6 outline-none sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">

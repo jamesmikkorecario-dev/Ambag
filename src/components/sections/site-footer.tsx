@@ -1,9 +1,13 @@
+"use client";
+
+import { motion } from "motion/react";
 import { footer, site } from "@/lib/content";
+import { reveal } from "./reveal";
 
 export function SiteFooter() {
   return (
     <footer className="mx-auto max-w-6xl px-5 pt-10 pb-12 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-6 border-t border-dashed border-border pt-10 md:flex-row md:items-center md:justify-between">
+      <motion.div {...reveal()} className="flex flex-col gap-6 border-t border-dashed border-border pt-10 md:flex-row md:items-center md:justify-between">
         <a href="#" className="flex min-h-11 items-center gap-2.5 text-lg font-extrabold tracking-tight">
           <span aria-hidden className="neu-raised-sm grid size-9 place-items-center rounded-xl text-accent">
             A
@@ -21,8 +25,10 @@ export function SiteFooter() {
             ))}
           </ul>
         </nav>
-      </div>
-      <p className="mt-6 max-w-[65ch] text-sm text-muted-foreground">{footer.note}</p>
+      </motion.div>
+      <motion.p {...reveal(1)} className="mt-6 max-w-[65ch] text-sm text-muted-foreground">
+        {footer.note}
+      </motion.p>
     </footer>
   );
 }
