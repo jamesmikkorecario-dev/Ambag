@@ -63,16 +63,15 @@ export function UtangForgive({
             >
               {utang.forgive.cancel}
             </Button>
-            <button
-              type="button"
-              className="btn-danger inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-2xl px-5 text-[15px] font-semibold"
+            <Button
+              variant="danger"
               onClick={() => {
                 setConfirming(false);
                 onForgive(row);
               }}
             >
               {utang.forgive.confirm(amount)}
-            </button>
+            </Button>
 
           </div>
         </div>
