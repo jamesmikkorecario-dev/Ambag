@@ -24,7 +24,7 @@ Every token is semantic and has a separate dark value (dark mode is its own pale
 | `--danger` | `#9c3a12` | `#ff9b78` | Errors, destructive actions | 5.7 / 7.6 |
 | `--border` | `#dccbb9` | `#3d3129` | Hairline dividers only | decorative |
 | `--screen` / `--device` | `#f7f1ea` / `#2a1f17` | `#1f1914` / `#120e0b` | Phone screen and body in 3D | — |
-| `--shade` / `--highlight` | `#d5c5b3` / `#fff` | `#1b1511` / `#3a2f27` | Neumorphic light sources | — |
+| `--shade` / `--highlight` | `rgb(128 88 54 / .2)` / `rgb(255 255 255 / .8)` | `rgb(0 0 0 / .4)` / `rgb(255 232 210 / .05)` | Neumorphic light sources, translucent so overlaps blend | — |
 
 Rules:
 - Never use colour alone for status: pair it with a sign (`+₱`/`−₱`), an icon, or a label.
@@ -45,15 +45,22 @@ Rules:
 
 ## 4. Depth and elevation
 
-| Level | Utility | Use |
-|---|---|---|
-| Raised | `neu-raised` | Cards, panels, phone plate |
-| Raised small | `neu-raised-sm` | Chips, nav bar, selected segment |
-| Inset | `neu-inset` | Inputs, segmented track, progress track, empty states |
-| Pressable | `neu-pressable` | Soft buttons, tabs, toggles: raised at rest, inset when `:active`, `aria-pressed`, `aria-selected`, `aria-current` or containing `:checked` |
-| Accent | `btn-accent` | The one primary action per view |
+| Level | Utility | Shadow | Use |
+|---|---|---|---|
+| Raised | `neu-raised` | 6px, 16px blur | Cards, panels, phone plate, header pill |
+| Raised small | `neu-raised-sm` | 3px, 8px blur | Chips, callouts, standalone small buttons |
+| Inset | `neu-inset` | inset 2px, 5px blur | Inputs, tracks, empty states, icon tiles inside panels |
+| Pressable | `neu-pressable` | raised-sm → inset | Standalone soft buttons and toggles: raised at rest, inset when `:active`, `aria-pressed`, `aria-selected`, `aria-current` or containing `:checked` |
+| Ghost | `neu-ghost` | none → inset | Items packed together inside a raised container (nav links, tabs, rail steps, segmented options): flat at rest, inset when active, current or selected |
+| Accent | `btn-accent` | 4px, 12px tinted | The one primary action per view |
 
-Pressable crossfades two pre-rendered shadows on `::before`/`::after` by opacity, so no `box-shadow` is ever animated. Forced-colors mode replaces shadows with 1px `CanvasText` borders.
+Soft-neumorphism rules:
+- Shadows stay short and translucent so neighbouring shadows blend instead of stacking hard edges. Don't raise offsets or use opaque shade colours.
+- Siblings that each carry a raised shadow need a gap of at least 2× the offset (raised-sm 0.5rem, raised 1rem). Tightly packed items use `neu-ghost`.
+- No raised-inside-raised for passive content: inside a raised panel, rows, avatars and icon tiles are flat or inset. Real buttons may stay pressable, with breathing room.
+- One elevation per region. Selected states always add a non-shadow cue (check icon, accent colour or weight), because a ghost inset alone is subtle.
+
+Pressable and ghost crossfade pre-rendered shadows on pseudo-elements by opacity, so no `box-shadow` is ever animated. Forced-colors mode replaces shadows with 1px `CanvasText` borders.
 
 Radii are concentric: outer radius = inner radius + padding. Defaults: chip 12px, button 16px, input 16px, card 28px, panel 32px, phone plate 40px.
 
