@@ -2,6 +2,8 @@
 
 Design mockup of a landing page for Ambag, a fictional group expense splitter for Filipino barkadas and org events (GCash and Maya settle-ups, receipt scanning, an utang tracker). The hero and chapters walk through the app with a 3D phone that follows scroll. All data is mock.
 
+The brand is the Ambag logo and Baryada, the clay alkansya mascot. Live site: https://ambag-omega.vercel.app
+
 ![Desktop landing page](test-results/screens/1440x900.png)
 
 The screenshot is written by `npm run test:e2e`. Run the suite once before expecting the file to exist.

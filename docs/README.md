@@ -12,6 +12,7 @@ Disclaimer: Ambag is fictional. All names, amounts, receipts, and quotes are moc
 - next-themes for light and dark mode
 - lucide-react for icons
 - three.js 0.187 and @react-three/fiber 9.8 for the 3D phone
+- Lenis 1.3.30 for smooth wheel scrolling and story snap (`src/components/smooth-scroll.tsx`)
 - Playwright and @axe-core/playwright for end-to-end and accessibility tests
 - Fonts: Schibsted Grotesk (sans) and IBM Plex Mono (mono), loaded through `next/font`
 
@@ -45,8 +46,16 @@ src/
     layout.tsx              Root layout: fonts, metadata, ThemeProvider
     page.tsx                Page composition (the only route)
     globals.css             Design tokens, neumorphic utilities, base styles
+    icon.svg                Favicon
+    apple-icon.tsx          Apple touch icon
+    opengraph-image.tsx     Social share image (1200×630)
+    brand/                  Temporary brand approval sheet
   components/
     theme-provider.tsx      next-themes wrapper
+    smooth-scroll.tsx       Lenis smooth scroll, anchors, story snap, useScrollLock
+    brand/
+      logo.tsx              LogoMark and Logo lockup
+      mascot.tsx            Baryada mascot, five poses
     ui/                     Primitives: button.tsx, field.tsx, segmented.tsx
     sections/               One file per page section
       site-header.tsx       Sticky header, nav, menu, theme toggle, CTA
@@ -56,6 +65,7 @@ src/
       utang-tracker.tsx     Owed/owing tabs, reminders, forgive flow
       early-access.tsx      Two-step waitlist form
       site-footer.tsx       Footer links and note
+      reveal.ts             reveal(i): shared fade-up entrance
     scene/
       story-canvas.tsx      Client-only 3D phone, driven by scroll progress
   lib/
@@ -63,7 +73,7 @@ src/
     motion.ts               Motion tokens (duration, easeOut, springs, exit)
     story.tsx               StoryProvider and useStory (scroll progress)
 docs/
-  DESIGN.md                 Design system (tokens, components, motion, layout, 3D)
+  DESIGN.md                 Design system (tokens, components, motion, layout, 3D, brand)
   README.md                 This file
   AI_GUIDE.md               Working with AI models and agents
   CLAUDE.md                 Project rules for Claude Code (imported by root CLAUDE.md)
@@ -105,6 +115,14 @@ native scroll
 
 `StoryCanvas` (`src/components/scene/story-canvas.tsx`) is loaded with `next/dynamic` and `ssr: false`. Until three.js loads, and when WebGL is unavailable, a surface-coloured placeholder holds the space. The phone is built in code (no GLTF): a rounded body from `ExtrudeGeometry`, a screen plane with a `CanvasTexture` drawn from `screens` in `content.ts`, a camera island, and side buttons. Pixel ratio is capped at 1 to 1.5 on touch devices (2 with a mouse). There is no post-processing. The canvas renders on demand: frames run only while you scroll, move the pointer, or an animation is settling, and never while the canvas is off-screen. With reduced motion, the phone holds one still pose and crossfades screens.
 
+### Smooth scroll, story snap, and scroll lock
+
+`SmoothScroll` (`src/components/smooth-scroll.tsx`) wraps the page and runs Lenis 1.3.30 on the real window, so `useScroll` and story progress keep reading native `scrollY`. Smooth wheel scrolling is on for desktop only. Touch is native, and reduced motion starts no Lenis at all.
+
+- Anchors: one delegated click handler covers every in-page link. Lenis reads `scroll-padding-top` and `[data-chapter]` `scroll-margin-top`, so targets land where native anchors would. Do not add per-link scroll code.
+- Snap: story stops are soft proximity snap points, for fine pointers only. A stop pulls the scroll only when it is within 25% of the viewport.
+- Lock: `useScrollLock(locked)` stops Lenis and sets `overflow: hidden` on `<html>` with a stable scrollbar gutter, then restores the exact scroll position. The org dialog and mobile menu use it.
+
 ### Copy and data
 
 Every string on the page and all demo data live in `src/lib/content.ts`. Components import from it and never hardcode copy. The e2e tests assert on these exact strings, so a copy change touches `content.ts` and `e2e/` together.
@@ -132,7 +150,7 @@ Target: WCAG 2.2 AA in light and dark.
 - Touch targets are at least 44px.
 - Hover styles apply only inside `@media (hover: hover)`. Tailwind's `hover:` variant already does this.
 - Heights use `svh` and `dvh`, not `vh`.
-- `prefers-reduced-motion` turns movement into fades and holds the 3D phone still per stop.
+- `prefers-reduced-motion` turns movement into fades, holds the 3D phone still per stop, and turns off Lenis smooth scroll.
 - Visible focus rings come from a global `:focus-visible` style.
 - Status is never shown by colour alone. Amounts pair colour with `+` or `−`, and feedback uses text.
 - Forced-colors mode (Windows high contrast) gets real 1px borders in place of shadows.

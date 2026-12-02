@@ -22,6 +22,8 @@ Read `docs/DESIGN.md` before any visual or motion change. It is the source of tr
 - `src/components/ui/`: `Button`, `ButtonLink`, `Field`, `Segmented`.
 - `src/components/sections/`: one file per section, keep export names.
 - `src/components/scene/`: 3D phone, client-only, loaded with `next/dynamic`.
+- `src/components/brand/`: `LogoMark`, `Logo`, `Mascot`. The only brand art.
+- `src/components/smooth-scroll.tsx`: Lenis, anchor handling, story snap, `useScrollLock`.
 - `e2e/`: Playwright specs. Assert on `content.ts` strings.
 
 ## Conventions
@@ -44,6 +46,10 @@ Read `docs/DESIGN.md` before any visual or motion change. It is the source of tr
 - Body line length max 65ch (lede 46ch).
 - Imports: use the `@/` alias for `src/`.
 - Client components need `"use client"` at the top (story, scene, interactive sections).
+- Logo: use `LogoMark` or `Logo` from `src/components/brand/logo.tsx`. Never draw an ad-hoc logo or inline the mark.
+- Mascot: `Mascot` from `src/components/brand/mascot.tsx`. Always decorative (no `title`), and only in the moments mapped in DESIGN.md §11.
+- Scroll lock: only through `useScrollLock(locked)` from `src/components/smooth-scroll.tsx`. Never set `overflow` on `html` or `body` by hand.
+- Anchors: in-page anchor scrolling is handled globally by `SmoothScroll`. Do not add per-link scroll code or `scrollIntoView`.
 
 ## Definition of done
 

@@ -91,8 +91,17 @@ Rules (each is enforced in review):
 10. Exits are subtler than entrances: shorter travel, fade + 4px blur.
 11. No animation on page load except the hero's one-time entrance.
 12. Reduced motion: movement becomes a fade; the 3D phone holds a still pose per stop and crossfades screens; `--press-scale` becomes 1.
+13. Loops are rare. The mascot's ambient loops (bob, blink, wave, coin drop, z's) are the only looping animations. Everything else plays once or follows state.
 
 Scroll story: native scroll drives `progress` (0..1) from `useStory()`. The scene reads it inside `useFrame` (no React renders). The phone rotates/tilts between stop poses and crossfades screens near each stop. Scroll-scrubbed motion follows the finger, so it has no duration; it is smoothed by a spring with a short settle.
+
+Smooth scroll: `SmoothScroll` (`src/components/smooth-scroll.tsx`) runs Lenis for smooth wheel scrolling on desktop. Touch stays native, and reduced motion turns Lenis off entirely. One delegated handler covers every in-page anchor and honours `scroll-padding-top` and `[data-chapter]` `scroll-margin-top`.
+
+Story snap: for fine pointers only, scrolling eases softly onto a story stop when that stop is within 25% of the viewport. It never drags you back up from lower sections.
+
+Scroll lock: `useScrollLock(locked)` freezes the page while the org dialog or mobile menu is open (Lenis stopped, `overflow` hidden, stable scrollbar gutter) and restores the exact scroll position on close. Never set `overflow` by hand.
+
+Section reveal: sections fade up with `reveal(i)` (`src/components/sections/reveal.ts`): 14px travel, 400 ms, 60 ms stagger, once per element. Org cards lift on hover. The header elevation layer fades in after 8px of scroll (opacity only). The theme toggle icons cross-fade with scale and blur.
 
 ## 7. Layout and responsive behaviour
 
@@ -123,3 +132,44 @@ Don't: animate `box-shadow`, `width`, `height`, `top`; use `transition: all`; hi
 ## 10. Agent prompt guide
 
 When asking an AI agent to build or change UI here, include: "Follow docs/DESIGN.md. Use tokens from globals.css and motion tokens from src/lib/motion.ts. Copy comes from src/lib/content.ts. Use the primitives in src/components/ui. No new dependencies. Must pass axe in light and dark and have no horizontal scroll at 320px."
+
+## 11. Brand
+
+### Logo
+
+`LogoMark` (`src/components/brand/logo.tsx`) is the mark, "coins-a": a single-storey lowercase "a" made of two coins. A ring-coin forms the bowl and a capsule-coin forms the stem. Where they overlap, a bright lens marks the shared "ambag". `Logo` is the lockup: the tile plus the wordmark "Ambag" as real text.
+
+- `variant="tile"`: terracotta gradient `#c0521f` → `#a33d12`, identical in both themes.
+- `variant="plain"`: `currentColor`, for use on a surface.
+- Below 24px the mark switches to a heavier small-size geometry.
+
+Clear space is 25% of the mark size on every side. Minimum sizes: 16px for the tile, 20px for the plain mark.
+
+Do not:
+- recolour the tile
+- stretch, skew or rotate the mark
+- put the plain mark on terracotta
+
+Use `LogoMark` or `Logo` everywhere. Never draw an ad-hoc logo.
+
+Web identity: favicon `src/app/icon.svg`, Apple touch icon `src/app/apple-icon.tsx`, social image `src/app/opengraph-image.tsx` (1200×630: logo, headline, Baryada).
+
+### Mascot
+
+Baryada (barya + barkada) is a clay alkansya, the piggy bank. It is drawn in `src/components/brand/mascot.tsx`. Its name and label come from `mascot` in `src/lib/content.ts`.
+
+Personality: warm, helpful, and never judgy about debt. Baryada nudges; it never shames.
+
+| Pose | Where it appears |
+|---|---|
+| `wave` | Hero, beside the eyebrow. Early access copy column (lg and up). |
+| `coin` | Utang copy column (lg and up). |
+| `sleepy` | Utang empty state for "You owe". |
+| `idle` | Utang empty state when nothing is owed to you. Footer (static). |
+| `cheer` | Early access success. |
+
+Rules:
+- Always decorative on the page: no `title`, hidden from assistive tech (`aria-hidden`).
+- Use only in the moments above.
+- Ambient loops are transform and opacity only, and run only under `prefers-reduced-motion: no-preference`.
+- Pass `animated={false}` for a static mascot.
