@@ -1,17 +1,19 @@
 "use client";
 
 import { motion } from "motion/react";
-import { ArrowDown, Receipt } from "lucide-react";
+import { ArrowDown, Receipt, Smartphone, Wallet } from "lucide-react";
 import { Mascot } from "@/components/brand/mascot";
 import { ButtonLink } from "@/components/ui/button";
 import { hero } from "@/lib/content";
 import { duration, easeOut } from "@/lib/motion";
 import { stopMin } from "./story-layout";
 
+// One icon language for all three features: 28px tiles, same shape, same icon size.
+const tile = "grid size-7 shrink-0 place-items-center rounded-lg [&_svg]:size-4";
 const badges = [
-  <span key="g" aria-hidden className="grid size-5 place-items-center rounded-md bg-accent text-[0.625rem] font-bold text-accent-solid-foreground">G</span>,
-  <span key="m" aria-hidden className="grid size-5 place-items-center rounded-md bg-success text-[0.625rem] font-bold text-background">M</span>,
-  <span key="r" aria-hidden className="grid size-5 place-items-center rounded-md bg-foreground text-background"><Receipt className="size-3" /></span>,
+  <span key="g" aria-hidden className={`${tile} bg-accent text-accent-solid-foreground`}><Wallet /></span>,
+  <span key="m" aria-hidden className={`${tile} bg-success text-background`}><Smartphone /></span>,
+  <span key="r" aria-hidden className={`${tile} bg-foreground text-background`}><Receipt /></span>,
 ];
 
 export function StoryHero() {
@@ -50,19 +52,14 @@ export function StoryHero() {
           <ArrowDown aria-hidden className="transition-transform duration-(--dur-base) ease-out group-hover:translate-y-0.5" />
         </ButtonLink>
       </motion.div>
-      {/* Not interactive, so not raised: a quiet feature line instead of button-like chips. */}
-      <motion.div {...group(4)} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
-        <span className="font-mono text-xs tracking-wide text-muted-foreground">{hero.chipsLabel}</span>
-        {/* Mobile: three equal columns (badge over label) so the line never breaks unevenly; sm+: one inline row. */}
-        <ul className="grid grid-cols-3 divide-x divide-border font-medium text-foreground sm:flex sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2 sm:divide-x-0 sm:text-sm">
+      {/* Passive feature pills: inset (pressed-in), never raised, so they don't read as buttons. Left-aligned, wrap freely. */}
+      <motion.div {...group(4)} className="flex flex-col gap-3">
+        <span className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">{hero.chipsLabel}</span>
+        <ul className="flex flex-wrap gap-2.5">
           {hero.chips.map((chip, i) => (
-            <li
-              key={chip}
-              className="flex flex-col items-center gap-1.5 px-1 text-center text-xs leading-tight sm:flex-row sm:gap-2 sm:px-0 sm:text-sm sm:whitespace-nowrap"
-            >
-              {i > 0 && <span aria-hidden className="mr-2 hidden h-4 w-px bg-border sm:block" />}
+            <li key={chip} className="neu-inset flex items-center gap-2 rounded-xl py-1.5 pr-3.5 pl-1.5 text-sm font-medium whitespace-nowrap">
               {badges[i]}
-              {chip.replace("-", "‑") /* non-breaking hyphen: wraps as "GCash / settle-up", never "settle- / up" */}
+              {chip}
             </li>
           ))}
         </ul>
