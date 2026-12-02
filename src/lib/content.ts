@@ -16,6 +16,12 @@ export const site = {
   disclaimer: "Ambag is a design mockup, not a real product. GCash and Maya are trademarks of their owners.",
 };
 
+/** Brand mascot: a clay alkansya. Name = barya (coins) + barkada. Decorative art uses aria-hidden; `label` is for the rare meaningful use. */
+export const mascot = {
+  name: "Baryada",
+  label: "Baryada, the Ambag clay alkansya mascot",
+};
+
 export const nav = [
   { label: "How it works", href: "#how-it-works" },
   { label: "For orgs", href: "#for-orgs" },
