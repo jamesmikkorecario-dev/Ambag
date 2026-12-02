@@ -7,35 +7,53 @@ import { ThemeToggle } from "@/components/theme-provider";
 import { LogoMark } from "@/components/brand/logo";
 import { useScrollLock } from "@/components/smooth-scroll";
 import { ButtonLink } from "@/components/ui/button";
+import { SlidingIndicator } from "@/components/ui/sliding-indicator";
 import { cta, nav, site } from "@/lib/content";
 import { easeOut } from "@/lib/motion";
 
-const linkClass = "neu-ghost flex min-h-11 items-center rounded-full px-3.5 text-sm font-semibold hover:text-accent";
+const linkClass = "neu-item relative isolate flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-semibold hover:text-accent aria-[current=location]:text-accent";
 
-/** Which nav section is in view. Chapters count as "How it works". */
+/** Which nav section holds the read line. "How it works" spans its heading through the whole story. */
 function useActiveSection() {
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
-    const map = new Map<Element, string>();
-    for (const n of nav) {
-      const el = document.querySelector(n.href);
-      if (el) map.set(el, n.href);
-    }
-    document.querySelectorAll("[data-chapter]").forEach((el) => map.set(el, "#how-it-works"));
-    const live = new Set<Element>();
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) live.add(e.target);
-          else live.delete(e.target);
-        }
-        const hrefs = new Set([...live].map((el) => map.get(el)));
-        setActive(nav.find((n) => hrefs.has(n.href))?.href ?? null);
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    map.forEach((_, el) => io.observe(el));
-    return () => io.disconnect();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const headerH = document.getElementById("top")?.offsetHeight ?? 0;
+      const line = headerH + (innerHeight - headerH) * 0.3;
+      const box = (sel: string) => document.querySelector(sel)?.getBoundingClientRect();
+      const how = box("#how-it-works");
+      const story = box("[data-story]");
+      const ranges: [string, number | undefined, number | undefined][] = [
+        ["#how-it-works", how?.top, story ? Math.max(story.bottom, how?.bottom ?? 0) : how?.bottom],
+        ["#for-orgs", box("#for-orgs")?.top, box("#for-orgs")?.bottom],
+        ["#utang-tracker", box("#utang-tracker")?.top, box("#utang-tracker")?.bottom],
+      ];
+      const hit = ranges.find(([, top, bottom]) => top !== undefined && bottom !== undefined && top <= line && line < bottom);
+      setActive(hit?.[0] ?? null);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const click = (e: MouseEvent) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>("a[href^='#']");
+      const href = a?.getAttribute("href");
+      if (href && nav.some((n) => n.href === href)) setActive(href);
+    };
+    update();
+    addEventListener("scroll", schedule, { passive: true });
+    addEventListener("resize", schedule);
+    document.addEventListener("click", click);
+    const ro = new ResizeObserver(schedule);
+    ro.observe(document.body);
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", schedule);
+      removeEventListener("resize", schedule);
+      document.removeEventListener("click", click);
+      ro.disconnect();
+    };
   }, []);
   return active;
 }
@@ -65,10 +83,11 @@ export function SiteHeader() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const links = (cls: string, onClick?: () => void) =>
+  const links = (cls: string, indicator: string, onClick?: () => void) =>
     nav.map((n) => (
       <a key={n.href} href={n.href} onClick={onClick} aria-current={active === n.href ? "location" : undefined} className={cls}>
         {n.label}
+        {active === n.href && <SlidingIndicator id={indicator} className="rounded-[inherit]" />}
       </a>
     ));
 
@@ -86,7 +105,7 @@ export function SiteHeader() {
           </a>
 
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-            {links(linkClass)}
+            {links(linkClass, "nav-indicator")}
           </nav>
 
           <div className="flex items-center gap-2">
@@ -119,7 +138,7 @@ export function SiteHeader() {
               exit={{ opacity: 0, filter: "blur(4px)", transition: { duration: 0.15, ease: easeOut } }}
               className="neu-raised absolute inset-x-0 top-[calc(100%-0.5rem)] flex flex-col gap-1 rounded-3xl p-2 md:hidden"
             >
-              {links("neu-ghost flex min-h-12 items-center rounded-2xl px-4 font-semibold hover:text-accent", close)}
+              {links("neu-item relative isolate flex min-h-12 items-center whitespace-nowrap rounded-2xl px-4 font-semibold hover:text-accent aria-[current=location]:text-accent", "nav-indicator-mobile", close)}
             </motion.nav>
           )}
         </AnimatePresence>

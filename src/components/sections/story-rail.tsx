@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useTransform } from "motion/react";
+import { SlidingIndicator } from "@/components/ui/sliding-indicator";
 import { chapters } from "@/lib/content";
 import { useStory } from "@/lib/story";
 
@@ -20,15 +21,16 @@ export function StoryRail() {
             <a
               href={`#chapter-${c.id}`}
               aria-current={active === c.id ? "step" : undefined}
-              className="neu-ghost group flex min-h-11 items-center justify-center gap-2 rounded-xl px-1.5 text-xs font-semibold sm:text-sm"
+              className="neu-item group relative isolate flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-[13px] font-semibold"
             >
+              {active === c.id && <SlidingIndicator id="rail-indicator" className="rounded-xl" />}
               <span
                 aria-hidden
                 className="grid size-6 shrink-0 place-items-center rounded-lg font-mono text-xs font-bold text-muted-foreground group-aria-[current=step]:bg-accent group-aria-[current=step]:text-accent-solid-foreground"
               >
                 {c.step}
               </span>
-              <span className="sr-only sm:not-sr-only lg:sr-only xl:not-sr-only sm:truncate">{c.label}</span>
+              <span className="sr-only sm:not-sr-only lg:sr-only xl:not-sr-only">{c.label}</span>
             </a>
           </li>
         ))}
