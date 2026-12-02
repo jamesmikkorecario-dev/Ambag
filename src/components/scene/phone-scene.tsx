@@ -43,7 +43,7 @@ function Rig() {
 
 const placeholder = <div className="size-full rounded-[2.5rem] neu-inset" />;
 
-/** Hands the canvas's invalidate to the DOM wrapper so pointer tilt can wakeRef the demand loop. */
+/** Hands the canvas's invalidate to the DOM wrapper so pointer tilt can wake the demand loop. */
 function Wake({ wakeRef }: { wakeRef: { current: () => void } }) {
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
