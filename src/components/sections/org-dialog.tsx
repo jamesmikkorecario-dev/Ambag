@@ -97,10 +97,10 @@ export function OrgDialog({
               ref={closeBtn}
               type="button"
               onClick={onClose}
-              className="neu-pressable inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold"
+              aria-label="Close"
+              className="neu-pressable grid size-11 shrink-0 place-items-center rounded-full"
             >
-              <X aria-hidden className="size-4" />
-              Close
+              <X aria-hidden className="size-5" />
             </button>
           </div>
           <h3 id={titleId} className="mt-5 text-[1.25rem] font-bold tracking-[-0.02em]">

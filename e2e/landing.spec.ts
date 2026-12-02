@@ -11,6 +11,10 @@ async function scrollThrough(page: Page) {
     await page.evaluate((top) => scrollTo(0, top), y);
     await page.waitForTimeout(100);
   }
+  // Reveal fades must finish before axe measures contrast; ignore the mascots' infinite ambient loops.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity),
+  );
 }
 
 test("renders hero, phone and every section heading", async ({ page }) => {
@@ -45,6 +49,7 @@ for (const theme of ["light", "dark"]) {
     await expect(page.getByRole("listitem").filter({ hasText: hero.chips[2] }).locator("xpath=..")).toHaveCSS("opacity", "1");
     let { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+    test.setTimeout(60_000); // full-page scroll-through + two axe runs on a long page
     await scrollThrough(page);
     ({ violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze());
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
