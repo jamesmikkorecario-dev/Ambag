@@ -16,9 +16,11 @@ const FIT_H = 2.2 * 1.16;
 /** Soft studio reflections plus the camera distance that fits the whole phone at any canvas aspect. */
 function Rig() {
   const gl = useThree((s) => s.gl);
-  const scene = useThree((s) => s.scene);
+  const get = useThree((s) => s.get);
 
   useEffect(() => {
+    // Read the scene via get(): it is R3F's mutable root object, not React state.
+    const { scene } = get();
     const pmrem = new PMREMGenerator(gl);
     const room = new RoomEnvironment();
     const env = pmrem.fromScene(room, 0.04).texture;
@@ -30,7 +32,7 @@ function Rig() {
       room.dispose();
       pmrem.dispose();
     };
-  }, [gl, scene]);
+  }, [gl, get]);
 
   useFrame(({ camera, size }) => {
     const t = Math.tan(MathUtils.degToRad((camera as PerspectiveCamera).fov / 2));

@@ -20,13 +20,13 @@ const FRONT_Z = DEPTH / 2 + BEVEL;
 const DEG = Math.PI / 180;
 const LAST = STOPS.length - 1;
 /** Per stop: rotX, rotY, rotZ (deg), posX, posY. Hero matches the approved mockup. */
-const POSES = [
+const POSES: ReadonlyArray<readonly [number, number, number, number, number]> = [
   [6, -12, 1.5, 0, 0],
   [3, 15, -1, 0.05, 0],
   [-4, -14, 1.2, -0.05, 0.03],
   [5, 12, -1.5, 0.05, -0.03],
   [4, -10, 1, -0.04, 0],
-] as const;
+];
 const ENTER_RISE = 0.4;
 const FADE_SECONDS = 0.2;
 const MAX_TILT = 4 * DEG;
