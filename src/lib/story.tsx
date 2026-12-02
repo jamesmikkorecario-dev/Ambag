@@ -57,8 +57,9 @@ export function StoryProvider({ children, className }: { children: ReactNode; cl
     if (!el) return;
     const measure = () => {
       const docTop = (r: DOMRect) => r.top + scrollY.get();
+      // Measure each chapter's stop wrapper: the article itself starts translated by its reveal animation.
       const chapters = [...el.querySelectorAll("[data-chapter]")].map((c) => {
-        const r = c.getBoundingClientRect();
+        const r = (c.parentElement ?? c).getBoundingClientRect();
         return docTop(r) + r.height / 2;
       });
       // Stop 0: the reading line at the scroll position where the story starts (its top under the sticky header).
