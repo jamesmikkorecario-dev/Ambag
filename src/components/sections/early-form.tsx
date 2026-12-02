@@ -132,7 +132,10 @@ export function EarlyForm() {
                 initial="in"
                 animate="show"
                 exit="out"
-                onAnimationComplete={(d) => d === "show" && moved.current && focusFirst()}
+                onAnimationComplete={(d) => {
+                  // Don't steal focus if the user already moved into the new step (e.g. submitted and got an error).
+                  if (d === "show" && moved.current && !stepRef.current?.contains(document.activeElement)) focusFirst();
+                }}
                 transition={{ duration: 0.2, ease: easeOut }}
                 className="flex flex-col gap-5"
               >
