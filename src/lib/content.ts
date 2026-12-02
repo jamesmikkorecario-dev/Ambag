@@ -258,10 +258,71 @@ export const utang = {
   },
 };
 
+/** Social proof. All names, orgs and quotes are fictional mock data (the page is labelled a mockup). */
+export const proof = {
+  id: "loved-by",
+  title: "Barkadas already split with Ambag.",
+  stat: { value: "12", label: "PUP orgs on the waitlist" },
+  stats: [
+    { value: "₱1.2M", label: "split in beta" },
+    { value: "4,800", label: "reminders sent" },
+    { value: "2 min", label: "average settle-up" },
+  ],
+  testimonials: [
+    { quote: "Our Baguio trip settled in one evening. Nobody had to chase anyone.", name: "Rica D.", role: "Barkada treasurer, 4 trips" },
+    { quote: "Liquidation used to take a week of screenshots. Now it's one export.", name: "Paolo M.", role: "Treasurer, PUP CompE Society" },
+    { quote: "The reminders are so polite my friends actually thank me.", name: "Andeng S.", role: "Always pays first" },
+  ],
+} as const;
+
+export const pricing = {
+  id: "pricing",
+  title: "Free for barkadas.",
+  body: "Orgs pay a little for the paperwork tools.",
+  tiers: [
+    {
+      id: "barkada",
+      name: "Barkada",
+      price: "₱0",
+      period: "forever",
+      blurb: "For trips, dinners and dorm bills.",
+      features: ["Unlimited groups and expenses", "Receipt scan", "GCash and Maya settle-up", "Utang tracker and reminders"],
+      cta: { label: "Get early access", href: "#early-access" },
+      featured: false,
+    },
+    {
+      id: "org",
+      name: "Org",
+      price: "₱149",
+      period: "per month",
+      blurb: "For student orgs and events.",
+      features: ["Everything in Barkada", "Event budgets and dues", "Treasurer export (CSV, PDF)", "Roles and approvals"],
+      cta: { label: "Get early access for your org", href: "#early-access" },
+      featured: true,
+      badge: "Most popular",
+    },
+  ],
+  note: "Mockup pricing. No payment is collected.",
+} as const;
+
+export const faq = {
+  id: "faq",
+  title: "Questions, answered.",
+  body: "The things people ask before they trust an app with money.",
+  items: [
+    { q: "Does Ambag hold my money?", a: "No. Payments go straight between GCash or Maya accounts. Ambag only keeps the record." },
+    { q: "Does everyone need the app?", a: "No. Friends without Ambag get a link with their share and a GCash or Maya button." },
+    { q: "What if someone never pays?", a: "Ambag sends polite reminders on your schedule. You can also forgive an utang and move on." },
+    { q: "Can we split unevenly?", a: "Yes. Split equally, by item from the receipt, or by custom shares." },
+    { q: "Is it free?", a: "Free for barkadas. Orgs pay ₱149 a month for budgets, dues and exports." },
+    { q: "Is my data private?", a: "Only people in a group see its expenses. Receipt photos stay in that group." },
+  ],
+} as const;
+
 export const earlyAccess = {
   id: "early-access",
-  title: "Get early access.",
-  body: "Barkadas and student orgs first. Takes 30 seconds.",
+  title: "Split your next bill with Ambag.",
+  body: "Get early access. Barkadas and student orgs first. Takes 30 seconds.",
   steps: ["About you", "Your group"] as const,
   fields: {
     name: { label: "Your name", hint: "First name is fine.", error: "Enter your name so we know who to welcome." },
@@ -300,6 +361,12 @@ export const earlyAccess = {
 };
 
 export const footer = {
-  links: [...nav, cta],
+  links: [...nav, { label: "Pricing", href: "#pricing" }, { label: "FAQ", href: "#faq" }, cta],
+  /** Placeholder legal links: this is a mockup, so they go nowhere on purpose. */
+  legal: [
+    { label: "Privacy", href: "#" },
+    { label: "Terms", href: "#" },
+  ],
+  source: { label: "View the code on GitHub", href: "https://github.com/jamesmikkorecario-dev/Ambag" },
   note: site.disclaimer,
 };
