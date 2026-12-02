@@ -24,13 +24,17 @@
   --screen: light-dark(#f7f1ea, #1f1914);
   --device: light-dark(#2a1f17, #120e0b);
 
-  /* Neumorphic light sources: top-left highlight, bottom-right shade. */
-  --shade: light-dark(#d5c5b3, #1b1511);
-  --highlight: light-dark(#ffffff, #3a2f27);
-  --neu-raised: 9px 9px 18px var(--shade), -9px -9px 18px var(--highlight);
-  --neu-raised-sm: 5px 5px 10px var(--shade), -5px -5px 10px var(--highlight);
-  --neu-inset: inset 5px 5px 10px var(--shade), inset -5px -5px 10px var(--highlight);
-  --neu-accent: 6px 6px 14px light-dark(#cdb39c, #17120e), -6px -6px 14px var(--highlight);
+  /*
+   * Neumorphic light sources: top-left highlight, bottom-right shade.
+   * Soft and translucent so neighbouring shadows blend instead of stacking hard edges;
+   * short offsets keep shadows inside the spacing between siblings (gap >= 2x offset).
+   */
+  --shade: light-dark(rgb(128 88 54 / 0.2), rgb(0 0 0 / 0.4));
+  --highlight: light-dark(rgb(255 255 255 / 0.8), rgb(255 232 210 / 0.05));
+  --neu-raised: 6px 6px 16px var(--shade), -6px -6px 16px var(--highlight);
+  --neu-raised-sm: 3px 3px 8px var(--shade), -3px -3px 8px var(--highlight);
+  --neu-inset: inset 2px 2px 5px var(--shade), inset -2px -2px 5px var(--highlight);
+  --neu-accent: 4px 4px 12px light-dark(rgb(163 61 18 / 0.28), rgb(0 0 0 / 0.45)), -4px -4px 12px var(--highlight);
 
   /* Motion tokens, mirrored in src/lib/motion.ts. UI motion stays <= 400 ms. */
   --dur-fast: 100ms;
@@ -133,6 +137,34 @@ p { text-wrap: pretty; }
   &:has(:checked)::after { opacity: 1; }
 }
 
+/*
+ * Ghost pressable: flat at rest (no shadow to collide with neighbours), pressed in when active/current/selected.
+ * Use for items packed inside a raised container: nav links, tabs, rail steps, segmented options.
+ */
+@utility neu-ghost {
+  position: relative;
+  isolation: isolate;
+  transition: scale var(--dur-base) var(--ease-out);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--background);
+    box-shadow: var(--neu-inset);
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+  &:active { scale: var(--press-scale); }
+  &:active::after,
+  &[aria-pressed="true"]::after,
+  &[aria-selected="true"]::after,
+  &[aria-current]:not([aria-current="false"])::after,
+  &:has(:checked)::after { opacity: 1; }
+}
+
 /* Primary action: solid accent fill so it never relies on shadow alone. */
 @utility btn-accent {
   color: var(--accent-solid-foreground);
@@ -144,7 +176,7 @@ p { text-wrap: pretty; }
 
 /* Windows high contrast: shadows vanish, so draw real edges. */
 @media (forced-colors: active) {
-  .neu-raised, .neu-raised-sm, .neu-inset, .neu-pressable, .btn-accent { border: 1px solid CanvasText; }
+  .neu-raised, .neu-raised-sm, .neu-inset, .neu-pressable, .neu-ghost, .btn-accent { border: 1px solid CanvasText; }
 }
 
 /* ---------- Lenis smooth scroll (see src/components/smooth-scroll.tsx) ---------- */

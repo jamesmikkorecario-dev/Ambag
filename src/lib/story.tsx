@@ -27,18 +27,21 @@ export function StoryProvider({ children, className }: { children: ReactNode; cl
   const { scrollY } = useScroll();
   const [stop, setStop] = useState(0);
 
-  // Reading line, in viewport px: centre of the free area. A sticky canvas spanning most of the width sits above the text.
-  const lineOffset = () => {
+  // Reading line, in viewport px: centre of the free area. A sticky canvas spanning most of the width sits above
+  // the text; once stuck its bottom is constant, so the offset is measured per layout, not per scroll event.
+  const lineOffset = useRef(0);
+  const measureLine = () => {
     const canvas = ref.current?.querySelector("[data-story-canvas]");
     const r = canvas?.getBoundingClientRect();
-    const covers = r && r.width > innerWidth * 0.6 && getComputedStyle(canvas!).position === "sticky";
-    return ((covers ? Math.max(0, r.bottom) : 0) + innerHeight) / 2;
+    const style = canvas ? getComputedStyle(canvas) : null;
+    const covers = r && style && r.width > innerWidth * 0.6 && style.position === "sticky";
+    lineOffset.current = ((covers ? (parseFloat(style.top) || 0) + r.height : 0) + innerHeight) / 2;
   };
 
   const update = (y: number) => {
     const a = anchors.current;
     if (a.length < 2) return;
-    const line = y + lineOffset();
+    const line = y + lineOffset.current;
     let u = 0;
     if (line >= a[LAST]) u = LAST;
     else if (line > a[0]) {
@@ -56,6 +59,7 @@ export function StoryProvider({ children, className }: { children: ReactNode; cl
     const el = ref.current;
     if (!el) return;
     const measure = () => {
+      measureLine();
       const docTop = (r: DOMRect) => r.top + scrollY.get();
       // Measure each chapter's stop wrapper: the article itself starts translated by its reveal animation.
       const chapters = [...el.querySelectorAll("[data-chapter]")].map((c) => {
@@ -66,13 +70,17 @@ export function StoryProvider({ children, className }: { children: ReactNode; cl
       const canvas = el.querySelector("[data-story-canvas]");
       const stickyTop = canvas ? parseFloat(getComputedStyle(canvas).top) || 0 : 0;
       const start = Math.max(0, docTop(el.getBoundingClientRect()) - stickyTop);
-      anchors.current = [Math.min(start + lineOffset(), chapters[0] - 1), ...chapters];
+      anchors.current = [Math.min(start + lineOffset.current, chapters[0] - 1), ...chapters];
       update(scrollY.get());
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
+    addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      removeEventListener("resize", measure);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- measure once per mount; ResizeObserver handles layout changes
   }, []);
 
