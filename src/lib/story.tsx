@@ -27,14 +27,18 @@ export function StoryProvider({ children, className }: { children: ReactNode; cl
   const { scrollY } = useScroll();
   const [stop, setStop] = useState(0);
 
+  // Reading line, in viewport px: centre of the free area. A sticky canvas spanning most of the width sits above the text.
+  const lineOffset = () => {
+    const canvas = ref.current?.querySelector("[data-story-canvas]");
+    const r = canvas?.getBoundingClientRect();
+    const covers = r && r.width > innerWidth * 0.6 && getComputedStyle(canvas!).position === "sticky";
+    return ((covers ? Math.max(0, r.bottom) : 0) + innerHeight) / 2;
+  };
+
   const update = (y: number) => {
-    const el = ref.current;
     const a = anchors.current;
-    if (!el || a.length < 2) return;
-    // Canvas spanning most of the width sits above the text: read from the free area below it.
-    const canvas = el.querySelector("[data-story-canvas]")?.getBoundingClientRect();
-    const top = canvas && canvas.width > innerWidth * 0.6 ? Math.max(0, canvas.bottom) : 0;
-    const line = y + (top + innerHeight) / 2;
+    if (a.length < 2) return;
+    const line = y + lineOffset();
     let u = 0;
     if (line >= a[LAST]) u = LAST;
     else if (line > a[0]) {
@@ -57,8 +61,11 @@ export function StoryProvider({ children, className }: { children: ReactNode; cl
         const r = c.getBoundingClientRect();
         return docTop(r) + r.height / 2;
       });
-      // Stop 0: the reading line when the story's top is at the viewport top.
-      anchors.current = [Math.min(docTop(el.getBoundingClientRect()) + innerHeight / 2, chapters[0] - 1), ...chapters];
+      // Stop 0: the reading line at the scroll position where the story starts (its top under the sticky header).
+      const canvas = el.querySelector("[data-story-canvas]");
+      const stickyTop = canvas ? parseFloat(getComputedStyle(canvas).top) || 0 : 0;
+      const start = Math.max(0, docTop(el.getBoundingClientRect()) - stickyTop);
+      anchors.current = [Math.min(start + lineOffset(), chapters[0] - 1), ...chapters];
       update(scrollY.get());
     };
     measure();
