@@ -16,6 +16,7 @@ test.describe("orgs dialog", () => {
       const dialog = page.getByRole("dialog", { name: f.title });
       await expect(dialog).toBeVisible();
       await expect(dialog).toHaveAttribute("aria-modal", "true");
+      await dialog.getByText(f.detail).click();
       await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
       await expect(card).toBeFocused();
@@ -85,10 +86,12 @@ test.describe("utang tracker", () => {
     await expect(s.getByText(utang.forgive.warning("Kat", amount))).toBeVisible();
     await s.getByRole("button", { name: utang.forgive.cancel }).click();
     await expect(s.getByText(utang.forgive.warning("Kat", amount))).toBeHidden();
+    await expect(forgive).toBeFocused();
 
     await forgive.click();
     await s.getByRole("button", { name: utang.forgive.confirm(amount) }).click();
     await expect(s.getByRole("status").filter({ hasText: utang.forgive.done("Kat") })).toBeAttached();
+    await expect(select).toBeFocused();
     await expect(s.getByRole("button", { name: utang.remindLabel("Kat") })).toHaveCount(0);
   });
 });
@@ -119,6 +122,9 @@ test.describe("early access form", () => {
     const s = form(page);
     await s.getByLabel(f.name.label).scrollIntoViewIfNeeded();
     await expect(s.getByText("Step 1 of 2")).toBeVisible();
+    const bar1 = s.getByRole("progressbar");
+    await expect(bar1).toHaveAttribute("aria-valuemin", "0");
+    await expect(bar1).toHaveAttribute("aria-valuetext", "Step 1 of 2");
     await s.getByLabel(f.name.label).fill("Ana");
     await s.getByLabel(f.mobile.label).fill("+63 917 123 4567");
     await s.getByRole("button", { name: earlyAccess.continue }).click();
@@ -142,7 +148,12 @@ test.describe("early access form", () => {
     await size.fill("12");
     await s.getByRole("radio", { name: f.wallet.options[0] }).check({ force: true });
     await s.getByRole("button", { name: earlyAccess.submit }).click();
-    await expect(s.getByRole("heading", { name: earlyAccess.success.title })).toBeVisible();
+    const title = s.getByRole("heading", { name: earlyAccess.success.title });
+    await expect(title).toBeVisible();
+    await expect(title).toBeFocused();
     await expect(s.getByRole("status")).toContainText(earlyAccess.success.body("Ana"));
+    await s.getByRole("button", { name: earlyAccess.success.again }).click();
+    await expect(s.getByLabel(f.name.label)).toBeFocused();
+    await expect(s.getByLabel(f.name.label)).toHaveValue("");
   });
 });

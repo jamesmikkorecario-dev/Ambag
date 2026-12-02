@@ -7,6 +7,10 @@ test("no rail link is current at the top", async ({ page }) => {
   await page.goto("/");
   await expect(rail(page).getByRole("link")).toHaveCount(chapters.length);
   await expect(rail(page).locator("a[aria-current]")).toHaveCount(0);
+  await page.waitForTimeout(300);
+  const fill = page.locator('nav[aria-label="Story progress"] [aria-hidden] > div').first();
+  const width = await fill.evaluate((el) => el.getBoundingClientRect().width);
+  expect(width).toBeLessThanOrEqual(1);
 });
 
 for (const c of chapters) {
