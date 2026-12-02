@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { Receipt } from "lucide-react";
+import { Mascot } from "@/components/brand/mascot";
 import { ButtonLink } from "@/components/ui/button";
 import { hero } from "@/lib/content";
 import { duration, easeOut } from "@/lib/motion";
@@ -23,13 +24,14 @@ export function StoryHero() {
 
   return (
     <div className={`flex flex-col justify-center gap-6 py-8 ${stopMin}`}>
-      <motion.p
-        {...group(0)}
-        className="neu-inset inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-medium tracking-wide text-muted-foreground"
-      >
-        <span aria-hidden className="size-2 rounded-full bg-accent" />
-        {hero.eyebrow}
-      </motion.p>
+      <motion.div {...group(0)} className="flex items-center gap-3">
+        <p className="neu-inset inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-medium tracking-wide text-muted-foreground">
+          <span aria-hidden className="size-2 rounded-full bg-accent" />
+          {hero.eyebrow}
+        </p>
+        {/* Negative margin keeps the row at pill height so the h1 doesn't drop. */}
+        <Mascot pose="wave" size={112} className="pointer-events-none -my-9 size-[88px] shrink-0 lg:size-28" />
+      </motion.div>
       <motion.h1
         {...group(1)}
         className="text-[clamp(2.75rem,7vw+0.5rem,5rem)] leading-[0.98] font-extrabold tracking-[-0.045em]"

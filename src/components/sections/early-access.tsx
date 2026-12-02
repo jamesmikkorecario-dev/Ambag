@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { earlyAccess } from "@/lib/content";
+import { Mascot } from "@/components/brand/mascot";
 import { EarlyForm } from "./early-form";
 import { reveal } from "./reveal";
 
@@ -23,6 +24,7 @@ export function EarlyAccess() {
         <motion.p {...reveal(1)} className="mt-4 max-w-[46ch] text-[1.0625rem] text-muted-foreground">
           {earlyAccess.body}
         </motion.p>
+        <Mascot pose="wave" size={140} className="pointer-events-none mt-8 hidden lg:block" />
       </div>
       <motion.div {...reveal(1)} className="min-w-0">
         <EarlyForm />

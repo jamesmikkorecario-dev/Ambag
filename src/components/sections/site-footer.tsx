@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { footer, site } from "@/lib/content";
+import { Mascot } from "@/components/brand/mascot";
 import { reveal } from "./reveal";
 
 export function SiteFooter() {
@@ -26,9 +27,10 @@ export function SiteFooter() {
           </ul>
         </nav>
       </motion.div>
-      <motion.p {...reveal(1)} className="mt-6 max-w-[65ch] text-sm text-muted-foreground">
-        {footer.note}
-      </motion.p>
+      <motion.div {...reveal(1)} className="mt-6 flex items-center gap-3">
+        <Mascot pose="idle" size={40} animated={false} className="shrink-0" />
+        <p className="max-w-[65ch] text-sm text-muted-foreground">{footer.note}</p>
+      </motion.div>
     </footer>
   );
 }

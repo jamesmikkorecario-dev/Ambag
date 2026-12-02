@@ -1,10 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Bell, Check, HandCoins } from "lucide-react";
+import { Check, Bell } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { formatPeso, utang } from "@/lib/content";
+import { Mascot } from "@/components/brand/mascot";
 import { reveal } from "./reveal";
 import { UtangForgive } from "./utang-forgive";
 
@@ -61,6 +62,7 @@ export function UtangTracker() {
         <motion.p {...reveal(1)} className="mt-4 max-w-[65ch] text-[1.0625rem] text-muted-foreground">
           {utang.body}
         </motion.p>
+        <Mascot pose="coin" size={160} className="pointer-events-none mt-8 hidden lg:block" />
       </div>
 
       <motion.div {...reveal(1)} className="neu-raised min-w-0 rounded-[2rem] p-4 sm:p-6">
@@ -166,10 +168,10 @@ export function UtangTracker() {
                   </AnimatePresence>
                 </ul>
               ) : (
-                <Empty {...utang.empty.owedToYou} headingRef={emptyRef} />
+                <Empty {...utang.empty.owedToYou} pose="idle" headingRef={emptyRef} />
               )
             ) : tab === 1 ? (
-              <Empty {...utang.empty.youOwe} />
+              <Empty {...utang.empty.youOwe} pose="sleepy" />
             ) : (
               <ul>
                 {utang.settled.map((r) => (
@@ -213,10 +215,10 @@ export function UtangTracker() {
   );
 }
 
-function Empty({ title, body, headingRef }: { title: string; body: string; headingRef?: React.Ref<HTMLHeadingElement> }) {
+function Empty({ title, body, pose, headingRef }: { title: string; body: string; pose: "sleepy" | "idle"; headingRef?: React.Ref<HTMLHeadingElement> }) {
   return (
     <div className="neu-inset flex flex-col items-center gap-2 rounded-2xl px-6 py-10 text-center">
-      <HandCoins aria-hidden className="size-8 text-accent" />
+      <Mascot pose={pose} size={96} />
       <h3 ref={headingRef} tabIndex={-1} className="text-[1.25rem] font-bold tracking-[-0.02em]">
         {title}
       </h3>

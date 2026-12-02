@@ -1,8 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { PartyPopper } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Mascot } from "@/components/brand/mascot";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Segmented } from "@/components/ui/segmented";
@@ -84,9 +84,13 @@ export function EarlyForm() {
       </p>
       {done ? (
         <div className="flex flex-col items-start gap-3 py-4">
-          <span aria-hidden className="neu-inset grid size-14 place-items-center rounded-2xl text-success">
-            <PartyPopper className="size-7" />
-          </span>
+          <motion.div
+            initial={reduce ? false : { opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.2, ease: easeOut }}
+          >
+            <Mascot pose="cheer" size={112} />
+          </motion.div>
           <h3 ref={headingRef} tabIndex={-1} className="text-[1.25rem] font-bold tracking-[-0.02em] outline-none">
             {ea.success.title}
           </h3>
