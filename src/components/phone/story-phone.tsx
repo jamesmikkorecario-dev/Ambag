@@ -13,7 +13,7 @@ const POSES: ReadonlyArray<readonly number[]> = [
   [-4, -14, 1.2, -8, 4],
   [5, 12, -1.5, 8, -4],
   [4, -10, 1, -6, 0],
-] as const;
+];
 const STOPS_AT = [0, 0.25, 0.5, 0.75, 1];
 const SPRING = { stiffness: 140, damping: 26 };
 const TILT = 4; // max pointer tilt, deg
