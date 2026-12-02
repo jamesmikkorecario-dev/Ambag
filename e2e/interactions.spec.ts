@@ -11,11 +11,12 @@ test.describe("orgs dialog", () => {
       const section = page.locator("#for-orgs");
       const card = section.getByRole("button", { name: new RegExp(`^${f.title}`) });
       await card.scrollIntoViewIfNeeded();
-      const before = await page.evaluate(() => scrollY);
       await card.click();
       const dialog = page.getByRole("dialog", { name: f.title });
       await expect(dialog).toBeVisible();
       await expect(dialog).toHaveAttribute("aria-modal", "true");
+      // Measure while open: Playwright's click may scroll the (still revealing) card into view first.
+      const before = await page.evaluate(() => scrollY);
       await dialog.getByText(f.detail).click();
       await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
