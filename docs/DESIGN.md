@@ -55,6 +55,7 @@ Rules:
 | Flat item | `neu-item` | None; press scale only | Flat list items such as select options and menu rows |
 | Indicator | `neu-indicator` | Inset pill | The surface a `SlidingIndicator` slides behind the selected item |
 | Accent | `btn-accent` | Bevelled fill, raised outer shadow that crossfades to a pressed inset on `:active` | The one primary action per view |
+| Danger | `btn-danger` | Same construction as `btn-accent` in the danger palette | Destructive confirm buttons only |
 
 Soft-neumorphism rules:
 - Shadows stay short and translucent so neighbouring shadows blend instead of stacking hard edges. Don't raise offsets or use opaque shade colours.
@@ -82,7 +83,7 @@ Patterns:
 - **Selected states** are inset + check icon/`aria-current`/`aria-selected`, with an accent colour or weight. Selection slides between items with `SlidingIndicator` instead of jumping.
 - **Separate destructive actions** below a dashed divider, `danger` text, with a confirm step naming the amount.
 - **Empty states teach**: title + what will appear here + how.
-- **Disabled buttons explain why** via adjacent text linked with `aria-describedby`.
+- **Disabled buttons explain why** via text linked with `aria-describedby`. Show it when the label alone does not explain the state; when it does (e.g. "Reminder sent to Paolo"), keep the reason `sr-only` so it is not repeated visually.
 - **Show progress**: story progress rail, form "Step 1 of 2" with a bar.
 - **Preserve scroll position**: closing a detail view returns focus and scroll to its card; anchors clear the sticky header via `scroll-padding-top`.
 - **Labels never wrap** in grouped controls (rail steps, tabs, segmented options, header nav): `whitespace-nowrap`, with type or padding shrinking responsively.
