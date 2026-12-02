@@ -41,6 +41,14 @@ test.describe("header nav active state", () => {
     await page.goto("/");
     await link(page, nav[0].label).click();
     await expect(link(page, nav[0].label)).toHaveAttribute("aria-current", "location", { timeout: 1000 });
+    // Let the click's smooth (Lenis) scroll finish so it doesn't override the programmatic scrolls below.
+    await expect
+      .poll(async () => {
+        const a = await page.evaluate(() => scrollY);
+        await page.waitForTimeout(150);
+        return a === (await page.evaluate(() => scrollY));
+      })
+      .toBe(true);
     await page.locator("#chapter-scan").evaluate((el) => el.scrollIntoView({ block: "center" }));
     await expect(link(page, nav[0].label)).toHaveAttribute("aria-current", "location");
     await page.locator("#for-orgs").evaluate((el) => el.scrollIntoView({ block: "start" }));
