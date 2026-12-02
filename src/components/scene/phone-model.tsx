@@ -31,6 +31,8 @@ const ENTER_RISE = 0.4;
 const FADE_SECONDS = 0.2;
 const MAX_TILT = 4 * DEG;
 
+const EXTRUDE_OPTS = { depth: DEPTH, bevelEnabled: true, bevelThickness: BEVEL, bevelSize: BEVEL, bevelSegments: 5, curveSegments: 28 };
+
 function roundedRect(w: number, h: number, r: number) {
   const s = new Shape();
   const x = -w / 2;
@@ -65,7 +67,7 @@ function useScreenTextures() {
     loadFonts().then(() => alive && redraw());
     // next-themes toggles a class on <html>; the media query covers a system change without it.
     const observer = new MutationObserver(() => alive && redraw());
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     const media = matchMedia("(prefers-color-scheme: dark)");
     media.addEventListener("change", redraw);
     return () => {
@@ -178,7 +180,7 @@ export function Phone({ progress, stop, still, tilt }: PhoneProps) {
   return (
     <group ref={group}>
       <mesh position-z={-DEPTH / 2}>
-        <extrudeGeometry args={[body, { depth: DEPTH, bevelEnabled: true, bevelThickness: BEVEL, bevelSize: BEVEL, bevelSegments: 5, curveSegments: 28 }]} />
+        <extrudeGeometry args={[body, EXTRUDE_OPTS]} />
         <meshStandardMaterial {...metal} />
       </mesh>
 
