@@ -51,14 +51,18 @@ export function StoryHero() {
         </ButtonLink>
       </motion.div>
       {/* Not interactive, so not raised: a quiet feature line instead of button-like chips. */}
-      <motion.div {...group(4)} className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <motion.div {...group(4)} className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
         <span className="font-mono text-xs tracking-wide text-muted-foreground">{hero.chipsLabel}</span>
-        <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium text-foreground">
+        {/* Mobile: three equal columns (badge over label) so the line never breaks unevenly; sm+: one inline row. */}
+        <ul className="grid grid-cols-3 divide-x divide-border font-medium text-foreground sm:flex sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2 sm:divide-x-0 sm:text-sm">
           {hero.chips.map((chip, i) => (
-            <li key={chip} className="flex items-center gap-2 whitespace-nowrap">
+            <li
+              key={chip}
+              className="flex flex-col items-center gap-1.5 px-1 text-center text-xs leading-tight sm:flex-row sm:gap-2 sm:px-0 sm:text-sm sm:whitespace-nowrap"
+            >
               {i > 0 && <span aria-hidden className="mr-2 hidden h-4 w-px bg-border sm:block" />}
               {badges[i]}
-              {chip}
+              {chip.replace("-", "‑") /* non-breaking hyphen: wraps as "GCash / settle-up", never "settle- / up" */}
             </li>
           ))}
         </ul>
