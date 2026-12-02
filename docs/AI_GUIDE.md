@@ -7,7 +7,7 @@ How to work on the Ambag mockup with Claude models and agents. Read [DESIGN.md](
 | Tier | Use for |
 |---|---|
 | Opus | Architecture, design-system changes (`globals.css`, `motion.ts`, `DESIGN.md`), reviews of risky diffs (motion, scroll, a11y, forms, money display) |
-| Sonnet | Feature slices, components, tests, bug fixes, 3D scene work |
+| Sonnet | Feature slices, components, tests, bug fixes, 3D phone work |
 | Haiku | Copy edits in `content.ts`, docs, quick searches, mechanical renames |
 
 Effort: use high effort for Opus architecture and reviews, medium for Sonnet slices, and low for Haiku copy and search tasks. Raise the effort when a bug has no obvious cause.
@@ -19,7 +19,7 @@ Split by file ownership so two agents never edit the same file. The ownership ma
 | Owner | Files |
 |---|---|
 | Orchestrator (one agent or a human) | `src/lib/**`, `src/components/ui/**`, `src/app/**`, `docs/DESIGN.md`, `package.json`, lockfile, configs |
-| Scene | `src/components/scene/**` |
+| Phone | `src/components/phone/**` |
 | Story and header | `src/components/sections/site-header.tsx`, `story.tsx`, `story-*.tsx`, `src/components/theme-provider.tsx` |
 | Lower sections | `src/components/sections/org-features.tsx`, `utang-tracker.tsx`, `early-access.tsx`, `site-footer.tsx`, and new `org-*`, `utang-*`, `early-*` helpers |
 | E2E | `e2e/**`, `playwright.config.ts` |
@@ -95,10 +95,12 @@ For work that touches only docs, run no gates.
 - Animating `box-shadow`. Use `neu-pressable`, which crossfades two pre-rendered shadows by opacity.
 - Using `vh`. Use `svh` or `dvh`; mobile browsers resize the viewport on scroll.
 - Hydration mismatch with themes. `next-themes` sets the class before hydration, so `<html>` needs `suppressHydrationWarning` (already set in `layout.tsx`). Do not read the theme during render in a way that differs between server and client.
-- Calling `setState` inside `useFrame`. The scene reads `progress` as a MotionValue and must not cause React renders on each frame.
+- 3D transforms on screen content. Screens are 2D HTML inside the CSS 3D phone; keep them flat (no `translateZ` or `preserve-3d` inside a screen).
+- Removing `aria-hidden` from the phone. `data-story-phone` duplicates the chapter text for assistive tech, so it stays hidden.
+- Animating layout or shadow properties on the phone. Animate only `transform` and `opacity`.
 - Hardcoded copy. Move every string to `src/lib/content.ts`; e2e assertions read the same strings.
 - Unformatted amounts. Use `formatPeso`, not manual `₱` strings, and use `tabular-nums` only on values that change in place.
 - Hover styles on touch screens. Use Tailwind `hover:`, which is limited to `@media (hover: hover)`.
 - `transition: all`. Name the properties.
 - Missing status text. A colour change alone is not status; add a sign, icon, or label.
-- Stale README content. The old `hero-scene.tsx` file no longer exists; the scene is `src/components/scene/story-canvas.tsx`.
+- Stale README content. The WebGL scene in `src/components/scene/` has been replaced by the CSS phone in `src/components/phone/`.

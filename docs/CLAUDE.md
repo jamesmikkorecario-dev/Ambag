@@ -1,6 +1,6 @@
 # Ambag landing page: rules for Claude Code
 
-Ambag is a fictional group expense splitter. This repo is a Next.js 16 landing page mockup (App Router, React 19, TypeScript, Tailwind 4, `motion`, three.js via @react-three/fiber). Single route `/`. All data is mock.
+Ambag is a fictional group expense splitter. This repo is a Next.js 16 landing page mockup (App Router, React 19, TypeScript, Tailwind 4, `motion`, CSS 3D phone with HTML screens). Single route `/`. All data is mock.
 
 Read `docs/DESIGN.md` before any visual or motion change. It is the source of truth.
 
@@ -21,7 +21,7 @@ Read `docs/DESIGN.md` before any visual or motion change. It is the source of tr
 - `src/lib/story.tsx`: `StoryProvider`, `useStory()` (scroll `progress`, `stop`).
 - `src/components/ui/`: `Button`, `ButtonLink`, `Field`, `Segmented`.
 - `src/components/sections/`: one file per section, keep export names.
-- `src/components/scene/`: 3D phone, client-only, loaded with `next/dynamic`.
+- `src/components/phone/`: CSS 3D phone (`StoryPhone`) with HTML screens. Keep screens 2D inside the 3D phone.
 - `src/components/brand/`: `LogoMark`, `Logo`, `Mascot`. The only brand art.
 - `src/components/smooth-scroll.tsx`: Lenis, anchor handling, story snap, `useScrollLock`.
 - `e2e/`: Playwright specs. Assert on `content.ts` strings.
@@ -34,6 +34,7 @@ Read `docs/DESIGN.md` before any visual or motion change. It is the source of tr
 - Surfaces: `neu-raised`, `neu-raised-sm`, `neu-inset`, `neu-pressable`, `btn-accent`.
 - Motion: durations and springs from `src/lib/motion.ts`; CSS from `--dur-*` and `--ease-out`. Max 400 ms for UI.
 - Animate `transform` and `opacity` only (plus `filter: blur` on short exits). Never `box-shadow`, `width`, `height`, `top`, or `transition: all`.
+- Phone: screen content is plain 2D HTML inside the 3D phone. Keep `data-story-phone` `aria-hidden`.
 - Reduced motion: movement becomes a fade. Use `useReducedMotion`, `motion-safe:`, or `motion-reduce:`.
 - Heights: `svh` or `dvh`, never `vh`.
 - Hover: Tailwind `hover:` only (it is gated to `@media (hover: hover)`).
@@ -45,7 +46,7 @@ Read `docs/DESIGN.md` before any visual or motion change. It is the source of tr
 - Destructive actions: separate below a dashed divider, `danger` colour, with a confirm step that names the amount.
 - Body line length max 65ch (lede 46ch).
 - Imports: use the `@/` alias for `src/`.
-- Client components need `"use client"` at the top (story, scene, interactive sections).
+- Client components need `"use client"` at the top (story, phone, interactive sections).
 - Logo: use `LogoMark` or `Logo` from `src/components/brand/logo.tsx`. Never draw an ad-hoc logo or inline the mark.
 - Mascot: `Mascot` from `src/components/brand/mascot.tsx`. Always decorative (no `title`), and only in the moments mapped in DESIGN.md §11.
 - Scroll lock: only through `useScrollLock(locked)` from `src/components/smooth-scroll.tsx`. Never set `overflow` on `html` or `body` by hand.
@@ -73,5 +74,6 @@ Read `docs/DESIGN.md` before any visual or motion change. It is the source of tr
 - Never edit `docs/DESIGN.md` unless the task is a design-system change the user asked for.
 - Never run `git push --force`, `reset --hard`, or `clean -f` without explicit approval.
 - Never animate `box-shadow` or use `transition: all`.
-- Never call `setState` inside `useFrame`.
+- Never put 3D transforms or `transform-style` on screen content.
+- Never remove `aria-hidden` from the phone root.
 - Never add a stub, placeholder, TODO, or no-op in place of a requested feature.

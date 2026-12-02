@@ -97,10 +97,10 @@ Rules (each is enforced in review):
 9. Motion must mean something: every animation explains a change of state or place.
 10. Exits are subtler than entrances: shorter travel, fade + 4px blur.
 11. No animation on page load except the hero's one-time entrance.
-12. Reduced motion: movement becomes a fade; the 3D phone holds a still pose per stop and crossfades screens; `--press-scale` becomes 1.
+12. Reduced motion: movement becomes a fade; the phone holds the hero pose and crossfades screens; `--press-scale` becomes 1.
 13. Loops are rare. The mascot's ambient loops (bob, blink, wave, coin drop, z's) are the only looping animations. Everything else plays once or follows state.
 
-Scroll story: native scroll drives `progress` (0..1) from `useStory()`. The scene reads it inside `useFrame` (no React renders). The phone rotates/tilts between stop poses and crossfades screens near each stop. Scroll-scrubbed motion follows the finger, so it has no duration; it is smoothed by a spring with a short settle.
+Scroll story: native scroll drives `progress` (0..1) from `useStory()`. The phone reads it through MotionValues: `useTransform` maps progress to the pose between stops, and `useSpring` smooths the result with a short settle. Scroll-scrubbed motion follows the finger, so it has no duration. Nothing re-renders React per frame.
 
 Smooth scroll: `SmoothScroll` (`src/components/smooth-scroll.tsx`) runs Lenis for smooth wheel scrolling on desktop. Touch stays native, and reduced motion turns Lenis off entirely. One delegated handler covers every in-page anchor and honours `scroll-padding-top` and `[data-chapter]` `scroll-margin-top`.
 
@@ -126,9 +126,27 @@ Short landscape phones (height < 500px): canvas is not sticky; it sits inline ab
 
 Hard rules: no horizontal scroll at any width from 320px up (`scrollWidth <= innerWidth`); touch targets ≥ 44px; hover styles only inside `@media (hover: hover)`; `svh`/`dvh` instead of `vh` for heights.
 
-## 8. 3D phone
+## 8. Phone
 
-Built in code (no GLTF): rounded body via `ExtrudeGeometry` of a rounded rectangle with bevel, screen as a plane with a `CanvasTexture` drawn from `screens` in `content.ts`, camera island, side buttons. Lighting: `RoomEnvironment` + one warm key light. Screen ratio matches iPhone 15 (393×852). Pixel ratio capped at `[1, 1.5]` (2 on desktop), no post-processing, rendering pauses off-screen.
+The phone is CSS 3D: plain HTML and CSS in `src/components/phone/`, with no WebGL, canvas, or three.js. The screens are real HTML, so text stays crisp at any angle. The root is `data-story-phone` and `aria-hidden`, a decorative duplicate of the chapter text.
+
+Device:
+
+- Fixed 393×852 design canvas (iPhone 15 ratio), scaled to the stage by the `--phone-scale` CSS variable, which a ResizeObserver sets.
+- `perspective` on the stage, `preserve-3d` on the device.
+- Parts: body (`--device`), rim, dynamic island, side buttons, and a glass glare that shifts with tilt. The screen uses `--screen`.
+- A back plate sits behind the body at a negative `translateZ` for thickness.
+- A soft, translucent contact shadow sits under the device (§4 shadow rules apply).
+
+Poses: one pose per stop. `useTransform` maps `progress` onto the poses and `useSpring` smooths the result. Pointer tilt adds at most 4° and runs on fine pointers only.
+
+Screens: built from `screens` in `src/lib/content.ts`. Each stop pushes its screen in like an app: enter +24px with a fade over 220 ms; exit −16px with a fade and blur over 160 ms; rows stagger by 30 ms.
+
+Depth callouts: the callouts for each stop float in the phone's 3D space at `translateZ` 40–70px, giving a 2.5D parallax against the phone as you scroll and tilt.
+
+Performance: only `transform`, `opacity`, and `filter` (on exits) animate. Scroll never causes React renders per frame. The WebGL phone was the main cost on low-end devices: it caused nearly all main-thread long tasks in benchmarking, and its textures blurred when tilted. The CSS phone removes three.js and @react-three/fiber from the bundle.
+
+Reduced motion: the phone holds the hero pose and screens crossfade instead of pushing.
 
 ## 9. Do and don't
 
