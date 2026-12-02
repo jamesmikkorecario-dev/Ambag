@@ -38,6 +38,7 @@ export const hero = {
   body: "Track who paid, scan the resibo, and settle up with GCash or Maya. No awkward chats.",
   primary: cta,
   secondary: { label: "See how it works", href: "#how-it-works" },
+  chipsLabel: "Built in",
   chips: ["GCash settle-up", "Maya settle-up", "Receipt scan"] as const,
 };
 

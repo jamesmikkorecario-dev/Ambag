@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Receipt } from "lucide-react";
+import { ArrowDown, Receipt } from "lucide-react";
 import { Mascot } from "@/components/brand/mascot";
 import { ButtonLink } from "@/components/ui/button";
 import { hero } from "@/lib/content";
@@ -9,9 +9,9 @@ import { duration, easeOut } from "@/lib/motion";
 import { stopMin } from "./story-layout";
 
 const badges = [
-  <span key="g" aria-hidden className="grid size-6 place-items-center rounded-lg bg-accent text-xs font-bold text-accent-solid-foreground">G</span>,
-  <span key="m" aria-hidden className="grid size-6 place-items-center rounded-lg bg-success text-xs font-bold text-background">M</span>,
-  <span key="r" aria-hidden className="grid size-6 place-items-center rounded-lg bg-foreground text-background"><Receipt className="size-3.5" /></span>,
+  <span key="g" aria-hidden className="grid size-5 place-items-center rounded-md bg-accent text-[0.625rem] font-bold text-accent-solid-foreground">G</span>,
+  <span key="m" aria-hidden className="grid size-5 place-items-center rounded-md bg-success text-[0.625rem] font-bold text-background">M</span>,
+  <span key="r" aria-hidden className="grid size-5 place-items-center rounded-md bg-foreground text-background"><Receipt className="size-3" /></span>,
 ];
 
 export function StoryHero() {
@@ -45,18 +45,24 @@ export function StoryHero() {
       </motion.p>
       <motion.div {...group(3)} className="flex flex-wrap gap-3">
         <ButtonLink href={hero.primary.href}>{hero.primary.label}</ButtonLink>
-        <ButtonLink href={hero.secondary.href} variant="soft">
+        <ButtonLink href={hero.secondary.href} variant="soft" className="group">
           {hero.secondary.label}
+          <ArrowDown aria-hidden className="transition-transform duration-(--dur-base) ease-out group-hover:translate-y-0.5" />
         </ButtonLink>
       </motion.div>
-      <motion.ul {...group(4)} className="flex flex-wrap gap-3">
-        {hero.chips.map((chip, i) => (
-          <li key={chip} className="neu-raised-sm flex items-center gap-2 rounded-xl py-2 pr-4 pl-2.5 text-sm font-semibold">
-            {badges[i]}
-            {chip}
-          </li>
-        ))}
-      </motion.ul>
+      {/* Not interactive, so not raised: a quiet feature line instead of button-like chips. */}
+      <motion.div {...group(4)} className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span className="font-mono text-xs tracking-wide text-muted-foreground">{hero.chipsLabel}</span>
+        <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium text-foreground">
+          {hero.chips.map((chip, i) => (
+            <li key={chip} className="flex items-center gap-2 whitespace-nowrap">
+              {i > 0 && <span aria-hidden className="mr-2 hidden h-4 w-px bg-border sm:block" />}
+              {badges[i]}
+              {chip}
+            </li>
+          ))}
+        </ul>
+      </motion.div>
       <Mascot pose="wave" size={140} className="pointer-events-none mx-auto my-8 size-[120px] shrink-0 min-[360px]:size-[140px] sm:hidden" />
     </div>
   );
