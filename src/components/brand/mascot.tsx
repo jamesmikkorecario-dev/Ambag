@@ -1,4 +1,6 @@
-import { useId, type CSSProperties } from "react";
+"use client";
+
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 
 export type MascotPose = "idle" | "wave" | "coin" | "sleepy" | "cheer";
 
@@ -68,17 +70,31 @@ const Zed = ({ x, y, s, delay }: { x: number; y: number; s: number; delay: strin
 
 export function Mascot({ pose = "idle", size = 160, title, animated = true, className }: Props) {
   const id = useId().replace(/\W/g, "");
+  const ref = useRef<SVGSVGElement>(null);
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!animated || !el) return;
+    let visible = false;
+    const sync = () => setLive(visible && !document.hidden);
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { rootMargin: "100px" });
+    io.observe(el);
+    document.addEventListener("visibilitychange", sync);
+    return () => { io.disconnect(); document.removeEventListener("visibilitychange", sync); };
+  }, [animated]);
   const a11y = title ? { role: "img" as const } : { "aria-hidden": true as const };
   const happy = pose === "coin" || pose === "cheer";
   const raised = pose === "cheer";
 
   return (
     <svg
+      ref={ref}
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 200 200"
       width={size}
       height={size}
-      className={`${animated ? "am-anim " : ""}${className ?? ""}`}
+      className={`${animated && live ? "am-anim " : ""}${className ?? ""}`}
+      style={{ contain: "paint" }}
       focusable="false"
       {...a11y}
     >
