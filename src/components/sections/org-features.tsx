@@ -5,7 +5,7 @@ import { FileSpreadsheet, HandCoins, ShieldCheck, Wallet } from "lucide-react";
 import { useRef, useState } from "react";
 import { orgs } from "@/lib/content";
 import { morph, OrgDialog } from "./org-dialog";
-import { reveal } from "./reveal";
+import { reveal } from "@/lib/motion";
 
 const icons = { budgets: Wallet, dues: HandCoins, export: FileSpreadsheet, roles: ShieldCheck } as const;
 

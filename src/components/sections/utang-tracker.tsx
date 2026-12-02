@@ -7,7 +7,7 @@ import { buttonClass } from "@/components/ui/button";
 import { SlidingIndicator } from "@/components/ui/sliding-indicator";
 import { formatPeso, utang } from "@/lib/content";
 import { Mascot } from "@/components/brand/mascot";
-import { reveal } from "./reveal";
+import { reveal } from "@/lib/motion";
 import { UtangForgive } from "./utang-forgive";
 
 const avatar = "neu-inset grid size-11 shrink-0 place-items-center rounded-xl font-bold";

@@ -171,15 +171,15 @@ p { text-wrap-style: pretty; }
 }
 
 /*
- * Primary action: solid accent fill (never relies on shadow alone), made neumorphic like the soft surfaces:
+ * Solid action button (never relies on shadow alone), made neumorphic like the soft surfaces:
  * a soft bevel on the fill, a raised outer shadow at rest that crossfades to a pressed inset on :active
- * (pre-rendered on ::before/::after, opacity only).
+ * (pre-rendered on ::before/::after, opacity only). Palettes only set --solid-*: one mechanism for all.
  */
-@utility btn-accent {
+@utility btn-solid {
   position: relative;
   isolation: isolate;
-  color: var(--accent-solid-foreground);
-  background: linear-gradient(160deg in oklab, var(--accent-solid-from), var(--accent-solid-to));
+  color: var(--solid-fg);
+  background: linear-gradient(160deg in oklab, var(--solid-from), var(--solid-to));
   box-shadow: inset 1px 1px 1px rgb(255 255 255 / 0.3), inset -1px -1px 2px rgb(0 0 0 / 0.14);
   transition: scale var(--dur-base) var(--ease-out);
   &::before,
@@ -192,36 +192,27 @@ p { text-wrap-style: pretty; }
     pointer-events: none;
     transition: opacity var(--dur-fast) var(--ease-out);
   }
-  &::before { box-shadow: var(--neu-accent); }
+  &::before { box-shadow: var(--solid-shadow); }
   &::after { box-shadow: inset 3px 3px 6px rgb(0 0 0 / 0.28), inset -2px -2px 5px rgb(255 255 255 / 0.18); opacity: 0; }
   &:active { scale: var(--press-scale); }
   &:active::before { opacity: 0.35; }
   &:active::after { opacity: 1; }
 }
-
-/* Destructive confirm: same neumorphic construction as btn-accent, in the danger palette. */
+/* Primary action palette. */
+@utility btn-accent {
+  @apply btn-solid;
+  --solid-fg: var(--accent-solid-foreground);
+  --solid-from: var(--accent-solid-from);
+  --solid-to: var(--accent-solid-to);
+  --solid-shadow: var(--neu-accent);
+}
+/* Destructive confirm palette. */
 @utility btn-danger {
-  position: relative;
-  isolation: isolate;
-  color: var(--danger-solid-foreground);
-  background: linear-gradient(160deg in oklab, var(--danger-solid-from), var(--danger-solid-to));
-  box-shadow: inset 1px 1px 1px rgb(255 255 255 / 0.3), inset -1px -1px 2px rgb(0 0 0 / 0.14);
-  transition: scale var(--dur-base) var(--ease-out);
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    transition: opacity var(--dur-fast) var(--ease-out);
-  }
-  &::before { box-shadow: var(--neu-danger); }
-  &::after { box-shadow: inset 3px 3px 6px rgb(0 0 0 / 0.3), inset -2px -2px 5px rgb(255 255 255 / 0.16); opacity: 0; }
-  &:active { scale: var(--press-scale); }
-  &:active::before { opacity: 0.35; }
-  &:active::after { opacity: 1; }
+  @apply btn-solid;
+  --solid-fg: var(--danger-solid-foreground);
+  --solid-from: var(--danger-solid-from);
+  --solid-to: var(--danger-solid-to);
+  --solid-shadow: var(--neu-danger);
 }
 
 /*

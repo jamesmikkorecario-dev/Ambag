@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { footer, site } from "@/lib/content";
 import { LogoMark } from "@/components/brand/logo";
 import { Mascot } from "@/components/brand/mascot";
-import { reveal } from "./reveal";
+import { reveal } from "@/lib/motion";
 
 export function SiteFooter() {
   return (

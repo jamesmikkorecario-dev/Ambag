@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { earlyAccess } from "@/lib/content";
 import { Mascot } from "@/components/brand/mascot";
 import { EarlyForm } from "./early-form";
-import { reveal } from "./reveal";
+import { reveal } from "@/lib/motion";
 
 export function EarlyAccess() {
   return (
