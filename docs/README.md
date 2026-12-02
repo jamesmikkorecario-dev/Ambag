@@ -17,7 +17,7 @@ Disclaimer: Ambag is fictional. All names, amounts, receipts, and quotes are moc
 
 ## Getting started
 
-Requirements: Node.js 20 or later, npm.
+Requirements: Node.js 20.9 or later, npm.
 
 ```bash
 npm install
@@ -33,7 +33,7 @@ npm run dev          # http://localhost:3000
 | `npm run start` | Serves the last production build. |
 | `npm run lint` | ESLint (`eslint-config-next`). |
 | `npm run typecheck` | `next typegen && tsc --noEmit`. |
-| `npm run test:e2e` | Builds, serves production on port 3400, and runs Playwright. |
+| `npm run test:e2e` | Builds, serves production on port 3400 (override with `PORT`), and runs Playwright. |
 
 `test:e2e` runs two projects: `desktop` (Desktop Chrome at 1440×900) and `mobile` (Pixel 7). Set `PLAYWRIGHT_BASE_URL` to test a deployed site; the local server is then not started. Responsive screenshots are written to `test-results/screens/`. Playwright traces go to `test-results/e2e/`.
 
@@ -85,23 +85,25 @@ Each section lives in its own file and keeps its exported name. The section file
 
 ### Scroll story and the 3D phone
 
-`StoryProvider` (`src/lib/story.tsx`) wraps the hero and the four chapters in a `<div data-story>`. It uses `useScroll` with the offset `["start start", "end end"]` to produce a `progress` MotionValue from 0 to 1 across the wrapper.
+`StoryProvider` (`src/lib/story.tsx`) wraps the hero and the four chapters in a `<div data-story>`. It reads the page scroll (`useScroll`) and maps it onto anchors: stop 0 is the top of the story, and stop k is chapter k centred in the reading area (the viewport below the header, minus the sticky phone when it sits on top below `lg`). The result is a `progress` MotionValue from 0 to 1.
 
-- Stops are `STOPS = ["overview", "add", "scan", "settle", "utang"]` (`src/lib/content.ts`). Stop `i` sits at progress `i / 4`.
+- Stops are `STOPS = ["overview", "add", "scan", "settle", "utang"]` (`src/lib/content.ts`). Stop `i` sits at progress `i / 4`; between stops progress interpolates linearly, so uneven block heights never misalign the phone.
+- Anchors are measured once and again whenever the story resizes (`ResizeObserver`).
 - `progress` is read inside the scene's `useFrame`, so scrolling never re-renders React for the 3D phone.
-- `stop` is React state. It updates only when the nearest stop changes. The progress rail and the active chapter use it.
+- `stop` is React state. It updates only when the nearest stop changes. The progress rail and the callout cards use it.
+- Below `lg`, `[data-chapter]` gets a `scroll-margin-top` (`--story-canvas-h` + `--story-rail-h` in `globals.css`) so rail links land below the sticky phone.
 
 Data flow:
 
 ```
 native scroll
-  -> useScroll (inside StoryProvider) -> progress: MotionValue<number>
-       -> StoryCanvas: useFrame reads progress, eases the phone pose, crossfades screens
-       -> useMotionValueEvent -> stop (React state)
+  -> useScroll (inside StoryProvider) -> chapter anchors -> progress: MotionValue<number>
+       -> StoryCanvas: progress change invalidates a frame; useFrame eases the phone pose, crossfades screens
+       -> stop (React state)
             -> progress rail (aria-current="step") and callout cards
 ```
 
-`StoryCanvas` (`src/components/scene/story-canvas.tsx`) is loaded with `next/dynamic` and `ssr: false`. Until three.js loads, and when WebGL is unavailable, a surface-coloured placeholder holds the space. The phone is built in code (no GLTF): a rounded body from `ExtrudeGeometry`, a screen plane with a `CanvasTexture` drawn from `screens` in `content.ts`, a camera island, and side buttons. Pixel ratio is capped at 1 to 1.5 (2 on desktop). There is no post-processing. Rendering pauses off-screen. With reduced motion, the phone holds one still pose per stop and crossfades screens.
+`StoryCanvas` (`src/components/scene/story-canvas.tsx`) is loaded with `next/dynamic` and `ssr: false`. Until three.js loads, and when WebGL is unavailable, a surface-coloured placeholder holds the space. The phone is built in code (no GLTF): a rounded body from `ExtrudeGeometry`, a screen plane with a `CanvasTexture` drawn from `screens` in `content.ts`, a camera island, and side buttons. Pixel ratio is capped at 1 to 1.5 on touch devices (2 with a mouse). There is no post-processing. The canvas renders on demand: frames run only while you scroll, move the pointer, or an animation is settling, and never while the canvas is off-screen. With reduced motion, the phone holds one still pose and crossfades screens.
 
 ### Copy and data
 

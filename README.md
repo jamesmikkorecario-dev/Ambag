@@ -8,7 +8,7 @@ The screenshot is written by `npm run test:e2e`. Run the suite once before expec
 
 ## Quick start
 
-Requires Node.js 20 or later.
+Requires Node.js 20.9 or later.
 
 ```bash
 npm install
