@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/theme-provider";
 import { LogoMark } from "@/components/brand/logo";
 import { useScrollLock } from "@/components/smooth-scroll";
 import { ButtonLink } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { SlidingIndicator } from "@/components/ui/sliding-indicator";
 import { cta, nav, site } from "@/lib/content";
 import { easeOut } from "@/lib/motion";
@@ -132,17 +133,16 @@ export function SiteHeader() {
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <button
+            <IconButton
               ref={button}
-              type="button"
+              label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
               aria-controls={menuId}
               onClick={() => setOpen((o) => !o)}
-              className="neu-pressable grid size-11 shrink-0 place-items-center rounded-full md:hidden"
+              className="md:hidden"
             >
-              <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
               {open ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
-            </button>
+            </IconButton>
             <ButtonLink href={cta.href} size="sm" className="min-h-11! rounded-[0.875rem]! px-3! text-[13px]! min-[380px]:px-4! min-[380px]:text-sm!">
               {cta.label}
             </ButtonLink>

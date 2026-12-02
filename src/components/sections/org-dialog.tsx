@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useScrollLock } from "@/components/smooth-scroll";
+import { IconButton } from "@/components/ui/icon-button";
 
 export const morph = { type: "spring", stiffness: 380, damping: 34 } as const;
 
@@ -93,15 +94,9 @@ export function OrgDialog({
             <span aria-hidden className="neu-inset grid size-12 shrink-0 place-items-center rounded-2xl text-accent [&_svg]:size-6">
               {icon}
             </span>
-            <button
-              ref={closeBtn}
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="neu-pressable grid size-11 shrink-0 place-items-center rounded-full"
-            >
+            <IconButton ref={closeBtn} onClick={onClose} label="Close">
               <X aria-hidden className="size-5" />
-            </button>
+            </IconButton>
           </div>
           <h3 id={titleId} className="mt-5 text-[1.25rem] font-bold tracking-[-0.02em]">
             {title}

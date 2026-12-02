@@ -5,6 +5,7 @@ import { FileSpreadsheet, HandCoins, ShieldCheck, Wallet } from "lucide-react";
 import { useRef, useState } from "react";
 import { orgs } from "@/lib/content";
 import { morph, OrgDialog } from "./org-dialog";
+import { Section } from "@/components/ui/section";
 import { reveal } from "@/lib/motion";
 
 const icons = { budgets: Wallet, dues: HandCoins, export: FileSpreadsheet, roles: ShieldCheck } as const;
@@ -23,24 +24,9 @@ export function OrgFeatures() {
   }
 
   return (
-    <section
-      id="for-orgs"
-      aria-labelledby="for-orgs-heading"
-      className="mx-auto max-w-6xl px-5 py-20 sm:px-6 md:py-28 lg:px-8"
-    >
-      <motion.h2
-        {...reveal()}
-        id="for-orgs-heading"
-        className="max-w-[18ch] text-[clamp(2rem,4vw+0.5rem,3.25rem)] leading-[1.02] font-extrabold tracking-[-0.035em]"
-      >
-        {orgs.title}
-      </motion.h2>
-      <motion.p {...reveal(1)} className="mt-4 max-w-[65ch] text-[1.0625rem] text-muted-foreground">
-        {orgs.body}
-      </motion.p>
-
+    <Section id={orgs.id} title={orgs.title} body={orgs.body}>
       <LayoutGroup>
-        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {orgs.features.map((f, i) => {
             const Icon = icons[f.id];
             return (
@@ -94,6 +80,6 @@ export function OrgFeatures() {
           ) : null}
         </AnimatePresence>
       </LayoutGroup>
-    </section>
+    </Section>
   );
 }

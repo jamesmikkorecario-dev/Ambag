@@ -1,4 +1,5 @@
 import { StoryPhone } from "@/components/phone/story-phone";
+import { SectionHeading } from "@/components/ui/section";
 import { chapters, storyHeading } from "@/lib/content";
 import { StoryProvider } from "@/lib/story";
 import { StoryCallouts } from "./story-callouts";
@@ -24,11 +25,8 @@ export function Story() {
 
       <div className="lg:col-start-1 lg:row-start-1">
         <StoryHero />
-        <section id={storyHeading.id} aria-labelledby="how-it-works-title" className="py-10">
-          <h2 id="how-it-works-title" className="text-[clamp(2rem,4vw+0.5rem,3.25rem)] leading-[1.02] font-extrabold tracking-[-0.035em]">
-            {storyHeading.title}
-          </h2>
-          <p className="mt-4 max-w-[65ch] text-muted-foreground">{storyHeading.body}</p>
+        <section id={storyHeading.id} aria-labelledby={`${storyHeading.id}-heading`} className="py-10">
+          <SectionHeading id={storyHeading.id} title={storyHeading.title} body={storyHeading.body} />
         </section>
         {chapters.map((c) => (
           <StoryChapter key={c.id} chapter={c} />
