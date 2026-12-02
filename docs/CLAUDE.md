@@ -37,7 +37,7 @@ Read `docs/DESIGN.md` before any visual or motion change. It is the source of tr
 - Hover: Tailwind `hover:` only (it is gated to `@media (hover: hover)`).
 - Touch targets: at least 44px.
 - Sentence case for all UI text. Smart punctuation (’ “ ” — – …).
-- Amounts: `formatPeso` or `formatPesoCents`, with `tabular-nums`.
+- Amounts: `formatPeso` or `formatPesoCents`. `tabular-nums` only on values that change in place (DESIGN.md §3).
 - Status: never colour alone. Pair with a sign (`+` or `−`), an icon, or a label.
 - Forms: labels above inputs; validate on submit; errors name the fix; focus the first invalid field; primary action bottom-right, "Back" bottom-left.
 - Destructive actions: separate below a dashed divider, `danger` colour, with a confirm step that names the amount.

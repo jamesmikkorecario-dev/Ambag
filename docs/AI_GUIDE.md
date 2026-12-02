@@ -97,7 +97,7 @@ For work that touches only docs, run no gates.
 - Hydration mismatch with themes. `next-themes` sets the class before hydration, so `<html>` needs `suppressHydrationWarning` (already set in `layout.tsx`). Do not read the theme during render in a way that differs between server and client.
 - Calling `setState` inside `useFrame`. The scene reads `progress` as a MotionValue and must not cause React renders on each frame.
 - Hardcoded copy. Move every string to `src/lib/content.ts`; e2e assertions read the same strings.
-- Unformatted amounts. Use `formatPeso`, not manual `₱` strings, and add `tabular-nums` on amounts.
+- Unformatted amounts. Use `formatPeso`, not manual `₱` strings, and use `tabular-nums` only on values that change in place.
 - Hover styles on touch screens. Use Tailwind `hover:`, which is limited to `@media (hover: hover)`.
 - `transition: all`. Name the properties.
 - Missing status text. A colour change alone is not status; add a sign, icon, or label.

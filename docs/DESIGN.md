@@ -40,7 +40,7 @@ Rules:
 - Body: 1rem–1.1875rem, line-height 1.55, `text-muted-foreground` for secondary copy.
 - Line length: body copy max `65ch` (lede `46ch`).
 - `text-wrap: balance` on headings, `pretty` on paragraphs (set globally).
-- `tabular-nums` on every amount, counter and timer.
+- `tabular-nums` on values that change in place (counters, timers, step numbers). Not on static amounts: Schibsted Grotesk's tabular comma is extra wide (`₱1 , 240`).
 - Sentence case everywhere. Smart punctuation (’ “ ” — – …). Peso amounts via `formatPeso` (`₱1,240`).
 
 ## 4. Depth and elevation
@@ -116,7 +116,7 @@ Built in code (no GLTF): rounded body via `ExtrudeGeometry` of a rounded rectang
 
 ## 9. Do and don't
 
-Do: one primary action per view; tabular amounts; real labels; explain errors; test both themes; test 320px.
+Do: one primary action per view; `formatPeso` amounts; real labels; explain errors; test both themes; test 320px.
 
 Don't: animate `box-shadow`, `width`, `height`, `top`; use `transition: all`; hijack scroll; use colour alone for status; put text directly on the canvas; add dependencies for a few lines; use real GCash or Maya logos.
 

@@ -123,7 +123,7 @@ export function UtangTracker() {
                                 {r.group} · {r.days} days
                               </p>
                             </div>
-                            <p className="font-bold text-success tabular-nums">+{formatPeso(r.amount)}</p>
+                            <p className="font-bold text-success">+{formatPeso(r.amount)}</p>
                             <Button
                               variant="soft"
                               size="sm"
@@ -178,7 +178,7 @@ export function UtangTracker() {
                         {r.group} · via {r.via}
                       </p>
                     </div>
-                    <p className="flex items-center gap-1.5 text-muted-foreground tabular-nums">
+                    <p className="flex items-center gap-1.5 text-muted-foreground">
                       <Check aria-hidden className="size-4" />
                       {formatPeso(r.amount)}
                     </p>
