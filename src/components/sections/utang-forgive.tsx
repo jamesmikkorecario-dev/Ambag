@@ -1,7 +1,7 @@
 "use client";
 
 import { Heart } from "lucide-react";
-import { useId, useState, type Ref } from "react";
+import { useId, useRef, useState, type Ref } from "react";
 import { Button } from "@/components/ui/button";
 import { formatPeso, utang } from "@/lib/content";
 
@@ -20,6 +20,7 @@ export function UtangForgive({
   const selectId = useId();
   const [picked, setPicked] = useState(rows[0]?.id);
   const [confirming, setConfirming] = useState(false);
+  const forgiveBtn = useRef<HTMLButtonElement>(null);
   const row = rows.find((r) => r.id === picked) ?? rows[0];
   if (!row) return null;
   const amount = formatPeso(row.amount);
@@ -46,7 +47,7 @@ export function UtangForgive({
           </option>
         ))}
       </select>
-      <Button variant="soft" className="mt-4 text-danger" onClick={() => setConfirming(true)}>
+      <Button ref={forgiveBtn} variant="soft" className="mt-4 text-danger" onClick={() => setConfirming(true)}>
         <Heart aria-hidden />
         {utang.forgive.label(row.name)}
       </Button>
@@ -54,7 +55,13 @@ export function UtangForgive({
         <div role="group" aria-label={utang.forgive.label(row.name)} className="neu-inset mt-4 rounded-2xl p-4">
           <p className="text-sm">{utang.forgive.warning(row.name, amount)}</p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Button variant="soft" onClick={() => setConfirming(false)}>
+            <Button
+              variant="soft"
+              onClick={() => {
+                setConfirming(false);
+                forgiveBtn.current?.focus();
+              }}
+            >
               {utang.forgive.cancel}
             </Button>
             <button

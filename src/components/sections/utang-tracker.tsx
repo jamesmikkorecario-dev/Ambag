@@ -79,8 +79,9 @@ export function UtangTracker() {
               aria-controls={`${uid}-panel`}
               tabIndex={tab === i ? 0 : -1}
               onClick={() => setTab(i)}
-              className="neu-pressable min-h-11 rounded-xl px-2 text-sm font-semibold"
+              className="neu-pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-sm text-muted-foreground aria-selected:font-semibold aria-selected:text-foreground forced-colors:aria-selected:outline-2 forced-colors:aria-selected:outline-[CanvasText]"
             >
+              {tab === i ? <Check aria-hidden className="size-4 shrink-0" /> : null}
               {label}
             </button>
           ))}

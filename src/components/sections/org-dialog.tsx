@@ -36,26 +36,31 @@ export function OrgDialog({
     };
   }, []);
 
-  function onKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "Escape") {
-      e.stopPropagation();
-      onClose();
-    } else if (e.key === "Tab") {
-      const f = panel.current!.querySelectorAll<HTMLElement>("button, a[href], [tabindex]:not([tabindex='-1'])");
-      const first = f[0];
-      const last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        onClose();
+      } else if (e.key === "Tab") {
+        const f = panel.current!.querySelectorAll<HTMLElement>("button, a[href], [tabindex]:not([tabindex='-1'])");
+        const first = f[0];
+        const last = f[f.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey && (active === first || active === panel.current)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (active === last || !panel.current!.contains(active))) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     }
-  }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center p-4" onKeyDown={onKeyDown}>
+    <div className="fixed inset-0 z-50 grid place-items-center p-4">
       <motion.div
         aria-hidden
         className="absolute inset-0 bg-background/70 backdrop-blur-sm"
@@ -76,7 +81,8 @@ export function OrgDialog({
         exit={reduce ? { opacity: 0 } : undefined}
         transition={reduce ? { duration: 0.15 } : softSpring}
         style={{ borderRadius: "1.75rem" }}
-        className="neu-raised relative max-h-[85dvh] w-full max-w-lg overflow-y-auto p-6 sm:p-8"
+        tabIndex={-1}
+        className="neu-raised relative max-h-[85dvh] w-full max-w-lg overflow-y-auto p-6 outline-none sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
           <span aria-hidden className="neu-inset grid size-12 shrink-0 place-items-center rounded-2xl text-accent [&_svg]:size-6">

@@ -23,8 +23,19 @@ export function EarlyForm() {
   const stepRef = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const moved = useRef(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const wasDone = useRef(false);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (done) {
+      headingRef.current?.focus();
+      wasDone.current = true;
+    } else if (wasDone.current) {
+      wasDone.current = false;
+      focusFirst();
+    }
+  }, [done]);
   const focusFirst = () => stepRef.current?.querySelector<HTMLElement>("input")?.focus();
   const set = (k: keyof typeof initial) => (value: string) => setV((s) => ({ ...s, [k]: value }));
   const focusInvalid = () => requestAnimationFrame(() => stepRef.current?.querySelector<HTMLElement>("[aria-invalid]")?.focus());
@@ -68,12 +79,17 @@ export function EarlyForm() {
 
   return (
     <div className="neu-raised rounded-[2rem] p-5 sm:p-8">
+      <p role="status" className="sr-only">
+        {done ? ea.success.title : ""}
+      </p>
       {done ? (
-        <div role="status" className="flex flex-col items-start gap-3 py-4">
+        <div className="flex flex-col items-start gap-3 py-4">
           <span aria-hidden className="neu-inset grid size-14 place-items-center rounded-2xl text-success">
             <PartyPopper className="size-7" />
           </span>
-          <h3 className="text-[1.25rem] font-bold tracking-[-0.02em]">{ea.success.title}</h3>
+          <h3 ref={headingRef} tabIndex={-1} className="text-[1.25rem] font-bold tracking-[-0.02em] outline-none">
+            {ea.success.title}
+          </h3>
           <p className="max-w-[46ch] text-muted-foreground">{ea.success.body(v.name.trim().split(/\s+/)[0])}</p>
           <Button variant="soft" className="mt-2" onClick={reset}>
             {ea.success.again}
@@ -88,10 +104,10 @@ export function EarlyForm() {
           <div
             role="progressbar"
             aria-label="Sign-up progress"
-            aria-valuemin={1}
+            aria-valuemin={0}
             aria-valuemax={2}
             aria-valuenow={step}
-            aria-valuetext={`Step ${step} of 2: ${ea.steps[step - 1]}`}
+            aria-valuetext={`Step ${step} of 2`}
             className="neu-inset mt-3 h-3 overflow-hidden rounded-full p-0.5"
           >
             <motion.div
@@ -135,7 +151,6 @@ export function EarlyForm() {
                       hint={ea.fields.mobile.hint}
                       error={errors.mobile}
                       type="tel"
-                      inputMode="numeric"
                       autoComplete="tel"
                       placeholder={ea.fields.mobile.placeholder}
                       value={v.mobile}
