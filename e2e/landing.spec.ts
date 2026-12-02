@@ -13,10 +13,10 @@ async function scrollThrough(page: Page) {
   }
 }
 
-test("renders hero, canvas and every section heading", async ({ page }) => {
+test("renders hero, phone and every section heading", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: hero.title })).toBeVisible();
-  await expect(page.locator("[data-story-canvas] canvas")).toBeVisible();
+  await expect(page.locator("[data-story-canvas] [data-story-phone]")).toBeVisible();
   for (const title of [storyHeading.title, orgs.title, utang.title, earlyAccess.title]) {
     await expect(page.getByRole("heading", { level: 2, name: title })).toBeAttached();
   }
@@ -64,10 +64,10 @@ test("theme toggle flips html class and aria-pressed", async ({ page }) => {
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
 });
 
-test("reduced motion keeps the canvas and shows all chapter content", async ({ page }) => {
+test("reduced motion keeps the phone and shows all chapter content", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator("[data-story-canvas] canvas")).toBeVisible();
+  await expect(page.locator("[data-story-canvas] [data-story-phone]")).toBeVisible();
   const chapters = page.locator("article[data-chapter]");
   await expect(chapters).toHaveCount(4);
   for (const el of await chapters.all()) {
