@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { MathUtils, Shape, type CanvasTexture, type Group, type Mesh, type MeshBasicMaterial } from "three";
 import { STOPS } from "@/lib/content";
 import type { MotionValue } from "motion/react";
-import { SCREEN_H, SCREEN_W, createScreenTextures, loadFonts, paintScreen, readPalette } from "./screen-texture";
+import { SCREEN_H, SCREEN_W, createScreenTextures, loadFonts, paintScreen, readPalette, type Palette } from "./screen-texture";
 
 // iPhone-15-like proportions in scene units (screen ratio 393:852).
 const BODY_W = 1;

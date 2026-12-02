@@ -93,7 +93,7 @@ export default function PhoneScene() {
   const tilt = useRef({ x: 0, y: 0 });
   const wakeRef = useRef<() => void>(() => {});
   const [visible, setVisible] = useState(true);
-  const { low, dpr } = useMemo(detectTier, []);
+  const { low, dpr } = useMemo(() => detectTier(), []);
 
   // Stop rendering while the canvas is off-screen.
   useEffect(() => {
