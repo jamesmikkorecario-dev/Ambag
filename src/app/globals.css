@@ -81,6 +81,12 @@ body {
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 
+/* Below lg the phone canvas + rail stick under the header; chapter anchors land below them. */
+:root { --story-canvas-h: min(42svh, 24rem); --story-rail-h: 5.5rem; }
+@media (min-width: 48rem) { :root { --story-canvas-h: min(48svh, 30rem); } }
+[data-chapter] { scroll-margin-top: calc(var(--story-canvas-h) + var(--story-rail-h)); }
+@media (min-width: 64rem), (max-height: 500px) { [data-chapter] { scroll-margin-top: 0; } }
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;

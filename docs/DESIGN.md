@@ -100,9 +100,9 @@ Content max width 72rem (`max-w-6xl`), gutters `px-5 sm:px-6 lg:px-8`. Spacing b
 
 | Breakpoint | Width | Layout |
 |---|---|---|
-| base | 320–639 | One column. Story: phone canvas sticky at top (`top: var(--header-h)`, height `min(52svh, 30rem)`); chapter text cards scroll below it with a solid surface background so text never sits on the canvas. |
+| base | 320–639 | One column. Story: phone canvas sticky at top (`top: var(--header-h)`, height `var(--story-canvas-h)` = `min(42svh, 24rem)`); chapter text cards scroll below it with a solid surface background so text never sits on the canvas. |
 | `sm` | ≥ 640 | Same, wider cards, 2-up grids. |
-| `md` | ≥ 768 | Same as `sm`; canvas up to `56svh`. |
+| `md` | ≥ 768 | Same as `sm`; canvas `min(48svh, 30rem)`. |
 | `lg` | ≥ 1024 | Two columns: text column scrolls (left), canvas column sticky (right, `top: var(--header-h)`, `height: calc(100svh - var(--header-h))`). |
 | `xl+` | ≥ 1280 | Same as `lg`; max width caps growth up to 1920+. |
 
