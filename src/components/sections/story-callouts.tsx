@@ -13,8 +13,8 @@ const tone = {
 
 // Desktop: around the phone. Mobile: only the first card, bottom-left, hidden when very narrow.
 const pos = [
-  "bottom-3 left-3 max-[374px]:hidden lg:top-8 lg:bottom-auto lg:left-5",
-  "max-lg:hidden lg:right-5 lg:bottom-10",
+  "bottom-5 left-5 max-[374px]:hidden lg:top-10 lg:bottom-auto lg:left-8",
+  "max-lg:hidden lg:right-8 lg:bottom-12",
 ];
 
 export function StoryCallouts() {
@@ -35,7 +35,7 @@ export function StoryCallouts() {
           }}
         >
           {callouts[STOPS[stop]].map((c, i) => (
-            <div key={c.title} className={`neu-raised absolute max-w-[13rem] rounded-2xl p-3 lg:max-w-[16rem] lg:p-4 ${pos[i] ?? "max-lg:hidden"}`}>
+            <div key={c.title} className={`neu-raised-sm absolute max-w-[13rem] rounded-2xl p-3 lg:max-w-[16rem] lg:p-4 ${pos[i] ?? "max-lg:hidden"}`}>
               <p className={`flex items-center gap-2 text-sm font-bold ${tone[c.tone].title}`}>
                 <span className={`size-2 shrink-0 rounded-full ${tone[c.tone].dot}`} />
                 {c.title}

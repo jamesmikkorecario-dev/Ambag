@@ -10,7 +10,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { cta, nav, site } from "@/lib/content";
 import { easeOut } from "@/lib/motion";
 
-const linkClass = "neu-pressable flex min-h-11 items-center rounded-full px-3.5 text-sm font-semibold hover:text-accent";
+const linkClass = "neu-ghost flex min-h-11 items-center rounded-full px-3.5 text-sm font-semibold hover:text-accent";
 
 /** Which nav section is in view. Chapters count as "How it works". */
 function useActiveSection() {
@@ -76,13 +76,10 @@ export function SiteHeader() {
     <header id="top" className="sticky top-0 z-40 h-(--header-h) bg-background px-3 sm:px-6 lg:px-8">
       <div className="relative mx-auto flex h-full max-w-6xl items-center">
         <div className="relative w-full">
-          {/* Stronger elevation layer: only its opacity animates, never box-shadow. */}
-          <span
-            aria-hidden
-            data-on={scrolled || undefined}
-            className="neu-raised pointer-events-none absolute inset-0 rounded-full opacity-0 transition-opacity duration-200 ease-out data-on:opacity-100"
-          />
-        <div className="neu-raised-sm relative flex h-14 w-full items-center justify-between gap-1.5 rounded-full px-1.5 min-[380px]:gap-2 md:pr-2 md:pl-2.5">
+          {/* One elevation at a time: resting and scrolled layers cross-fade by opacity only, never box-shadow. */}
+          <span aria-hidden data-on={scrolled || undefined} className="neu-raised-sm pointer-events-none absolute inset-0 rounded-full transition-opacity duration-200 ease-out data-on:opacity-0" />
+          <span aria-hidden data-on={scrolled || undefined} className="neu-raised pointer-events-none absolute inset-0 rounded-full opacity-0 transition-opacity duration-200 ease-out data-on:opacity-100" />
+        <div className="relative flex h-14 w-full items-center justify-between gap-2 rounded-full px-1.5 md:pr-2 md:pl-2.5">
           <a href="#top" className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-full pr-2">
             <LogoMark variant="tile" size={40} />
             <span className="text-lg font-extrabold tracking-tight max-[379px]:sr-only">{site.name}</span>
@@ -92,7 +89,7 @@ export function SiteHeader() {
             {links(linkClass)}
           </nav>
 
-          <div className="flex items-center gap-1.5 min-[380px]:gap-2">
+          <div className="flex items-center gap-2">
             <ThemeToggle />
             <button
               ref={button}
@@ -122,7 +119,7 @@ export function SiteHeader() {
               exit={{ opacity: 0, filter: "blur(4px)", transition: { duration: 0.15, ease: easeOut } }}
               className="neu-raised absolute inset-x-0 top-[calc(100%-0.5rem)] flex flex-col gap-1 rounded-3xl p-2 md:hidden"
             >
-              {links("neu-pressable flex min-h-12 items-center rounded-2xl px-4 font-semibold hover:text-accent", close)}
+              {links("neu-ghost flex min-h-12 items-center rounded-2xl px-4 font-semibold hover:text-accent", close)}
             </motion.nav>
           )}
         </AnimatePresence>

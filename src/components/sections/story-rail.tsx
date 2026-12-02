@@ -20,7 +20,7 @@ export function StoryRail() {
             <a
               href={`#chapter-${c.id}`}
               aria-current={active === c.id ? "step" : undefined}
-              className="neu-pressable group flex min-h-11 items-center justify-center gap-2 rounded-xl px-1.5 text-xs font-semibold sm:text-sm"
+              className="neu-ghost group flex min-h-11 items-center justify-center gap-2 rounded-xl px-1.5 text-xs font-semibold sm:text-sm"
             >
               <span
                 aria-hidden

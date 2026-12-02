@@ -28,11 +28,11 @@ export function Segmented<T extends string>({
   return (
     <fieldset className={className} aria-describedby={hintId}>
       <legend className="text-sm font-semibold">{legend}</legend>
-      <div className="neu-inset mt-2 flex flex-wrap gap-1.5 rounded-2xl p-1.5">
+      <div className="mt-2 flex flex-wrap gap-2">
         {options.map((option) => (
           <label
             key={option}
-            className="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-[scale] duration-[var(--dur-base)] ease-out has-checked:neu-raised-sm has-checked:text-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent active:scale-[var(--press-scale)]"
+            className="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-[scale] duration-[var(--dur-base)] ease-out neu-ghost has-checked:text-foreground has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent active:scale-[var(--press-scale)]"
           >
             <input
               type="radio"
