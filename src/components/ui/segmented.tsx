@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import { useId } from "react";
+import { FieldMessages } from "./field";
 import { SlidingIndicator } from "./sliding-indicator";
 
 /**
@@ -53,11 +54,7 @@ export function Segmented<T extends string>({
           </label>
         ))}
       </div>
-      {hint ? (
-        <p id={hintId} className="mt-2 text-sm text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
+      <FieldMessages hintId={hintId} hint={hint} />
     </fieldset>
   );
 }

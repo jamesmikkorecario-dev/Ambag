@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-type Variant = "primary" | "soft";
+type Variant = "primary" | "soft" | "danger";
 type Size = "md" | "sm";
 
 const base =
@@ -8,6 +8,7 @@ const base =
 const variants: Record<Variant, string> = {
   primary: "btn-accent",
   soft: "neu-pressable text-foreground",
+  danger: "btn-danger",
 };
 // Icon side gets slightly less padding (optical balance); min-h keeps 44px touch targets.
 const sizes: Record<Size, string> = {

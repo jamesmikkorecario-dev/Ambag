@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { insetFocus } from "./field";
+import { FieldMessages, insetFocus, labelClass } from "./field";
 import { SlidingIndicator } from "./sliding-indicator";
 
 export type SelectOption<T extends string> = {
@@ -176,7 +176,7 @@ export function Select<T extends string>({
 
   return (
     <div ref={root} className={className}>
-      <label id={labelId} htmlFor={buttonId} className={hideLabel ? "sr-only" : "block text-sm font-semibold"}>
+      <label id={labelId} htmlFor={buttonId} className={hideLabel ? "sr-only" : labelClass}>
         {label}
       </label>
       <div className={`relative ${hideLabel ? "" : "mt-2"}`}>
@@ -251,11 +251,7 @@ export function Select<T extends string>({
           ) : null}
         </AnimatePresence>
       </div>
-      {hint ? (
-        <p id={hintId} className="mt-2 text-sm text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
+      <FieldMessages hintId={hintId} hint={hint} />
     </div>
   );
 }

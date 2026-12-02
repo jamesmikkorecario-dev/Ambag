@@ -1,9 +1,8 @@
 "use client";
 
-import { CircleAlert } from "lucide-react";
-import { useId, type Ref } from "react";
+import type { Ref } from "react";
 import { earlyAccess } from "@/lib/content";
-import { inputClass } from "./field";
+import { FieldMessages, inputClass, labelClass, useFieldIds } from "./field";
 import { Select, type SelectOption } from "./select";
 
 const { countries, countryLabel, countryLocked } = earlyAccess.fields.mobile;
@@ -60,12 +59,10 @@ export function PhoneField({
   name?: string;
   ref?: Ref<HTMLInputElement>;
 }) {
-  const id = useId();
-  const hintId = hint ? `${id}-hint` : undefined;
-  const errorId = error ? `${id}-error` : undefined;
+  const { id, hintId, errorId, describedBy } = useFieldIds(hint, error);
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-semibold">
+      <label htmlFor={id} className={labelClass}>
         {label}
       </label>
       <div className="mt-2 grid grid-cols-[auto_1fr] gap-2">
@@ -89,21 +86,11 @@ export function PhoneField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           aria-invalid={error ? true : undefined}
-          aria-describedby={[errorId, hintId].filter(Boolean).join(" ") || undefined}
+          aria-describedby={describedBy}
           className={`${inputClass} min-w-0`}
         />
       </div>
-      {error ? (
-        <p id={errorId} className="mt-2 flex gap-1.5 text-sm text-danger">
-          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-          {error}
-        </p>
-      ) : null}
-      {hint ? (
-        <p id={hintId} className="mt-2 text-sm text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
+      <FieldMessages errorId={errorId} error={error} hintId={hintId} hint={hint} />
     </div>
   );
 }
