@@ -1,0 +1,55 @@
+import { expect, test } from "@playwright/test";
+import { chapters, nav } from "../src/lib/content";
+
+const rail = (page: import("@playwright/test").Page) => page.getByRole("navigation", { name: "Story progress" });
+
+test("no rail link is current at the top", async ({ page }) => {
+  await page.goto("/");
+  await expect(rail(page).getByRole("link")).toHaveCount(chapters.length);
+  await expect(rail(page).locator("a[aria-current]")).toHaveCount(0);
+});
+
+for (const c of chapters) {
+  test(`scrolling to ${c.id} activates its rail link`, async ({ page }) => {
+    await page.goto("/");
+    await page.locator(`#chapter-${c.id}`).evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await expect.poll(() => rail(page).getByRole("link", { name: c.label }).getAttribute("aria-current")).toBe("step");
+    await expect(rail(page).locator("a[aria-current=step]")).toHaveCount(1);
+  });
+
+  test(`rail link for ${c.id} scrolls to the chapter`, async ({ page }) => {
+    await page.goto("/");
+    const link = rail(page).getByRole("link", { name: c.label });
+    await expect(link).toHaveAttribute("href", `#chapter-${c.id}`);
+    await link.click();
+    await expect(page.locator(`#chapter-${c.id}`)).toBeInViewport();
+    await expect(link).toHaveAttribute("aria-current", "step");
+  });
+}
+
+test.describe("mobile menu", () => {
+  test.skip(({}, testInfo) => testInfo.project.name !== "mobile");
+
+  test("toggles, closes on Escape and restores focus", async ({ page }) => {
+    await page.goto("/");
+    const open = page.getByRole("button", { name: "Open menu" });
+    await open.click();
+    const close = page.getByRole("button", { name: "Close menu" });
+    await expect(close).toHaveAttribute("aria-expanded", "true");
+    const main = page.getByRole("navigation", { name: "Main" });
+    for (const n of nav) await expect(main.getByRole("link", { name: n.label })).toBeVisible();
+    await page.keyboard.press("Escape");
+    const reopened = page.getByRole("button", { name: "Open menu" });
+    await expect(reopened).toHaveAttribute("aria-expanded", "false");
+    await expect(reopened).toBeFocused();
+    for (const n of nav) await expect(main.getByRole("link", { name: n.label })).toBeHidden();
+  });
+
+  test("link click closes the menu and navigates", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: nav[1].label }).click();
+    await expect(page.getByRole("button", { name: "Open menu" })).toHaveAttribute("aria-expanded", "false");
+    await expect(page).toHaveURL(/#for-orgs$/);
+  });
+});

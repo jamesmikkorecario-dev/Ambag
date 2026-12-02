@@ -1,0 +1,148 @@
+import { expect, test } from "@playwright/test";
+import { earlyAccess, formatPeso, orgs, utang } from "../src/lib/content";
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+});
+
+test.describe("orgs dialog", () => {
+  for (const f of orgs.features) {
+    test(`${f.title}: opens, Escape closes, focus and scroll restored`, async ({ page }) => {
+      const section = page.locator("#for-orgs");
+      const card = section.getByRole("button", { name: new RegExp(`^${f.title}`) });
+      await card.scrollIntoViewIfNeeded();
+      const before = await page.evaluate(() => scrollY);
+      await card.click();
+      const dialog = page.getByRole("dialog", { name: f.title });
+      await expect(dialog).toBeVisible();
+      await expect(dialog).toHaveAttribute("aria-modal", "true");
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect(card).toBeFocused();
+      expect(await page.evaluate(() => scrollY)).toBe(before);
+    });
+  }
+
+  test("Close button closes it", async ({ page }) => {
+    const f = orgs.features[0];
+    const card = page.locator("#for-orgs").getByRole("button", { name: new RegExp(`^${f.title}`) });
+    await card.scrollIntoViewIfNeeded();
+    await card.click();
+    const dialog = page.getByRole("dialog", { name: f.title });
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(card).toBeFocused();
+  });
+});
+
+test.describe("utang tracker", () => {
+  const section = (page: import("@playwright/test").Page) => page.locator("#utang-tracker");
+  const tabs = (page: import("@playwright/test").Page) => section(page).getByRole("tablist", { name: "Utang filter" });
+
+  test("tabs switch by click and ArrowRight; You owe shows empty state", async ({ page }) => {
+    const first = tabs(page).getByRole("tab", { name: utang.tabs[0] });
+    await first.scrollIntoViewIfNeeded();
+    await expect(first).toHaveAttribute("aria-selected", "true");
+    await first.focus();
+    await page.keyboard.press("ArrowRight");
+    const second = tabs(page).getByRole("tab", { name: utang.tabs[1] });
+    await expect(second).toHaveAttribute("aria-selected", "true");
+    await expect(section(page).getByRole("tabpanel")).toContainText(utang.empty.youOwe.title);
+    await expect(section(page).getByRole("tabpanel")).toContainText(utang.empty.youOwe.body);
+    await tabs(page).getByRole("tab", { name: utang.tabs[2] }).click();
+    await expect(section(page).getByRole("tabpanel")).toContainText("Rica");
+    await first.click();
+    await expect(section(page).getByRole("tabpanel")).toContainText("Migs");
+  });
+
+  test("reminder flow for Migs; Paolo starts reminded", async ({ page }) => {
+    const s = section(page);
+    const paolo = s.getByRole("button", { name: utang.remindLabel("Paolo") });
+    await paolo.scrollIntoViewIfNeeded();
+    await expect(paolo).toHaveAttribute("aria-disabled", "true");
+    await expect(s.getByText(utang.remindedNote("Paolo"))).toBeVisible();
+
+    const migs = s.getByRole("button", { name: utang.remindLabel("Migs") });
+    await expect(migs).not.toHaveAttribute("aria-disabled", "true");
+    await migs.click();
+    await expect(s.getByRole("status").filter({ hasText: utang.sentStatus("Migs") })).toBeAttached();
+    await expect(migs).toHaveAttribute("aria-disabled", "true");
+    await expect(s.getByText(utang.remindedNote("Migs"))).toBeVisible();
+    await expect(migs).toHaveAttribute("aria-describedby", /.+/);
+  });
+
+  test("forgive flow", async ({ page }) => {
+    const s = section(page);
+    await expect(s.getByRole("heading", { name: utang.forgiveHeading })).toBeAttached();
+    const select = s.getByLabel(utang.forgiveSelectLabel);
+    await select.scrollIntoViewIfNeeded();
+    await select.selectOption({ label: "Kat" }).catch(() => select.selectOption({ index: 1 }));
+    const kat = utang.owedToYou[1];
+    const amount = formatPeso(kat.amount);
+    const forgive = s.getByRole("button", { name: utang.forgive.label("Kat") });
+    await expect(forgive).toBeVisible();
+    await forgive.click();
+    await expect(s.getByText(utang.forgive.warning("Kat", amount))).toBeVisible();
+    await s.getByRole("button", { name: utang.forgive.cancel }).click();
+    await expect(s.getByText(utang.forgive.warning("Kat", amount))).toBeHidden();
+
+    await forgive.click();
+    await s.getByRole("button", { name: utang.forgive.confirm(amount) }).click();
+    await expect(s.getByRole("status").filter({ hasText: utang.forgive.done("Kat") })).toBeAttached();
+    await expect(s.getByRole("button", { name: utang.remindLabel("Kat") })).toHaveCount(0);
+  });
+});
+
+test.describe("early access form", () => {
+  const f = earlyAccess.fields;
+  const form = (page: import("@playwright/test").Page) => page.locator("#early-access");
+
+  test("step 1 validation", async ({ page }) => {
+    const s = form(page);
+    const name = s.getByLabel(f.name.label);
+    await name.scrollIntoViewIfNeeded();
+    await s.getByRole("button", { name: earlyAccess.continue }).click();
+    await expect(s.getByText(f.name.error)).toBeVisible();
+    await expect(s.getByText(f.mobile.error)).toBeVisible();
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await expect(name).toBeFocused();
+
+    await name.fill("Ana");
+    await s.getByLabel(f.mobile.label).fill("0917 123");
+    await s.getByRole("button", { name: earlyAccess.continue }).click();
+    await expect(s.getByText(f.mobile.error)).toBeVisible();
+    await expect(s.getByText(f.name.error)).toHaveCount(0);
+    await expect(s.getByLabel(f.mobile.label)).toBeFocused();
+  });
+
+  test("full flow with +63 number, Back keeps values, size validation, success", async ({ page }) => {
+    const s = form(page);
+    await s.getByLabel(f.name.label).scrollIntoViewIfNeeded();
+    await expect(s.getByText("Step 1 of 2")).toBeVisible();
+    await s.getByLabel(f.name.label).fill("Ana");
+    await s.getByLabel(f.mobile.label).fill("+63 917 123 4567");
+    await s.getByRole("button", { name: earlyAccess.continue }).click();
+
+    await expect(s.getByText("Step 2 of 2")).toBeVisible();
+    const bar = s.getByRole("progressbar");
+    await expect(bar).toHaveAttribute("aria-valuenow", "2");
+    await expect(bar).toHaveAttribute("aria-valuemax", "2");
+
+    await s.getByRole("button", { name: earlyAccess.back }).click();
+    await expect(s.getByLabel(f.name.label)).toHaveValue("Ana");
+    await s.getByRole("button", { name: earlyAccess.continue }).click();
+
+    const size = s.getByLabel(f.groupSize.label);
+    await size.fill("1");
+    await s.getByRole("button", { name: earlyAccess.submit }).click();
+    await expect(s.getByText(f.groupSize.error)).toBeVisible();
+    await expect(size).toBeFocused();
+
+    await s.getByText(f.groupType.options[1]).click();
+    await size.fill("12");
+    await s.getByText(f.wallet.options[0]).click();
+    await s.getByRole("button", { name: earlyAccess.submit }).click();
+    await expect(s.getByRole("heading", { name: earlyAccess.success.title })).toBeVisible();
+    await expect(s.getByRole("status")).toContainText(earlyAccess.success.body("Ana"));
+  });
+});
