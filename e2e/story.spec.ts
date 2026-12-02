@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { chapters, nav } from "../src/lib/content";
 
 const rail = (page: import("@playwright/test").Page) => page.getByRole("navigation", { name: "Story progress" });
@@ -30,6 +31,23 @@ for (const c of chapters) {
     await expect(link).toHaveAttribute("aria-current", "step");
   });
 }
+
+test.describe("header nav active state", () => {
+  test.skip(({ isMobile }) => isMobile, "desktop project only");
+  const link = (page: Page, label: string) =>
+    page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: label, exact: true });
+
+  test("clicked item stays current and follows scroll", async ({ page }) => {
+    await page.goto("/");
+    await link(page, nav[0].label).click();
+    await expect(link(page, nav[0].label)).toHaveAttribute("aria-current", "location", { timeout: 1000 });
+    await page.locator("#chapter-scan").evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await expect(link(page, nav[0].label)).toHaveAttribute("aria-current", "location");
+    await page.locator("#for-orgs").evaluate((el) => el.scrollIntoView({ block: "start" }));
+    await expect(link(page, nav[1].label)).toHaveAttribute("aria-current", "location");
+    await expect(link(page, nav[0].label)).not.toHaveAttribute("aria-current", "location");
+  });
+});
 
 test.describe("mobile menu", () => {
   test.skip(({ isMobile }) => !isMobile, "mobile project only");

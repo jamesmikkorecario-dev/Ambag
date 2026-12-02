@@ -57,9 +57,23 @@ test.describe("utang tracker", () => {
     await expect(section(page).getByRole("tabpanel")).toContainText("Migs");
   });
 
+  test("tabs stay on one line at 320px", async ({ browser, baseURL }) => {
+    const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, baseURL });
+    const p = await ctx.newPage();
+    await p.goto("/");
+    const list = tabs(p);
+    await list.scrollIntoViewIfNeeded();
+    for (const name of utang.tabs) {
+      const tab = list.getByRole("tab", { name });
+      await tab.click();
+      await expect.poll(async () => (await tab.boundingBox())?.height ?? 999).toBeLessThan(56);
+    }
+    await ctx.close();
+  });
+
   test("reminder flow for Migs; Paolo starts reminded", async ({ page }) => {
     const s = section(page);
-    const paolo = s.getByRole("button", { name: utang.remindLabel("Paolo") });
+    const paolo = s.getByRole("button", { name: utang.sentLabel("Paolo") });
     await paolo.scrollIntoViewIfNeeded();
     await expect(paolo).toHaveAttribute("aria-disabled", "true");
     await expect(s.getByText(utang.remindedNote("Paolo"))).toBeVisible();
@@ -67,18 +81,20 @@ test.describe("utang tracker", () => {
     const migs = s.getByRole("button", { name: utang.remindLabel("Migs") });
     await expect(migs).not.toHaveAttribute("aria-disabled", "true");
     await migs.click();
+    const sent = s.getByRole("button", { name: utang.sentLabel("Migs") });
+    await expect(sent).toHaveAttribute("aria-disabled", "true");
     await expect(s.getByRole("status").filter({ hasText: utang.sentStatus("Migs") })).toBeAttached();
-    await expect(migs).toHaveAttribute("aria-disabled", "true");
     await expect(s.getByText(utang.remindedNote("Migs"))).toBeVisible();
-    await expect(migs).toHaveAttribute("aria-describedby", /.+/);
+    await expect(sent).toHaveAttribute("aria-describedby", /.+/);
   });
 
   test("forgive flow", async ({ page }) => {
     const s = section(page);
     await expect(s.getByRole("heading", { name: utang.forgiveHeading })).toBeAttached();
-    const select = s.getByLabel(utang.forgiveSelectLabel);
+    const select = s.getByRole("combobox", { name: utang.forgiveSelectLabel });
     await select.scrollIntoViewIfNeeded();
-    await select.selectOption(utang.owedToYou[1].id);
+    await select.click();
+    await page.getByRole("option", { name: /^Kat/ }).click();
     const kat = utang.owedToYou[1];
     const amount = formatPeso(kat.amount);
     const forgive = s.getByRole("button", { name: utang.forgive.label("Kat") });
@@ -112,11 +128,22 @@ test.describe("early access form", () => {
     await expect(name).toBeFocused();
 
     await name.fill("Ana");
-    await s.getByLabel(f.mobile.label).fill("0917 123");
+    await s.getByRole("textbox", { name: f.mobile.label }).fill("0917 123");
     await s.getByRole("button", { name: earlyAccess.continue }).click();
     await expect(s.getByText(f.mobile.error)).toBeVisible();
     await expect(s.getByText(f.name.error)).toHaveCount(0);
-    await expect(s.getByLabel(f.mobile.label)).toBeFocused();
+    await expect(s.getByRole("textbox", { name: f.mobile.label })).toBeFocused();
+  });
+
+  test("country picker is PH-locked", async ({ page }) => {
+    const s = form(page);
+    const country = s.getByRole("combobox", { name: f.mobile.countryLabel });
+    await country.scrollIntoViewIfNeeded();
+    await expect(country).toContainText("+63");
+    await country.click();
+    await expect(s.getByRole("option", { name: /Singapore/ })).toHaveAttribute("aria-disabled", "true");
+    await page.keyboard.press("Escape");
+    await expect(country).toHaveAttribute("aria-expanded", "false");
   });
 
   test("full flow with +63 number, Back keeps values, size validation, success", async ({ page }) => {
@@ -127,7 +154,8 @@ test.describe("early access form", () => {
     await expect(bar1).toHaveAttribute("aria-valuemin", "0");
     await expect(bar1).toHaveAttribute("aria-valuetext", "Step 1 of 2");
     await s.getByLabel(f.name.label).fill("Ana");
-    await s.getByLabel(f.mobile.label).fill("+63 917 123 4567");
+    await expect(s.getByRole("combobox", { name: f.mobile.countryLabel })).toContainText("+63");
+    await s.getByRole("textbox", { name: f.mobile.label }).fill("+63 917 123 4567");
     await s.getByRole("button", { name: earlyAccess.continue }).click();
 
     await expect(s.getByText("Step 2 of 2")).toBeVisible();
