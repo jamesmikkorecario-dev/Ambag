@@ -123,12 +123,18 @@ export function useScrollLock(locked: boolean) {
     if (!locked) return;
     const lenis = active;
     const html = document.documentElement;
+    const y = window.scrollY;
+    const hash = location.hash;
     const prev = [html.style.overflow, html.style.scrollbarGutter];
     html.style.scrollbarGutter = "stable";
     html.style.overflow = "hidden";
     lenis?.stop();
     return () => {
       [html.style.overflow, html.style.scrollbarGutter] = prev;
+      // Layout under the lock (e.g. a card hidden behind its dialog) can shift scrollY: put it back exactly,
+      // unless the lock ended by navigating to an anchor (menu link), and sync Lenis to avoid a stale target.
+      if (location.hash === hash) window.scrollTo(0, y);
+      lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
       lenis?.start();
     };
   }, [locked]);
