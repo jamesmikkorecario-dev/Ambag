@@ -22,10 +22,13 @@ export default async function OpengraphImage() {
             <img src={mark} width={120} height={120} alt="" />
             <div style={{ fontSize: 84, fontWeight: 800, letterSpacing: -3 }}>{site.name}</div>
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", marginTop: 48, fontSize: 72, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2 }}>
-            <span style={{ whiteSpace: "pre" }}>{a}</span>
-            <span style={{ color: "#a8461a" }}>{b}</span>
-            <span style={{ whiteSpace: "pre" }}>{c}</span>
+          {/* Two fixed lines: Satori renders a wrapped span's leading space as an indent. */}
+          <div style={{ display: "flex", flexDirection: "column", marginTop: 48, fontSize: 72, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2 }}>
+            <div style={{ display: "flex" }}>
+              <span style={{ whiteSpace: "pre" }}>{a}</span>
+              <span style={{ color: "#a8461a" }}>{b}</span>
+            </div>
+            <span>{c.trim()}</span>
           </div>
           <div style={{ marginTop: 32, fontSize: 28, color: "#6b5646" }}>{site.tagline}</div>
         </div>
