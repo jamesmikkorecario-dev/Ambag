@@ -7,7 +7,7 @@ import { PHONE_H, PHONE_W, PhoneFrame } from "./phone-frame";
 import { PhoneScreens } from "./phone-screens";
 
 // Pose per stop: [rotX, rotY, rotZ, x, y] in deg / design px. Stop i sits at progress i / 4.
-const POSES = [
+const POSES: ReadonlyArray<readonly number[]> = [
   [6, -12, 1.5, 0, 0],
   [3, 15, -1, 8, 0],
   [-4, -14, 1.2, -8, 4],
@@ -34,7 +34,7 @@ function usePoseChannel(progress: MotionValue<number>, i: number, live: MotionVa
     SPRING,
   );
   const hero = POSES[0][i];
-  return useTransform([spring, live], ([s, l]) => hero + (s - hero) * l);
+  return useTransform([spring, live], ([s, l]: number[]) => hero + (s - hero) * l);
 }
 
 /**
@@ -68,8 +68,8 @@ export function StoryPhone({ children }: { children?: ReactNode }) {
   const rotateZ = usePoseChannel(progress, 2, live);
   const x = usePoseChannel(progress, 3, live);
   const y = usePoseChannel(progress, 4, live);
-  const rotateX = useTransform([rx, py, live], ([r, p, l]) => r - p * TILT * l);
-  const rotateY = useTransform([ry, px, live], ([r, p, l]) => r + p * TILT * l);
+  const rotateX = useTransform([rx, py, live], ([r, p, l]: number[]) => r - p * TILT * l);
+  const rotateY = useTransform([ry, px, live], ([r, p, l]: number[]) => r + p * TILT * l);
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse") return;

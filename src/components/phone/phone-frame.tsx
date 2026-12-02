@@ -24,7 +24,7 @@ export function PhoneFrame({ rotateX, rotateY, x, y, children }: Pose & { childr
   // Glare and shadow follow the tilt so the flat layers read as depth.
   const glareOpacity = useTransform(rotateY, [-22, 0, 22], [0.5, 0.12, 0.5]);
   const glareX = useTransform(rotateY, [-22, 22], [140, -140]);
-  const shadowOpacity = useTransform([rotateX, rotateY], ([rx, ry]) => 0.42 - (Math.abs(rx) + Math.abs(ry)) * 0.01);
+  const shadowOpacity = useTransform([rotateX, rotateY], ([rx, ry]: number[]) => 0.42 - (Math.abs(rx) + Math.abs(ry)) * 0.01);
   const shadowScale = useTransform(rotateY, [-22, 0, 22], [0.8, 1, 0.8]);
   const shadowX = useTransform(rotateY, [-22, 22], [18, -18]);
 
