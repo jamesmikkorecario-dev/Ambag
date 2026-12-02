@@ -11,7 +11,7 @@ Disclaimer: Ambag is fictional. All names, amounts, receipts, and quotes are moc
 - `motion` 14 (import from `motion/react`) for animation
 - next-themes for light and dark mode
 - lucide-react for icons
-- Lenis 1.3.30 for smooth wheel scrolling and story snap (`src/components/smooth-scroll.tsx`)
+- Lenis 1.3.30 for smooth wheel scrolling and in-page anchors (`src/components/smooth-scroll.tsx`)
 - Playwright and @axe-core/playwright for end-to-end and accessibility tests
 - Fonts: Schibsted Grotesk (sans) and IBM Plex Mono (mono), loaded through `next/font`
 
@@ -51,11 +51,11 @@ src/
     brand/                  Temporary brand approval sheet
   components/
     theme-provider.tsx      next-themes wrapper
-    smooth-scroll.tsx       Lenis smooth scroll, anchors, story snap, useScrollLock
+    smooth-scroll.tsx       Lenis smooth scroll, anchors, useScrollLock
     brand/
       logo.tsx              LogoMark and Logo lockup
       mascot.tsx            Baryada mascot, five poses
-    ui/                     Primitives: button.tsx, field.tsx, segmented.tsx
+    ui/                     Primitives: button.tsx, field.tsx, segmented.tsx, select.tsx, phone-field.tsx, sliding-indicator.tsx
     sections/               One file per page section
       site-header.tsx       Sticky header, nav, menu, theme toggle, CTA
       story.tsx             Hero + four scroll chapters + progress rail + callouts
@@ -101,6 +101,7 @@ Each section lives in its own file and keeps its exported name. The section file
 - `progress` is read through MotionValues (`useTransform`, `useSpring`) by the phone, so scrolling never re-renders React per frame.
 - `stop` is React state. It updates only when the nearest stop changes. The progress rail and the callout cards use it.
 - Below `lg`, `[data-chapter]` gets a `scroll-margin-top` (`--story-canvas-h` + `--story-rail-h` in `globals.css`) so rail links land below the sticky phone.
+- Header nav: "How it works" is active from `#how-it-works` through the end of the story (all chapters and gaps). Clicking a link activates it at once.
 
 Data flow:
 
@@ -114,12 +115,11 @@ native scroll
 
 `StoryPhone` (`src/components/phone/`) is plain HTML and CSS: no WebGL, no canvas, no three.js. The device is a fixed 393×852 design canvas (iPhone 15 ratio) scaled to the stage by the `--phone-scale` CSS variable. Screens are HTML built from `screens` in `src/lib/content.ts`, so text stays crisp at any tilt. The phone root has `data-story-phone` and is `aria-hidden`, because the chapter text carries the same content. The sticky stage keeps the `data-story-canvas` attribute, which the scroll math measures. With reduced motion, the phone holds the hero pose and screens crossfade.
 
-### Smooth scroll, story snap, and scroll lock
+### Smooth scroll and scroll lock
 
 `SmoothScroll` (`src/components/smooth-scroll.tsx`) wraps the page and runs Lenis 1.3.30 on the real window, so `useScroll` and story progress keep reading native `scrollY`. Smooth wheel scrolling is on for desktop only. Touch is native, and reduced motion starts no Lenis at all.
 
 - Anchors: one delegated click handler covers every in-page link. Lenis reads `scroll-padding-top` and `[data-chapter]` `scroll-margin-top`, so targets land where native anchors would. Do not add per-link scroll code.
-- Snap: story stops are soft proximity snap points, for fine pointers only. A stop pulls the scroll only when it is within 25% of the viewport.
 - Lock: `useScrollLock(locked)` stops Lenis and sets `overflow: hidden` on `<html>` with a stable scrollbar gutter, then restores the exact scroll position. The org dialog and mobile menu use it.
 
 ### Copy and data
@@ -131,7 +131,8 @@ Every string on the page and all demo data live in `src/lib/content.ts`. Compone
 ### Styling and motion
 
 - `src/app/globals.css` defines semantic tokens (`--background`, `--foreground`, `--muted-foreground`, `--accent`, `--success`, `--danger`, `--border`, `--screen`, `--device`). They use `light-dark()`, so the device preference applies by default. A `.light` or `.dark` class on `<html>` overrides it. Components use the Tailwind names (`bg-background`, `text-accent`), never raw hex.
-- Neumorphic utilities: `neu-raised`, `neu-raised-sm`, `neu-inset`, `neu-pressable`, and `btn-accent` (the primary fill).
+- Neumorphic utilities: `neu-raised`, `neu-raised-sm`, `neu-inset`, `neu-pressable`, `neu-ghost`, `neu-item`, `neu-indicator`, and `btn-accent` (the primary fill, neumorphic with a pressed state).
+- Selection that moves between items (header nav, story rail, utang tabs, segmented options, select) uses `SlidingIndicator` (`src/components/ui/sliding-indicator.tsx`).
 - Motion tokens are mirrored in CSS (`--dur-fast/base/slow`, `--ease-out`, `--press-scale`) and in `src/lib/motion.ts` (`duration`, `easeOut`, `spring`, `softSpring`, `exit`).
 
 The full rules are in `docs/DESIGN.md`.

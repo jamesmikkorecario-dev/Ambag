@@ -52,7 +52,9 @@ Rules:
 | Inset | `neu-inset` | inset 2px, 5px blur | Inputs, tracks, empty states, icon tiles inside panels |
 | Pressable | `neu-pressable` | raised-sm → inset | Standalone soft buttons and toggles: raised at rest, inset when `:active`, `aria-pressed`, `aria-selected`, `aria-current` or containing `:checked` |
 | Ghost | `neu-ghost` | none → inset | Items packed together inside a raised container (nav links, tabs, rail steps, segmented options): flat at rest, inset when active, current or selected |
-| Accent | `btn-accent` | 4px, 12px tinted | The one primary action per view |
+| Flat item | `neu-item` | None; press scale only | Flat list items such as select options and menu rows |
+| Indicator | `neu-indicator` | Inset pill | The surface a `SlidingIndicator` slides behind the selected item |
+| Accent | `btn-accent` | Bevelled fill, raised outer shadow that crossfades to a pressed inset on `:active` | The one primary action per view |
 
 Soft-neumorphism rules:
 - Shadows stay short and translucent so neighbouring shadows blend instead of stacking hard edges. Don't raise offsets or use opaque shade colours.
@@ -69,17 +71,27 @@ Radii are concentric: outer radius = inner radius + padding. Defaults: chip 12px
 Primitives in `src/components/ui/`:
 - `Button` / `ButtonLink` (`variant: "primary" | "soft"`, `size: "md" | "sm"`). Labels start with a verb. 48px tall (44px min touch). The icon side gets less padding.
 - `Field`: label above input, hint below, error replaces nothing and explains the fix, wired with `aria-invalid` + `aria-describedby`.
-- `Segmented`: native radios; selected option is raised and shows a check icon.
+- `Segmented`: native radios; selected option is raised and shows a check icon. Its selection slides with `SlidingIndicator`.
+- `Select`: custom select-only combobox (WAI-ARIA APG pattern: arrow keys, Home, End, Enter, Escape). Neumorphic trigger and popup, no opening animation, 120 ms close fade. Arrow has room from the edge. Native `<select>` is not used.
+- `PhoneField`: visible label, a PH-locked country `Select` showing `+63` (other countries disabled, with the reason shown), and a `type="tel"` national number input. Accepts 10 digits after +63, or `09…` / `+63…` forms.
+- `SlidingIndicator`: motion `layoutId` pill (`neu-indicator`) rendered inside the selected item. Items that share an `id` slide the pill between them with `spring`.
 
 Patterns:
 - **Main button same spot.** "Get early access" sits top-right in the sticky header on every screen; in forms the primary action is bottom-right on every step, "Back" bottom-left.
 - **Errors explain the fix.** Validate on submit, keep the submit button enabled, focus the first invalid field.
-- **Selected states** are inset + check icon/`aria-current`/`aria-selected`.
+- **Selected states** are inset + check icon/`aria-current`/`aria-selected`, with an accent colour or weight. Selection slides between items with `SlidingIndicator` instead of jumping.
 - **Separate destructive actions** below a dashed divider, `danger` text, with a confirm step naming the amount.
 - **Empty states teach**: title + what will appear here + how.
 - **Disabled buttons explain why** via adjacent text linked with `aria-describedby`.
 - **Show progress**: story progress rail, form "Step 1 of 2" with a bar.
 - **Preserve scroll position**: closing a detail view returns focus and scroll to its card; anchors clear the sticky header via `scroll-padding-top`.
+- **Labels never wrap** in grouped controls (rail steps, tabs, segmented options, header nav): `whitespace-nowrap`, with type or padding shrinking responsively.
+- **Equal-width action buttons** in a list: remind buttons in one list share one width.
+- **Inset focus rings**: inputs draw their focus ring inside the edge, so overflow never clips it.
+- **Layout morphs keep corners**: a surface that morphs (org card to dialog) sets `borderRadius` and shadow through motion `style`, so the radius never pops at the end.
+- **No backdrop blur** on dialogs.
+- **Nav section state**: header "How it works" is active from `#how-it-works` through the end of the story (all chapters and gaps). Clicking a link activates it at once.
+- **Sent reminder**: the button reads "Reminder sent to {name}" with an accent tint.
 
 ## 6. Motion
 
@@ -104,9 +116,9 @@ Scroll story: native scroll drives `progress` (0..1) from `useStory()`. The phon
 
 Smooth scroll: `SmoothScroll` (`src/components/smooth-scroll.tsx`) runs Lenis for smooth wheel scrolling on desktop. Touch stays native, and reduced motion turns Lenis off entirely. One delegated handler covers every in-page anchor and honours `scroll-padding-top` and `[data-chapter]` `scroll-margin-top`.
 
-Story snap: for fine pointers only, scrolling eases softly onto a story stop when that stop is within 25% of the viewport. It never drags you back up from lower sections.
-
 Scroll lock: `useScrollLock(locked)` freezes the page while the org dialog or mobile menu is open (Lenis stopped, `overflow` hidden, stable scrollbar gutter) and restores the exact scroll position on close. Never set `overflow` by hand.
+
+Sliding selection: `SlidingIndicator` springs between items (`spring`, no keyframes), so selection follows the user's input and reverses cleanly. Use it for any single-choice group.
 
 Section reveal: sections fade up with `reveal(i)` (`src/components/sections/reveal.ts`): 14px travel, 400 ms, 60 ms stagger, once per element. Org cards lift on hover. The header elevation layer fades in after 8px of scroll (opacity only). The theme toggle icons cross-fade with scale and blur.
 
@@ -196,5 +208,6 @@ Personality: warm, helpful, and never judgy about debt. Baryada nudges; it never
 Rules:
 - Always decorative on the page: no `title`, hidden from assistive tech (`aria-hidden`).
 - Use only in the moments above.
+- Sized about 240–260px in copy columns, centred in the free space beside the text.
 - Ambient loops are transform and opacity only, and run only under `prefers-reduced-motion: no-preference`.
 - Pass `animated={false}` for a static mascot.

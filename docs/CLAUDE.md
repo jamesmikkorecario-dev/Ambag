@@ -19,19 +19,22 @@ Read `docs/DESIGN.md` before any visual or motion change. It is the source of tr
 - `src/lib/content.ts`: all copy, demo data, `STOPS`, `formatPeso`.
 - `src/lib/motion.ts`: `duration`, `easeOut`, `spring`, `softSpring`, `exit`.
 - `src/lib/story.tsx`: `StoryProvider`, `useStory()` (scroll `progress`, `stop`).
-- `src/components/ui/`: `Button`, `ButtonLink`, `Field`, `Segmented`.
+- `src/components/ui/`: `Button`, `ButtonLink`, `Field`, `Segmented`, `Select`, `PhoneField`, `SlidingIndicator`.
 - `src/components/sections/`: one file per section, keep export names.
 - `src/components/phone/`: CSS 3D phone (`StoryPhone`) with HTML screens. Keep screens 2D inside the 3D phone.
 - `src/components/brand/`: `LogoMark`, `Logo`, `Mascot`. The only brand art.
-- `src/components/smooth-scroll.tsx`: Lenis, anchor handling, story snap, `useScrollLock`.
+- `src/components/smooth-scroll.tsx`: Lenis, anchor handling, `useScrollLock`.
 - `e2e/`: Playwright specs. Assert on `content.ts` strings.
 
 ## Conventions
 
 - Colours: semantic tokens only (`bg-background`, `text-foreground`, `text-muted-foreground`, `text-accent`, `text-success`, `text-danger`, `bg-screen`, `bg-device`, `border-border`). No raw hex in components.
 - Copy: import from `src/lib/content.ts`. Never hardcode a string a user reads.
-- Primitives: use `Button`, `ButtonLink`, `Field`, `Segmented` from `src/components/ui/`. Do not build a new button or input.
-- Surfaces: `neu-raised`, `neu-raised-sm`, `neu-inset`, `neu-pressable`, `btn-accent`.
+- Primitives: use `Button`, `ButtonLink`, `Field`, `Segmented`, `Select`, `PhoneField` from `src/components/ui/`. Do not build a new button, input, or select.
+- Surfaces: `neu-raised`, `neu-raised-sm`, `neu-inset`, `neu-pressable`, `neu-item`, `neu-indicator`, `btn-accent`.
+- Selects: use `Select`, never a native `<select>`.
+- Single choice: any group with one selected item (tabs, rail, segmented, nav) uses `SlidingIndicator` so the selection slides.
+- Labels in controls never wrap: `whitespace-nowrap`, shrink type or padding responsively.
 - Motion: durations and springs from `src/lib/motion.ts`; CSS from `--dur-*` and `--ease-out`. Max 400 ms for UI.
 - Animate `transform` and `opacity` only (plus `filter: blur` on short exits). Never `box-shadow`, `width`, `height`, `top`, or `transition: all`.
 - Phone: screen content is plain 2D HTML inside the 3D phone. Keep `data-story-phone` `aria-hidden`.
