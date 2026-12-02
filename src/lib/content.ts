@@ -246,6 +246,8 @@ export const utang = {
   remindLabel: (name: string) => `Send reminder to ${name}`,
   remindedNote: (name: string) => `You reminded ${name} today. You can send the next reminder tomorrow.`,
   sentStatus: (name: string) => `Reminder sent to ${name}.`,
+  /** Button label once a reminder went out today (button is aria-disabled, note explains when the next one is allowed). */
+  sentLabel: (name: string) => `Reminder sent to ${name}`,
   forgive: {
     label: (name: string) => `Forgive ${name}'s utang`,
     confirm: (amount: string) => `Forgive ${amount}`,
@@ -264,9 +266,18 @@ export const earlyAccess = {
     name: { label: "Your name", hint: "First name is fine.", error: "Enter your name so we know who to welcome." },
     mobile: {
       label: "Mobile number",
-      hint: "We'll text your invite here. 11 digits, starting with 09.",
-      placeholder: "0917 123 4567",
-      error: "Enter all 11 digits, starting with 09 — for example 0917 123 4567.",
+      hint: "We'll text your invite here. 10 digits after +63, starting with 9.",
+      placeholder: "917 123 4567",
+      error: "Enter the 10 digits after +63, starting with 9 — for example 917 123 4567.",
+      countryLabel: "Country code",
+      /** Ambag launches in the Philippines first; other countries show disabled with this reason. */
+      countryLocked: "Ambag is in the Philippines only for now.",
+      countries: [
+        { code: "PH", name: "Philippines", dial: "+63" },
+        { code: "SG", name: "Singapore", dial: "+65" },
+        { code: "US", name: "United States", dial: "+1" },
+        { code: "AE", name: "United Arab Emirates", dial: "+971" },
+      ],
     },
     groupType: { label: "Group type", options: ["Barkada", "Student org", "Office"] as const },
     groupSize: {
