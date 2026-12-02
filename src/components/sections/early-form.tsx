@@ -26,6 +26,7 @@ export function EarlyForm() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const wasDone = useRef(false);
 
+  const focusFirst = () => stepRef.current?.querySelector<HTMLElement>("input")?.focus();
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
     if (done) {
@@ -36,7 +37,6 @@ export function EarlyForm() {
       focusFirst();
     }
   }, [done]);
-  const focusFirst = () => stepRef.current?.querySelector<HTMLElement>("input")?.focus();
   const set = (k: keyof typeof initial) => (value: string) => setV((s) => ({ ...s, [k]: value }));
   const focusInvalid = () => requestAnimationFrame(() => stepRef.current?.querySelector<HTMLElement>("[aria-invalid]")?.focus());
 
@@ -80,7 +80,7 @@ export function EarlyForm() {
   return (
     <div className="neu-raised rounded-[2rem] p-5 sm:p-8">
       <p role="status" className="sr-only">
-        {done ? ea.success.title : ""}
+        {done ? `${ea.success.title} ${ea.success.body(v.name.trim().split(/\s+/)[0])}` : ""}
       </p>
       {done ? (
         <div className="flex flex-col items-start gap-3 py-4">
