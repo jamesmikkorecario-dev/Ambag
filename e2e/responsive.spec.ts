@@ -13,6 +13,8 @@ for (const [w, h] of sizes) {
   const touch = w < 768 || h < 500;
   test(`layout at ${w}x${h}`, async ({ browser }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop");
+    // Long full-page screenshots of an animated page on software WebGL: give each viewport room.
+    test.setTimeout(90_000);
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w === 844, isMobile: w === 844 });
     const page = await ctx.newPage();
     try {
