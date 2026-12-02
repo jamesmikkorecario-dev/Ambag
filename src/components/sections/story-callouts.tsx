@@ -16,8 +16,8 @@ const tone = {
 // desktop: top-left and beside the lower-right edge, clear of the action button). `z` is its depth in front of the
 // screen, in design px: desktop `z`, below lg `zm`. Different depths parallax against each other.
 const slots = [
-  { pos: "bottom-3 left-3 origin-bottom-left max-[374px]:hidden lg:top-[8%] lg:bottom-auto lg:left-2 lg:origin-top-left", z: 64, zm: 24 },
-  { pos: "max-lg:hidden right-2 bottom-[16%] origin-bottom-right", z: 44, zm: 24 },
+  { pos: "bottom-3 left-3 origin-bottom-left max-[374px]:hidden lg:top-[8%] lg:bottom-auto lg:left-5 lg:origin-top-left", z: 64, zm: 24 },
+  { pos: "max-lg:hidden right-4 bottom-[16%] origin-bottom-right", z: 44, zm: 24 },
 ];
 
 /** Floating cards rendered inside StoryPhone's 3D space (needs `--phone-scale` and a preserve-3d ancestor). */
@@ -33,7 +33,7 @@ export function StoryCallouts() {
           style={{ "--z": `${slot.z}px`, "--zm": `${slot.zm}px` } as CSSProperties}
         >
           {/* Sized in design px and scaled with the phone: floored so text stays legible, capped so it never dwarfs the phone. */}
-          <div className={`absolute ${slot.pos}`} style={{ transform: "scale(clamp(0.75, var(--phone-scale), 1.15))" }}>
+          <div className={`absolute ${slot.pos}`} style={{ transform: "scale(clamp(0.75, calc(var(--phone-scale) * 1.25), 1.15))" }}>
             <AnimatePresence>
               {list[i] && (
                 <motion.div
