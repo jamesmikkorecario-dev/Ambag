@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Logo, LogoMark } from "@/components/brand/logo";
 import { Mascot, type MascotPose } from "@/components/brand/mascot";
-import { cta, earlyAccess, nav, site, utang } from "@/lib/content";
+import { cta, earlyAccess, mascot, nav, site, utang } from "@/lib/content";
 
 export const metadata: Metadata = { title: "Ambag brand sheet", robots: { index: false } };
 
@@ -48,22 +48,24 @@ export default function BrandPage() {
           <div className="flex flex-wrap items-center gap-x-10 gap-y-5">
             <Logo size={56} />
             <Logo size={32} />
+            <LogoMark size={128} title="Ambag mark on dark, 128px" />
             <LogoMark variant="plain" size={40} title="Ambag mark, plain on dark" />
+            <LogoMark variant="plain" size={16} title="Ambag mark, plain 16px on dark" />
           </div>
         </div>
       </Section>
 
-      <Section title="Mascot: Barya">
+      <Section title={`Mascot: ${mascot.name}`}>
         <div className={`${panel} grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5`}>
           {poses.map((pose) => (
             <figure key={pose} className="flex flex-col items-center gap-2">
-              <Mascot pose={pose} title={`Barya, ${pose}`} className="h-auto w-full max-w-40" />
+              <Mascot pose={pose} title={`${mascot.name}, ${pose}`} className="h-auto w-full max-w-40" />
               <figcaption className={label}>{pose}</figcaption>
             </figure>
           ))}
         </div>
         <div className={`${panel} flex justify-center`}>
-          <Mascot pose="wave" size={280} title="Barya waving" className="h-auto w-full max-w-70" />
+          <Mascot pose="wave" size={280} title={`${mascot.name} waving`} className="h-auto w-full max-w-70" />
         </div>
       </Section>
 
@@ -81,12 +83,12 @@ export default function BrandPage() {
         </div>
         <div className="grid gap-6 md:grid-cols-2">
           <div className={`${panel} flex flex-col items-center gap-3 text-center`}>
-            <Mascot pose="sleepy" size={128} title="Barya sleeping" />
+            <Mascot pose="sleepy" size={128} title={`${mascot.name} sleeping`} />
             <h3 className="text-xl font-extrabold">{utang.empty.youOwe.title}</h3>
             <p className="text-muted-foreground">{utang.empty.youOwe.body}</p>
           </div>
           <div className={`${panel} flex flex-col items-center gap-3 text-center`}>
-            <Mascot pose="cheer" size={128} title="Barya cheering" />
+            <Mascot pose="cheer" size={128} title={`${mascot.name} cheering`} />
             <h3 className="text-xl font-extrabold">{earlyAccess.success.title}</h3>
             <p className="text-muted-foreground">{earlyAccess.success.body("Maria")}</p>
           </div>

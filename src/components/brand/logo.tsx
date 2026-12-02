@@ -10,15 +10,30 @@ type MarkProps = {
 };
 
 /*
- * The single-storey "a": a ring coin (bowl) and a capsule coin (stem), tops and bottoms aligned. Both are drawn translucent,
- * so where they overlap the alpha stacks and the shared "ambag" reads as a denser lens.
+ * A single-storey "a" built from two coins: a ring (the bowl) and an edge-on coin (the stem, a capsule). Tops and bottoms align.
+ * Where they overlap, a separate lens is drawn in `lens`; without `lens` it is the same ink faded through a mask,
+ * so the overlap reads lighter on any background. `bold` (small sizes) thickens the ring and shrinks the counter's detail.
  */
-function Coins({ color, dy = 0 }: { color: string; dy?: number }) {
+function Glyph({ id, fill, lens, bold }: { id: string; fill: string; lens?: string; bold: boolean }) {
+  const ring = { cx: 13, cy: 16, r: bold ? 5.5 : 5.7, fill: "none", strokeWidth: bold ? 4 : 3.6, clipPath: `url(#${id}s)` };
   return (
-    <g transform={`translate(0 ${dy})`} fill={color} fillOpacity={0.78} stroke={color} strokeOpacity={0.78}>
-      <circle cx={14.75} cy={17.5} r={5.05} fill="none" strokeWidth={4.9} />
-      <rect x={18.75} y={10} width={6} height={15} rx={3} stroke="none" />
-    </g>
+    <>
+      <defs>
+        <clipPath id={`${id}s`}>
+          <rect x={17.6} y={8.5} width={4.8} height={15} />
+        </clipPath>
+        <mask id={`${id}m`} maskUnits="userSpaceOnUse" x={4} y={7} width={20} height={19}>
+          <rect x={4} y={7} width={20} height={19} fill="#fff" />
+          {/* black at 55% over white: the lens keeps 45% of the ink */}
+          <circle {...ring} stroke="#000" strokeOpacity={0.55} />
+        </mask>
+      </defs>
+      <g mask={lens ? undefined : `url(#${id}m)`}>
+        <circle {...ring} clipPath={undefined} stroke={fill} />
+        <rect x={17.6} y={8.5} width={4.8} height={15} rx={2.4} fill={fill} />
+      </g>
+      {lens && <circle {...ring} stroke={lens} />}
+    </>
   );
 }
 
@@ -26,10 +41,11 @@ export function LogoMark({ variant = "tile", size = 32, title, className }: Mark
   const id = useId().replace(/\W/g, "");
   const a11y = title ? { role: "img" as const } : { "aria-hidden": true as const };
   const plain = variant === "plain";
+  const bold = size < 24;
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox={plain ? "6.75 8.25 18.5 18.5" : "0 0 32 32"}
+      viewBox={plain ? "4.95 7 18 18" : "0 0 32 32"}
       width={size}
       height={size}
       className={className}
@@ -38,13 +54,13 @@ export function LogoMark({ variant = "tile", size = 32, title, className }: Mark
     >
       {title && <title>{title}</title>}
       {plain ? (
-        <Coins color="currentColor" />
+        <Glyph id={id} fill="currentColor" bold={bold} />
       ) : (
         <>
           <defs>
             <linearGradient id={`${id}g`} x1="0.15" y1="0" x2="0.85" y2="1">
-              <stop offset="0" style={{ stopColor: "var(--accent-solid-from)" }} />
-              <stop offset="1" style={{ stopColor: "var(--accent-solid-to)" }} />
+              <stop offset="0" stopColor="#c0521f" />
+              <stop offset="1" stopColor="#a33d12" />
             </linearGradient>
             <linearGradient id={`${id}h`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor="#fff" stopOpacity={0.3} />
@@ -53,11 +69,11 @@ export function LogoMark({ variant = "tile", size = 32, title, className }: Mark
           </defs>
           <rect width={32} height={32} rx={9} fill={`url(#${id}g)`} />
           <rect width={32} height={32} rx={9} fill={`url(#${id}h)`} />
-          <g transform="translate(16 16) scale(1.4) translate(-16 -17.5)">
-            <g opacity={0.3}>
-              <Coins color="#3d1304" dy={0.8} />
+          <g transform="translate(16 16) scale(1.3) translate(-13.95 -16)">
+            <g opacity={0.3} transform="translate(0 0.8)">
+              <Glyph id={`${id}x`} fill="#3d1304" lens="#3d1304" bold={bold} />
             </g>
-            <Coins color="#fffaf3" />
+            <Glyph id={id} fill="#f9cfb0" lens="#fff" bold={bold} />
           </g>
         </>
       )}
