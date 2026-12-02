@@ -1,10 +1,9 @@
 import { CanvasTexture, SRGBColorSpace } from "three";
 import { STOPS, formatPeso, formatPesoCents, screens } from "@/lib/content";
 
-/** Logical phone screen size (iPhone 15 points); drawn at 2x for a crisp texture. */
+/** Logical phone screen size (iPhone 15 points); the canvas is drawn at 2x (1.5x on low-tier devices) for a crisp texture. */
 export const SCREEN_W = 393;
 export const SCREEN_H = 852;
-const SCALE = 2;
 
 const TOKENS = [
   "screen",
@@ -42,11 +41,11 @@ export const fontFamily = () => getComputedStyle(document.body).fontFamily;
 export const loadFonts = () =>
   Promise.all([400, 500, 700].map((w) => document.fonts.load(`${w} 16px ${fontFamily()}`))).then(() => document.fonts.ready);
 
-export function createScreenTextures(anisotropy: number) {
+export function createScreenTextures(anisotropy: number, scale: number) {
   return STOPS.map(() => {
     const canvas = document.createElement("canvas");
-    canvas.width = SCREEN_W * SCALE;
-    canvas.height = SCREEN_H * SCALE;
+    canvas.width = Math.round(SCREEN_W * scale);
+    canvas.height = Math.round(SCREEN_H * scale);
     const texture = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
     texture.anisotropy = anisotropy;
@@ -54,23 +53,21 @@ export function createScreenTextures(anisotropy: number) {
   });
 }
 
-export function paintScreens(textures: CanvasTexture[], p: Palette) {
-  const font = fontFamily();
-  textures.forEach((t, i) => {
-    const canvas = t.image as HTMLCanvasElement;
-    const ctx = canvas.getContext("2d")!;
-    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-    ctx.clearRect(0, 0, SCREEN_W, SCREEN_H);
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(0, 0, SCREEN_W, SCREEN_H, 54);
-    ctx.clip();
-    ctx.fillStyle = p.screen;
-    ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
-    DRAW[STOPS[i]](new Pen(ctx, p, font));
-    ctx.restore();
-    t.needsUpdate = true;
-  });
+/** Draws one stop's screen; callers stagger these because each is a long task on weak CPUs. */
+export function paintScreen(t: CanvasTexture, stop: number, p: Palette) {
+  const canvas = t.image as HTMLCanvasElement;
+  const ctx = canvas.getContext("2d")!;
+  ctx.setTransform(canvas.width / SCREEN_W, 0, 0, canvas.height / SCREEN_H, 0, 0);
+  ctx.clearRect(0, 0, SCREEN_W, SCREEN_H);
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(0, 0, SCREEN_W, SCREEN_H, 54);
+  ctx.clip();
+  ctx.fillStyle = p.screen;
+  ctx.fillRect(0, 0, SCREEN_W, SCREEN_H);
+  DRAW[STOPS[stop]](new Pen(ctx, p, fontFamily()));
+  ctx.restore();
+  t.needsUpdate = true;
 }
 
 type Tone = "success" | "muted" | "accent" | "neutral";
