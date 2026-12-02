@@ -19,7 +19,7 @@ Read `docs/DESIGN.md` before any visual or motion change. It is the source of tr
 - `src/lib/content.ts`: all copy, demo data, `STOPS`, `formatPeso`.
 - `src/lib/motion.ts`: `duration`, `easeOut`, `spring`, `softSpring`, `exit`.
 - `src/lib/story.tsx`: `StoryProvider`, `useStory()` (scroll `progress`, `stop`).
-- `src/components/ui/`: `Button`, `ButtonLink`, `Field`, `Segmented`, `Select`, `PhoneField`, `SlidingIndicator`.
+- `src/components/ui/`: `Button`, `ButtonLink`, `IconButton`, `Section`, `SectionHeading`, `Tabs`, `Avatar`, `EmptyState`, `Field` (+ `FieldMessages`), `Segmented`, `Select`, `PhoneField`, `SlidingIndicator`.
 - `src/components/sections/`: one file per section, keep export names.
 - `src/components/phone/`: CSS 3D phone (`StoryPhone`) with HTML screens. Keep screens 2D inside the 3D phone.
 - `src/components/brand/`: `LogoMark`, `Logo`, `Mascot`. The only brand art.
@@ -30,7 +30,7 @@ Read `docs/DESIGN.md` before any visual or motion change. It is the source of tr
 
 - Colours: semantic tokens only (`bg-background`, `text-foreground`, `text-muted-foreground`, `text-accent`, `text-success`, `text-danger`, `bg-screen`, `bg-device`, `border-border`). No raw hex in components.
 - Copy: import from `src/lib/content.ts`. Never hardcode a string a user reads.
-- Primitives: use `Button`, `ButtonLink`, `Field`, `Segmented`, `Select`, `PhoneField` from `src/components/ui/`. Do not build a new button, input, or select.
+- Primitives: reuse what is in `src/components/ui/` (buttons, icon buttons, sections, tabs, avatars, empty states, fields, selects). Do not hand-roll a new button, section wrapper, tablist, input or select; if a pattern repeats twice, extract it into `ui/`.
 - Surfaces: `neu-raised`, `neu-raised-sm`, `neu-inset`, `neu-pressable`, `neu-item`, `neu-indicator`, `btn-accent`.
 - Selects: use `Select`, never a native `<select>`.
 - Single choice: any group with one selected item (tabs, rail, segmented, nav) uses `SlidingIndicator` so the selection slides.

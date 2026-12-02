@@ -25,7 +25,17 @@ export function useFieldIds(hint?: string, error?: string) {
 export function FieldMessages({ errorId, error, hintId, hint }: { errorId?: string; error?: string; hintId?: string; hint?: string }) {
   return (
     <>
-      <FieldMessages errorId={errorId} error={error} hintId={hintId} hint={hint} />
+      {error ? (
+        <p id={errorId} className="mt-2 flex gap-1.5 text-sm text-danger">
+          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+          {error}
+        </p>
+      ) : null}
+      {hint ? (
+        <p id={hintId} className="mt-2 text-sm text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
     </>
   );
 }
@@ -55,17 +65,7 @@ export function Field({
         className={`${inputClass} mt-2`}
         {...input}
       />
-      {error ? (
-        <p id={errorId} className="mt-2 flex gap-1.5 text-sm text-danger">
-          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-          {error}
-        </p>
-      ) : null}
-      {hint ? (
-        <p id={hintId} className="mt-2 text-sm text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
+      <FieldMessages errorId={errorId} error={error} hintId={hintId} hint={hint} />
     </div>
   );
 }

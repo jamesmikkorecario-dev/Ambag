@@ -24,7 +24,7 @@ export function OrgFeatures() {
   }
 
   return (
-    <Section id={orgs.id} title={orgs.title} body={orgs.body}>
+    <Section id={orgs.id} title={orgs.title} body={orgs.body} headingClassName="max-w-[18ch]">
       <LayoutGroup>
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {orgs.features.map((f, i) => {

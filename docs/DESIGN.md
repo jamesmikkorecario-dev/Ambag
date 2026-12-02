@@ -70,8 +70,12 @@ Radii are concentric: outer radius = inner radius + padding. Defaults: chip 12px
 ## 5. Components
 
 Primitives in `src/components/ui/`:
-- `Button` / `ButtonLink` (`variant: "primary" | "soft"`, `size: "md" | "sm"`). Labels start with a verb. 48px tall (44px min touch). The icon side gets less padding.
-- `Field`: label above input, hint below, error replaces nothing and explains the fix, wired with `aria-invalid` + `aria-describedby`.
+- `Button` / `ButtonLink` / `buttonClass` (`variant: "primary" | "soft" | "danger"`, `size: "md" | "sm"`). Labels start with a verb. 48px tall (44px min touch). The icon side gets less padding. Solid variants share one `btn-solid` CSS mechanism; a new palette only sets `--solid-*`.
+- `IconButton`: round 44px icon-only button; `label` becomes its accessible name.
+- `Section` / `SectionHeading`: page section container, h2 (`${id}-heading`) + lede with `reveal()`, and `stack` / `split` / `split-wide` layouts with an optional `aside` (e.g. a mascot) centred in the free column space on lg.
+- `Tabs`: tablist + one crossfading tabpanel, APG keyboard, equal-width single-line tabs, sliding selection.
+- `Avatar`: decorative initials tile. `EmptyState`: inset box with art, focusable title and body.
+- `Field`: label above input, hint below, error replaces nothing and explains the fix, wired with `aria-invalid` + `aria-describedby`. `FieldMessages`, `useFieldIds`, `labelClass`, `inputClass` and `insetFocus` are shared by every form control.
 - `Segmented`: native radios; selected option is raised and shows a check icon. Its selection slides with `SlidingIndicator`.
 - `Select`: custom select-only combobox (WAI-ARIA APG pattern: arrow keys, Home, End, Enter, Escape). Neumorphic trigger and popup, no opening animation, 120 ms close fade. Arrow has room from the edge. Native `<select>` is not used.
 - `PhoneField`: visible label, a PH-locked country `Select` showing `+63` (other countries disabled, with the reason shown), and a `type="tel"` national number input. Accepts 10 digits after +63, or `09…` / `+63…` forms.

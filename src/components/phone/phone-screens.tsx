@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react";
+import { AnimatePresence, motion, type Variants } from "motion/react";
 import type { ReactNode } from "react";
 import { formatPeso, formatPesoCents, screens } from "@/lib/content";
 import { easeOut } from "@/lib/motion";
@@ -10,11 +10,6 @@ const push: Variants = {
   hidden: { opacity: 0, x: 24 },
   show: { opacity: 1, x: 0, transition: { duration: 0.22, ease: easeOut, staggerChildren: 0.03 } },
   exit: { opacity: 0, x: -16, filter: "blur(4px)", transition: { duration: 0.16, ease: easeOut } },
-};
-const fade: Variants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { duration: 0.2 } },
-  exit: { opacity: 0, transition: { duration: 0.15 } },
 };
 const rowIn: Variants = {
   hidden: { opacity: 0, y: 8 },
@@ -272,7 +267,7 @@ const VIEWS = [Overview, Add, Scan, Settle, Utang];
 
 /** Status bar, one live screen (plus the exiting one), home indicator. Plain DOM so text stays crisp at any tilt. */
 export function PhoneScreens({ stop }: { stop: number }) {
-  const reduce = useReducedMotion();
+  // One variant set for everyone: MotionConfig reducedMotion="user" drops the x travel (SSR-safe, unlike branching here).
   const View = VIEWS[stop];
   return (
     <div className="absolute inset-0 bg-screen text-foreground">
@@ -295,7 +290,7 @@ export function PhoneScreens({ stop }: { stop: number }) {
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div
           key={stop}
-          variants={reduce ? fade : push}
+          variants={push}
           initial="hidden"
           animate="show"
           exit="exit"

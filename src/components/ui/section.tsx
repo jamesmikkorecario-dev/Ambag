@@ -1,3 +1,5 @@
+"use client";
+
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { reveal } from "@/lib/motion";
@@ -71,7 +73,7 @@ export function Section({
     return (
       <section id={id} aria-labelledby={`${id}-heading`} className={`${frame} ${className}`}>
         {heading}
-        <div className="mt-10 sm:mt-12">{children}</div>
+        <div className="mt-12">{children}</div>
       </section>
     );
   return (
