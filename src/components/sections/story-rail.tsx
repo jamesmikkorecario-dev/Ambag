@@ -15,9 +15,9 @@ export function StoryRail() {
       <div aria-hidden className="neu-inset h-2 overflow-hidden rounded-full">
         <motion.div style={{ scaleX }} className="h-full origin-left rounded-full bg-accent" />
       </div>
-      <ul className="grid grid-cols-4 gap-2">
+      <ul className="flex justify-between gap-1">
         {chapters.map((c) => (
-          <li key={c.id} className="min-w-0">
+          <li key={c.id} className="min-w-0 flex-none">
             <a
               href={`#chapter-${c.id}`}
               aria-current={active === c.id ? "step" : undefined}
@@ -30,7 +30,7 @@ export function StoryRail() {
               >
                 {c.step}
               </span>
-              <span className="sr-only sm:not-sr-only lg:sr-only xl:not-sr-only">{c.label}</span>
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap lg:sr-only xl:not-sr-only xl:whitespace-nowrap">{c.label}</span>
             </a>
           </li>
         ))}

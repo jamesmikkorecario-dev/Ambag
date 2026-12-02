@@ -123,27 +123,29 @@ export function UtangTracker() {
                           transition={{ duration: 0.2 }}
                           className="border-b border-border py-4 first:pt-0 last:border-b-0"
                         >
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-3 sm:grid sm:grid-cols-[auto_1fr_auto]">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-3 sm:grid sm:grid-cols-[auto_minmax(0,1fr)_auto]">
                             <span aria-hidden className={avatar}>
                               {r.name[0]}
                             </span>
                             <div className="flex min-w-0 flex-1 basis-32 items-center justify-between gap-3 sm:basis-auto">
                               <div className="min-w-0">
                                 <p className="font-semibold">{r.name}</p>
-                                <p className="text-sm text-muted-foreground">
+                                <p className="truncate text-sm text-muted-foreground" title={`${r.group} · ${r.days} days`}>
                                   {r.group} · {r.days} days
                                 </p>
                               </div>
-                              <p className="font-bold text-success">+{formatPeso(r.amount)}</p>
+                              <p className="shrink-0 whitespace-nowrap font-bold text-success">+{formatPeso(r.amount)}</p>
                             </div>
                             <button
                               type="button"
                               aria-disabled={done}
                               aria-describedby={done ? noteId : undefined}
                               onClick={() => remind(r.name, r.id)}
-                              className={`${buttonClass("soft", "sm", "w-full justify-center sm:w-56")} aria-disabled:cursor-not-allowed ${
-                                done ? "neu-inset bg-[color-mix(in_oklab,var(--accent)_8%,var(--background))] text-accent" : ""
-                              }`}
+                              className={
+                                done
+                                  ? "neu-inset inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[color-mix(in_oklab,var(--accent)_10%,var(--background))] px-3.5 text-sm font-semibold text-accent aria-disabled:cursor-not-allowed sm:w-56"
+                                  : `${buttonClass("soft", "sm", "w-full justify-center sm:w-56")} aria-disabled:cursor-not-allowed`
+                              }
                             >
                               <span className="relative grid size-4 place-items-center">
                                 <AnimatePresence mode="popLayout" initial={false}>
