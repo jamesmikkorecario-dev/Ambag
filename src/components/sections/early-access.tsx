@@ -7,15 +7,20 @@ import { EarlyForm } from "./early-form";
 
 export function EarlyAccess() {
   return (
-    <Section
-      id="early-access"
-      title={earlyAccess.title}
-      body={earlyAccess.body}
-      bodyClassName="max-w-[46ch]"
-      layout="split"
-      aside={<Mascot pose="wave" size={260} className="pointer-events-none size-[200px] xl:size-[260px]" />}
-    >
-      <EarlyForm />
-    </Section>
+    <div className="px-3 pb-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[72rem] rounded-[2.5rem] bg-[color-mix(in_oklab,var(--accent)_6%,var(--background))] shadow-[var(--neu-inset)]">
+        <Section
+          id="early-access"
+          title={earlyAccess.title}
+          body={earlyAccess.body}
+          bodyClassName="max-w-[46ch]"
+          layout="split"
+          className="!py-14 md:!py-20"
+          aside={<Mascot pose="wave" size={260} className="pointer-events-none size-[200px] xl:size-[260px]" />}
+        >
+          <EarlyForm />
+        </Section>
+      </div>
+    </div>
   );
 }
