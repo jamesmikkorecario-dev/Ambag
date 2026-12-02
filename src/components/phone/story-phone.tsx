@@ -18,10 +18,11 @@ const STOPS_AT = [0, 0.25, 0.5, 0.75, 1];
 const SPRING = { stiffness: 140, damping: 26 };
 const TILT = 4; // max pointer tilt, deg
 
-// Phone bounding box incl. tilt and contact shadow, and how much of the stage it may fill.
-const FIT_W = 450;
-const FIT_H = 950;
-const FILL = 0.86;
+// Phone plus the extra width/height its max tilt adds, and how much of the stage that box may fill.
+// The contact shadow may extend past the box; the stage clips it softly.
+const FIT_W = 440;
+const FIT_H = 920;
+const FILL = 0.94;
 
 /** Scroll-follow value for one pose channel; `live` (0 = reduced motion) blends it back to the hero pose. */
 function usePoseChannel(progress: MotionValue<number>, i: number, live: MotionValue<number>) {

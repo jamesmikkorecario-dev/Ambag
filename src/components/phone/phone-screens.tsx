@@ -70,14 +70,14 @@ function Avatar({ name, size = 40 }: { name: string; size?: number }) {
 
 function Header({ back, title, meta }: { back: string; title: string; meta?: string }) {
   return (
-    <div className="mb-4">
-      <p className="flex items-center gap-1 text-[13px] font-semibold text-accent">
+    <div className="mb-5">
+      <p className="flex items-center gap-1 text-[15px] font-semibold text-accent">
         <Chevron />
         {back}
       </p>
-      <div className="mt-2 flex items-baseline justify-between gap-3">
-        <h3 className="text-[26px] leading-none font-extrabold tracking-[-0.03em]">{title}</h3>
-        {meta && <span className="text-[13px] text-muted-foreground">{meta}</span>}
+      <div className="mt-2.5 flex items-baseline justify-between gap-3">
+        <h3 className="text-[28px] leading-none font-extrabold tracking-[-0.03em]">{title}</h3>
+        {meta && <span className="text-[14px] text-muted-foreground">{meta}</span>}
       </div>
     </div>
   );
@@ -85,7 +85,7 @@ function Header({ back, title, meta }: { back: string; title: string; meta?: str
 
 function Action({ children }: { children: ReactNode }) {
   return (
-    <Row className="mt-auto flex h-[54px] shrink-0 items-center justify-center rounded-full bg-foreground text-[15px] font-bold text-screen">
+    <Row className="mt-auto flex h-14 shrink-0 items-center justify-center rounded-full bg-foreground text-[16px] font-bold text-screen">
       {children}
     </Row>
   );
@@ -97,7 +97,7 @@ function Segmented({ options, active }: { options: readonly string[]; active: nu
       {options.map((o, i) => (
         <span
           key={o}
-          className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2.5 text-[13px] ${
+          className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl py-3 text-[14px] ${
             i === active ? "bg-screen font-bold text-foreground shadow-[0_1px_4px_var(--shade)]" : "font-medium text-muted-foreground"
           }`}
         >
@@ -109,29 +109,29 @@ function Segmented({ options, active }: { options: readonly string[]; active: nu
   );
 }
 
-const card = "flex items-center gap-3 rounded-2xl bg-background px-3.5 py-3";
+const card = "flex items-center gap-3.5 rounded-2xl bg-background px-4";
 
 function Overview() {
   const s = screens.overview;
   return (
     <>
       <Header back={s.back} title={s.title} meta={s.meta} />
-      <Row className={`relative overflow-hidden rounded-3xl p-5 text-accent-solid-foreground ${GRADIENT}`}>
-        <span className="absolute -top-10 -right-8 size-32 rounded-full bg-white/10" />
-        <span className="absolute -right-2 -bottom-12 size-28 rounded-full bg-white/10" />
-        <p className="relative text-[13px] font-medium opacity-85">{s.totalLabel}</p>
-        <p className="relative mt-1 text-[38px] leading-tight font-extrabold tracking-[-0.03em]">{formatPesoCents(s.total)}</p>
-        <p className="relative mt-3 inline-block rounded-full bg-white/20 px-3 py-1 text-[12px] font-semibold">{s.meta}</p>
+      <Row className={`relative overflow-hidden rounded-3xl p-6 text-accent-solid-foreground ${GRADIENT}`}>
+        <span className="absolute -top-10 -right-8 size-36 rounded-full bg-white/10" />
+        <span className="absolute -right-2 -bottom-12 size-32 rounded-full bg-white/10" />
+        <p className="relative text-[14px] font-medium opacity-85">{s.totalLabel}</p>
+        <p className="relative mt-1.5 text-[44px] leading-tight font-extrabold tracking-[-0.03em]">{formatPesoCents(s.total)}</p>
+        <p className="relative mt-3.5 inline-block rounded-full bg-white/20 px-3.5 py-1.5 text-[13px] font-semibold">{s.meta}</p>
       </Row>
       <div className="mt-4 flex flex-col gap-2.5">
         {s.rows.map((r) => (
-          <Row key={r.name} className={card}>
-            <Avatar name={r.name} />
+          <Row key={r.name} className={`${card} min-h-16`}>
+            <Avatar name={r.name} size={44} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[15px] font-semibold">{r.name}</p>
-              <p className="truncate text-[12px] text-muted-foreground">{r.note}</p>
+              <p className="truncate text-[16px] font-semibold">{r.name}</p>
+              <p className="truncate text-[13px] text-muted-foreground">{r.note}</p>
             </div>
-            <p className={`flex items-center gap-1 text-[15px] font-bold ${TONE[r.tone]}`}>
+            <p className={`flex items-center gap-1 text-[16px] font-bold ${TONE[r.tone]}`}>
               {r.tone === "muted" && <Check />}
               {r.amount === 0 ? formatPeso(0) : r.tone === "neutral" ? formatPeso(r.amount) : signed(r.amount)}
             </p>
@@ -148,11 +148,11 @@ function Add() {
   return (
     <>
       <Header back={s.back} title={s.title} />
-      <Row className="rounded-3xl bg-background p-5">
-        <p className="text-[12px] text-muted-foreground">Expense</p>
-        <p className="mt-0.5 text-[20px] font-bold tracking-[-0.02em]">{s.expense}</p>
-        <p className="mt-2 text-[40px] leading-none font-extrabold tracking-[-0.035em]">{formatPeso(s.amount)}</p>
-        <p className="mt-3 inline-block rounded-full bg-screen px-3 py-1 text-[12px] font-semibold text-muted-foreground">
+      <Row className="rounded-3xl bg-background p-6">
+        <p className="text-[13px] text-muted-foreground">Expense</p>
+        <p className="mt-1 text-[24px] font-bold tracking-[-0.02em]">{s.expense}</p>
+        <p className="mt-3 text-[46px] leading-none font-extrabold tracking-[-0.035em]">{formatPeso(s.amount)}</p>
+        <p className="mt-4 inline-block rounded-full bg-screen px-3.5 py-1.5 text-[13px] font-semibold text-muted-foreground">
           Paid by <span className="text-foreground">{s.paidBy}</span>
         </p>
       </Row>
@@ -161,10 +161,10 @@ function Add() {
       </div>
       <div className="mt-3 flex flex-col gap-2">
         {s.shares.map((r) => (
-          <Row key={r.name} className="flex items-center gap-3 rounded-2xl bg-background px-3.5 py-2.5">
-            <Avatar name={r.name} size={34} />
-            <p className="flex-1 text-[15px] font-semibold">{r.name}</p>
-            <p className="text-[15px] font-bold">{formatPeso(r.amount)}</p>
+          <Row key={r.name} className={`${card} min-h-14 py-2`}>
+            <Avatar name={r.name} size={38} />
+            <p className="flex-1 text-[16px] font-semibold">{r.name}</p>
+            <p className="text-[16px] font-bold">{formatPeso(r.amount)}</p>
           </Row>
         ))}
       </div>
@@ -178,14 +178,15 @@ function Scan() {
   return (
     <>
       <Header back={s.back} title={s.title} />
-      <Row className="inline-flex items-center gap-2 self-start rounded-full bg-success/15 px-3 py-1.5 text-[12px] font-semibold text-success">
+      <Row className="inline-flex items-center gap-2 self-start rounded-full bg-success/15 px-3.5 py-2 text-[13px] font-semibold text-success">
         <span className="size-2 rounded-full bg-success" />
         {s.status}
       </Row>
-      <Row className="relative mt-3 overflow-hidden rounded-3xl bg-background px-5 pt-5 pb-4">
-        <div className="flex flex-col gap-2.5">
+      {/* Receipt grows to fill the screen; lines spread evenly. */}
+      <Row className="relative mt-4 mb-4 flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl bg-background px-6 pt-6 pb-5">
+        <div className="flex flex-1 flex-col justify-evenly">
           {s.lines.map((l) => (
-            <div key={l.item} className="flex items-baseline justify-between gap-3 text-[13px]">
+            <div key={l.item} className="flex items-baseline justify-between gap-3 text-[15px]">
               <p className="min-w-0 truncate">
                 {l.item} {l.qty > 1 && <span className="text-muted-foreground">×{l.qty}</span>}
               </p>
@@ -193,14 +194,14 @@ function Scan() {
             </div>
           ))}
         </div>
-        <div className="my-3.5 border-t border-dashed border-muted-foreground/40" />
+        <div className="my-4 border-t border-dashed border-muted-foreground/40" />
         <div className="flex items-baseline justify-between">
-          <p className="text-[15px] font-bold">Total</p>
-          <p className="text-[24px] font-extrabold tracking-[-0.03em]">{formatPesoCents(s.total)}</p>
+          <p className="text-[17px] font-bold">Total</p>
+          <p className="text-[30px] font-extrabold tracking-[-0.03em]">{formatPesoCents(s.total)}</p>
         </div>
         {/* Scanner sweep, parked mid-receipt (no loop). */}
         <div className="pointer-events-none absolute inset-x-0 top-[56%]">
-          <div className="h-14 -translate-y-full bg-linear-to-t from-accent/25 to-transparent" />
+          <div className="h-16 -translate-y-full bg-linear-to-t from-accent/25 to-transparent" />
           <div className="h-[2px] bg-accent shadow-[0_0_10px_var(--accent)]" />
         </div>
       </Row>
@@ -214,25 +215,25 @@ function Settle() {
   return (
     <>
       <Header back={s.back} title={s.title} />
-      <Row className="mb-3 text-[14px] text-muted-foreground">{s.note}</Row>
-      <div className="flex flex-col gap-2.5">
+      <Row className="mb-4 text-[15px] leading-snug text-muted-foreground">{s.note}</Row>
+      <div className="flex flex-col gap-3">
         {s.transfers.map((t) => (
-          <Row key={t.from + t.to} className={card}>
+          <Row key={t.from + t.to} className={`${card} min-h-[92px] py-4`}>
             <div className="flex items-center gap-1.5">
-              <Avatar name={t.from} size={36} />
+              <Avatar name={t.from} size={42} />
               <Arrow />
-              <Avatar name={t.to} size={36} />
+              <Avatar name={t.to} size={42} />
             </div>
-            <p className="min-w-0 flex-1 truncate text-[14px] font-semibold">
+            <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">
               {t.from} → {t.to}
             </p>
-            <p className={`text-[15px] font-bold ${t.to === "You" ? "text-success" : t.from === "You" ? "text-accent" : ""}`}>
+            <p className={`text-[16px] font-bold ${t.to === "You" ? "text-success" : t.from === "You" ? "text-accent" : ""}`}>
               {t.to === "You" ? signed(t.amount) : t.from === "You" ? signed(-t.amount) : formatPeso(t.amount)}
             </p>
           </Row>
         ))}
       </div>
-      <div className="mt-5">
+      <div className="mt-6">
         <Segmented options={s.methods} active={s.activeMethod} />
       </div>
       <Action>{s.action}</Action>
@@ -246,22 +247,22 @@ function Utang() {
     <>
       <Header back={s.back} title={s.title} />
       <Segmented options={s.tabs} active={0} />
-      <div className="mt-3 flex flex-col gap-2.5">
+      <div className="mt-4 flex flex-col gap-3">
         {s.rows.map((r) => (
-          <Row key={r.name} className={card}>
-            <Avatar name={r.name} />
+          <Row key={r.name} className={`${card} min-h-[88px]`}>
+            <Avatar name={r.name} size={46} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[15px] font-semibold">{r.name}</p>
-              <p className="truncate text-[12px] text-muted-foreground">{r.group}</p>
+              <p className="truncate text-[16px] font-semibold">{r.name}</p>
+              <p className="truncate text-[13px] text-muted-foreground">{r.group}</p>
             </div>
             <div className="text-right">
-              <p className="text-[15px] font-bold text-success">{signed(r.amount)}</p>
-              <p className="text-[12px] text-muted-foreground">{r.days} days</p>
+              <p className="text-[16px] font-bold text-success">{signed(r.amount)}</p>
+              <p className="text-[13px] text-muted-foreground">{r.days} days</p>
             </div>
           </Row>
         ))}
       </div>
-      <Row className="mt-4 rounded-3xl rounded-bl-lg bg-accent/10 p-4 text-[14px] leading-snug">{s.reminder}</Row>
+      <Row className="mt-5 rounded-3xl rounded-bl-lg bg-accent/10 p-5 text-[16px] leading-snug">{s.reminder}</Row>
       <Action>{s.action}</Action>
     </>
   );
