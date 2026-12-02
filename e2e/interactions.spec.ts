@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { earlyAccess, formatPeso, orgs, utang } from "../src/lib/content";
+import { expect, test, type Page } from "@playwright/test";
+import { earlyAccess, faq, formatPeso, orgs, pricing, utang } from "../src/lib/content";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -113,6 +113,45 @@ test.describe("utang tracker", () => {
     await expect(s.getByRole("status").filter({ hasText: utang.forgive.done("Kat") })).toBeAttached();
     await expect(select).toBeFocused();
     await expect(s.getByRole("button", { name: utang.remindLabel("Kat") })).toHaveCount(0);
+  });
+});
+
+test.describe("faq", () => {
+  const [first, second] = faq.items;
+  const header = (page: Page, q: string) => page.locator("#faq").getByRole("button", { name: q });
+
+  test("first item open by default; clicking another swaps", async ({ page }) => {
+    const h1 = header(page, first.q);
+    const h2 = header(page, second.q);
+    await h1.scrollIntoViewIfNeeded();
+    await expect(h1).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#faq").getByText(first.a)).toBeVisible();
+    await h2.click();
+    await expect(h2).toHaveAttribute("aria-expanded", "true");
+    await expect(h1).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#faq").getByText(second.a)).toBeVisible();
+    await expect(page.locator("#faq").getByText(first.a)).toBeHidden();
+  });
+
+  test("ArrowDown moves focus to the next question", async ({ page }) => {
+    const h1 = header(page, first.q);
+    await h1.scrollIntoViewIfNeeded();
+    await h1.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(header(page, second.q)).toBeFocused();
+  });
+});
+
+test.describe("pricing", () => {
+  test("two tiers link to early access; featured tier is badged", async ({ page }) => {
+    const cards = page.locator("#pricing article");
+    await expect(cards).toHaveCount(pricing.tiers.length);
+    for (const [i, t] of pricing.tiers.entries()) {
+      const card = cards.nth(i);
+      await expect(card.getByRole("heading", { level: 3, name: t.name })).toBeAttached();
+      await expect(card.getByRole("link", { name: t.cta.label })).toHaveAttribute("href", "#early-access");
+    }
+    await expect(cards.nth(1).getByText(pricing.tiers[1].badge)).toBeAttached();
   });
 });
 

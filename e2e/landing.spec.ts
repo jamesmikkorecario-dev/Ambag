@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { cta, earlyAccess, hero, orgs, storyHeading, utang } from "../src/lib/content";
+import { cta, earlyAccess, faq, hero, orgs, pricing, proof, storyHeading, utang } from "../src/lib/content";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 
@@ -21,7 +21,7 @@ test("renders hero, phone and every section heading", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: hero.title })).toBeVisible();
   await expect(page.locator("[data-story-canvas] [data-story-phone]")).toBeVisible();
-  for (const title of [storyHeading.title, orgs.title, utang.title, earlyAccess.title]) {
+  for (const title of [storyHeading.title, proof.title, orgs.title, utang.title, pricing.title, faq.title, earlyAccess.title]) {
     await expect(page.getByRole("heading", { level: 2, name: title })).toBeAttached();
   }
 });
