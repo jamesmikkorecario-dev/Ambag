@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { footer, site } from "@/lib/content";
+import { LogoMark } from "@/components/brand/logo";
 import { Mascot } from "@/components/brand/mascot";
 import { reveal } from "./reveal";
 
@@ -10,9 +11,7 @@ export function SiteFooter() {
     <footer className="mx-auto max-w-6xl px-5 pt-10 pb-12 sm:px-6 lg:px-8">
       <motion.div {...reveal()} className="flex flex-col gap-6 border-t border-dashed border-border pt-10 md:flex-row md:items-center md:justify-between">
         <a href="#" className="flex min-h-11 items-center gap-2.5 text-lg font-extrabold tracking-tight">
-          <span aria-hidden className="neu-raised-sm grid size-9 place-items-center rounded-xl text-accent">
-            A
-          </span>
+          <LogoMark variant="tile" size={32} />
           {site.name}
         </a>
         <nav aria-label="Footer">

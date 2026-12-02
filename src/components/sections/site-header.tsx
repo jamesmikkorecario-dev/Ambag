@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/
 import { Menu, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/theme-provider";
+import { LogoMark } from "@/components/brand/logo";
 import { useScrollLock } from "@/components/smooth-scroll";
 import { ButtonLink } from "@/components/ui/button";
 import { cta, nav, site } from "@/lib/content";
@@ -83,9 +84,7 @@ export function SiteHeader() {
           />
         <div className="neu-raised-sm relative flex h-14 w-full items-center justify-between gap-1.5 rounded-full px-1.5 min-[380px]:gap-2 md:pr-2 md:pl-2.5">
           <a href="#top" className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-full pr-2">
-            <span aria-hidden className="btn-accent grid size-10 place-items-center rounded-xl text-xl leading-none font-extrabold">
-              a
-            </span>
+            <LogoMark variant="tile" size={40} />
             <span className="text-lg font-extrabold tracking-tight max-[379px]:sr-only">{site.name}</span>
           </a>
 
