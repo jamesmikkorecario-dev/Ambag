@@ -1,0 +1,461 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "expense_item_members": {
+                  Row: {
+                    "item_id": string,"member_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "item_id": string,"member_id": string
+                  }
+                  Update: {
+                    "item_id"?: string,"member_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expense_item_members_item_id_fkey"
+      columns: ["item_id"]
+isOneToOne: false
+      referencedRelation: "expense_items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expense_item_members_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "group_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expense_item_members_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "member_balances"
+      referencedColumns: ["member_id"]
+    }
+                  ]
+                },"expense_items": {
+                  Row: {
+                    "amount": number,"expense_id": string,"id": string,"label": string,"qty": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"expense_id": string,"id"?: string,"label": string,"qty"?: number
+                  }
+                  Update: {
+                    "amount"?: number,"expense_id"?: string,"id"?: string,"label"?: string,"qty"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expense_items_expense_id_fkey"
+      columns: ["expense_id"]
+isOneToOne: false
+      referencedRelation: "expenses"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"expense_payers": {
+                  Row: {
+                    "amount": number,"expense_id": string,"member_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"expense_id": string,"member_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"expense_id"?: string,"member_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expense_payers_expense_id_fkey"
+      columns: ["expense_id"]
+isOneToOne: false
+      referencedRelation: "expenses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expense_payers_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "group_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expense_payers_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "member_balances"
+      referencedColumns: ["member_id"]
+    }
+                  ]
+                },"expense_shares": {
+                  Row: {
+                    "amount": number,"expense_id": string,"member_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"expense_id": string,"member_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"expense_id"?: string,"member_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expense_shares_expense_id_fkey"
+      columns: ["expense_id"]
+isOneToOne: false
+      referencedRelation: "expenses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expense_shares_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "group_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expense_shares_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "member_balances"
+      referencedColumns: ["member_id"]
+    }
+                  ]
+                },"expenses": {
+                  Row: {
+                    "category": string | null,"created_at": string,"created_by": string,"deleted_at": string | null,"group_id": string,"id": string,"receipt_path": string | null,"spent_on": string,"split_mode": Database["public"]['Enums']["split_mode"],"title": string,"total": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category"?: string | null,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"group_id": string,"id"?: string,"receipt_path"?: string | null,"spent_on"?: string,"split_mode"?: Database["public"]['Enums']["split_mode"],"title": string,"total": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "category"?: string | null,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"group_id"?: string,"id"?: string,"receipt_path"?: string | null,"spent_on"?: string,"split_mode"?: Database["public"]['Enums']["split_mode"],"title"?: string,"total"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expenses_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"group_members": {
+                  Row: {
+                    "created_at": string,"display_name": string,"group_id": string,"id": string,"role": Database["public"]['Enums']["member_role"],"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"display_name": string,"group_id": string,"id"?: string,"role"?: Database["public"]['Enums']["member_role"],"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"display_name"?: string,"group_id"?: string,"id"?: string,"role"?: Database["public"]['Enums']["member_role"],"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "group_members_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"groups": {
+                  Row: {
+                    "created_at": string,"created_by": string,"id": string,"kind": Database["public"]['Enums']["group_kind"],"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["group_kind"],"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["group_kind"],"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"invites": {
+                  Row: {
+                    "created_at": string,"created_by": string,"expires_at": string,"group_id": string,"id": string,"member_id": string | null,"token": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string,"expires_at"?: string,"group_id": string,"id"?: string,"member_id"?: string | null,"token"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"expires_at"?: string,"group_id"?: string,"id"?: string,"member_id"?: string | null,"token"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invites_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invites_group_id_member_id_fkey"
+      columns: ["group_id","member_id"]
+isOneToOne: false
+      referencedRelation: "group_members"
+      referencedColumns: ["group_id","id"]
+    },{
+      foreignKeyName: "invites_group_id_member_id_fkey"
+      columns: ["group_id","member_id"]
+isOneToOne: false
+      referencedRelation: "member_balances"
+      referencedColumns: ["group_id","member_id"]
+    }
+                  ]
+                },"profiles": {
+                  Row: {
+                    "created_at": string,"display_name": string,"gcash_number": string | null,"maya_number": string | null,"qr_path": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"display_name": string,"gcash_number"?: string | null,"maya_number"?: string | null,"qr_path"?: string | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"display_name"?: string,"gcash_number"?: string | null,"maya_number"?: string | null,"qr_path"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"settlements": {
+                  Row: {
+                    "amount": number,"created_at": string,"created_by": string,"from_member": string,"group_id": string,"id": string,"method": Database["public"]['Enums']["settlement_method"],"proof_path": string | null,"status": Database["public"]['Enums']["settlement_status"],"to_member": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"created_by"?: string,"from_member": string,"group_id": string,"id"?: string,"method": Database["public"]['Enums']["settlement_method"],"proof_path"?: string | null,"status"?: Database["public"]['Enums']["settlement_status"],"to_member": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"created_by"?: string,"from_member"?: string,"group_id"?: string,"id"?: string,"method"?: Database["public"]['Enums']["settlement_method"],"proof_path"?: string | null,"status"?: Database["public"]['Enums']["settlement_status"],"to_member"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "settlements_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "settlements_group_id_from_member_fkey"
+      columns: ["group_id","from_member"]
+isOneToOne: false
+      referencedRelation: "group_members"
+      referencedColumns: ["group_id","id"]
+    },{
+      foreignKeyName: "settlements_group_id_from_member_fkey"
+      columns: ["group_id","from_member"]
+isOneToOne: false
+      referencedRelation: "member_balances"
+      referencedColumns: ["group_id","member_id"]
+    },{
+      foreignKeyName: "settlements_group_id_to_member_fkey"
+      columns: ["group_id","to_member"]
+isOneToOne: false
+      referencedRelation: "group_members"
+      referencedColumns: ["group_id","id"]
+    },{
+      foreignKeyName: "settlements_group_id_to_member_fkey"
+      columns: ["group_id","to_member"]
+isOneToOne: false
+      referencedRelation: "member_balances"
+      referencedColumns: ["group_id","member_id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            "member_balances": {
+                  Row: {
+                    "balance": number | null,"group_id": string,"member_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "balance"?: never,"group_id"?: string | null,"member_id"?: string | null
+                         }
+                        Update: {
+                           "balance"?: never,"group_id"?: string | null,"member_id"?: string | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "group_members_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Functions: {
+            "accept_invite":
+{ Args: { "p_token": string }; Returns: string
+                           },
+"can_act_for":
+{ Args: { "p_member": string }; Returns: boolean
+                           },
+"can_edit_expense":
+{ Args: { "p_expense": string }; Returns: boolean
+                           },
+"create_invite":
+{ Args: { "p_group": string,"p_member"?: string }; Returns: string
+                           },
+"has_role":
+{ Args: { "p_group": string,"p_roles": (string)[] }; Returns: boolean
+                           },
+"is_member":
+{ Args: { "p_group": string }; Returns: boolean
+                           },
+"save_expense":
+{ Args: { "p": Json }; Returns: string
+                           },
+"shares_group_with":
+{ Args: { "p_user": string }; Returns: boolean
+                           }
+          }
+          Enums: {
+            "group_kind": "barkada"|"org","member_role": "owner"|"treasurer"|"officer"|"member","settlement_method": "gcash"|"maya"|"cash","settlement_status": "pending"|"confirmed"|"rejected","split_mode": "equal"|"item"|"share"|"exact"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            "group_kind": ["barkada", "org"],"member_role": ["owner", "treasurer", "officer", "member"],"settlement_method": ["gcash", "maya", "cash"],"settlement_status": ["pending", "confirmed", "rejected"],"split_mode": ["equal", "item", "share", "exact"]
+          }
+        }
+} as const
