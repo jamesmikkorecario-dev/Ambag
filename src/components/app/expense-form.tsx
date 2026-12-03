@@ -1,0 +1,167 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent } from "react";
+import { saveExpense } from "@/app/(app)/app/groups/[id]/expenses/actions";
+import { Avatar } from "@/components/ui/avatar";
+import { buttonClass, Button } from "@/components/ui/button";
+import { Field, inputClass } from "@/components/ui/field";
+import { List } from "@/components/ui/list";
+import { Select } from "@/components/ui/select";
+import { expense as copy, expenseErrors } from "@/lib/app-content-expense";
+import { buildExpense, sumOptional, type ExpenseInput } from "@/lib/expense/build";
+import { centavosToInput } from "@/lib/expense/form";
+import { formatCentavos } from "@/lib/money/format";
+import { ExpenseSplit, Invalid, memberLabel, type MemberRow } from "./expense-split";
+
+/** Add/edit expense form. State is the raw input; the preview and validation run the same builder the server runs. */
+export function ExpenseForm({ initial, members, backHref, note }: { initial: ExpenseInput; members: MemberRow[]; backHref: string; note?: string }) {
+  const router = useRouter();
+  const [input, setInput] = useState(initial);
+  // Generated once per form so a retried save updates the same expense instead of adding a second one.
+  const [newId] = useState(() => initial.id ?? crypto.randomUUID());
+  const [attempted, setAttempted] = useState(false);
+  const [tick, setTick] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const form = useRef<HTMLFormElement>(null);
+
+  const set = (patch: Partial<ExpenseInput>) => setInput((s) => ({ ...s, ...patch }));
+  const built = useMemo(() => buildExpense(input, members.map((m) => m.id)), [input, members]);
+  const errors = attempted ? built.errors : {};
+  const itemMode = input.mode === "item";
+
+  useEffect(() => {
+    if (tick) form.current?.querySelector<HTMLElement>('[aria-invalid="true"],[data-invalid="true"]')?.focus();
+  }, [tick]);
+
+  const multi = input.payers.length > 1 || input.payers[0].amount !== undefined;
+  const payerId = input.payers.find((p) => p.amount === undefined || sumOptional([p.amount]) > 0)?.memberId ?? input.payers[0].memberId;
+  const setPayerAmount = (id: string, amount: string) =>
+    set({ payers: input.payers.some((p) => p.memberId === id) ? input.payers.map((p) => (p.memberId === id ? { ...p, amount } : p)) : [...input.payers, { memberId: id, amount }] });
+  const toggleSplitPayment = (on: boolean) =>
+    set({
+      payers: on
+        ? members.map((m) => ({ memberId: m.id, amount: m.id === payerId && built.total ? centavosToInput(built.total) : "" }))
+        : [{ memberId: payerId }],
+    });
+  const paidLeft = (built.total ?? 0) - sumOptional(input.payers.map((p) => p.amount ?? ""));
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setAttempted(true);
+    setError(null);
+    if (!built.payload) {
+      setTick((t) => t + 1);
+      return;
+    }
+    start(async () => {
+      try {
+        const r = await saveExpense({ ...input, id: newId });
+        if (r.ok) router.push(backHref);
+        else setError(r.error);
+      } catch {
+        setError(expenseErrors.saveFailed);
+      }
+    });
+  }
+
+  return (
+    <form ref={form} onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
+      {note ? <p className="neu-inset rounded-2xl px-4 py-3 text-sm">{note}</p> : null}
+      <Field
+        label={copy.titleLabel}
+        placeholder={copy.titlePlaceholder}
+        value={input.title}
+        onChange={(e) => set({ title: e.target.value })}
+        error={errors.title}
+        autoComplete="off"
+        maxLength={80}
+        enterKeyHint="next"
+      />
+      <Field
+        label={copy.amountLabel}
+        inputMode="decimal"
+        autoComplete="off"
+        placeholder={copy.amountPlaceholder}
+        value={itemMode ? formatCentavos(built.total ?? 0) : input.amount}
+        onChange={(e) => set({ amount: e.target.value })}
+        readOnly={itemMode}
+        hint={itemMode ? copy.amountItemsHint : undefined}
+        error={errors.amount}
+      />
+      <Field label={copy.dateLabel} type="date" value={input.spentOn} onChange={(e) => set({ spentOn: e.target.value })} error={errors.spentOn} />
+
+      <div className="flex flex-col gap-2">
+        {multi ? (
+          <Invalid error={errors.payers}>
+            <fieldset className="min-w-0">
+              <legend className="text-sm font-semibold">{copy.whoPaidLegend}</legend>
+              <List>
+                {members.map((m) => {
+                  const p = input.payers.find((x) => x.memberId === m.id);
+                  return (
+                    <li key={m.id} className="flex min-h-14 items-center gap-3 py-2">
+                      <Avatar name={m.name} size="sm" />
+                      <span className="min-w-0 flex-1 truncate font-semibold">{memberLabel(m)}</span>
+                      <input
+                        inputMode="decimal"
+                        autoComplete="off"
+                        placeholder={copy.amountPlaceholder}
+                        aria-label={copy.payerAmountLabel(m.name)}
+                        aria-invalid={errors[`payer.${m.id}`] ? true : undefined}
+                        value={p?.amount ?? ""}
+                        onChange={(e) => setPayerAmount(m.id, e.target.value)}
+                        className={`${inputClass} w-32! text-right tabular-nums`}
+                      />
+                    </li>
+                  );
+                })}
+              </List>
+              {Object.keys(errors).some((k) => k.startsWith("payer.")) ? (
+                <p className="mt-2 text-sm text-danger">{expenseErrors.payerAmount}</p>
+              ) : null}
+              {built.total !== null ? (
+                <p role="status" className="mt-2 text-sm text-muted-foreground tabular-nums">
+                  {copy.remaining(paidLeft)}
+                </p>
+              ) : null}
+            </fieldset>
+          </Invalid>
+        ) : (
+          <Select
+            label={copy.paidByLabel}
+            value={payerId}
+            onChange={(id) => set({ payers: [{ memberId: id }] })}
+            options={members.map((m) => ({ value: m.id, label: memberLabel(m), triggerLabel: memberLabel(m) }))}
+          />
+        )}
+        <label className="flex min-h-11 cursor-pointer items-center gap-3">
+          <input type="checkbox" className="size-5 shrink-0 accent-accent" checked={multi} onChange={(e) => toggleSplitPayment(e.target.checked)} />
+          <span>
+            <span className="block font-semibold">{copy.splitPayment}</span>
+            <span className="block text-sm text-muted-foreground">{copy.splitPaymentHint}</span>
+          </span>
+        </label>
+      </div>
+
+      <ExpenseSplit input={input} set={set} members={members} shares={built.shares} errors={errors} />
+
+      {error ?? errors.members ? (
+        <p role="alert" className="text-danger">
+          {error ?? errors.members}
+        </p>
+      ) : null}
+
+      <div className="sticky bottom-[calc(57px+env(safe-area-inset-bottom))] z-10 -mx-4 flex items-center justify-between gap-3 border-t border-border bg-background px-4 py-3 sm:-mx-6 sm:px-6 lg:bottom-0">
+        <Link href={backHref} className={buttonClass("soft")}>
+          {copy.cancel}
+        </Link>
+        <Button type="submit" disabled={pending}>
+          {pending ? copy.saving : copy.save}
+        </Button>
+      </div>
+    </form>
+  );
+}
