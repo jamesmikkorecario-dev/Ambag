@@ -28,7 +28,8 @@ test("magic link sign-in, app shell, sign out", async ({ page }, info) => {
 
   await page.getByLabel(signIn.emailLabel).fill(email);
   await page.getByRole("button", { name: signIn.submit }).click();
-  await expect(page.getByRole("heading", { name: signIn.sentTitle })).toBeVisible();
+  // The auth server sends the email (SMTP to Mailpit) before answering; under a full parallel run that can exceed 10 s.
+  await expect(page.getByRole("heading", { name: signIn.sentTitle })).toBeVisible({ timeout: 30_000 });
 
   await page.goto(await latestLink(email));
   await expect(page).toHaveURL(/\/app\/groups$/);

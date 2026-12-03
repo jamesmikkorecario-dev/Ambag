@@ -1,20 +1,29 @@
-# Ambag landing page: rules for Claude Code
+# Ambag: rules for Claude Code
 
-Ambag is a fictional group expense splitter. This repo is a Next.js 16 landing page mockup (App Router, React 19, TypeScript, Tailwind 4, `motion`, CSS 3D phone with HTML screens). Single route `/`. All data is mock.
+Ambag is a group expense splitter. This repo holds the landing page mockup at `/` (Next.js 16 App Router, React 19, TypeScript, Tailwind 4, `motion`, CSS 3D phone with HTML screens; all data mock) and the real app at `/app` (Supabase backend). The app plan is `docs/APP_PLAN.md`.
 
-Read `docs/DESIGN.md` before any visual or motion change. It is the source of truth.
+Read `docs/DESIGN.md` before any visual or motion change. It is the source of truth (§12 covers the app).
 
 ## Commands
 
 - `npm run dev`: dev server on port 3000
 - `npm run lint`: ESLint
 - `npm run typecheck`: typegen and `tsc --noEmit`
-- `npm run build`: production build
-- `npm run test:e2e`: builds, serves on port 3400, runs Playwright (desktop and mobile)
+- `npm run build`: production build (must pass with no Supabase env: `/app` then shows "App not configured")
+- `npm test`: Vitest unit tests (`src/**/*.test.ts`)
+- `npm run check`: lint + typecheck + unit tests
+- `npm run test:e2e`: builds, serves on port 3400, runs Playwright (desktop and mobile). App specs run only with `SUPABASE_E2E=1` and local Supabase up.
+- `npx supabase start` / `stop`: local Supabase in Docker (API :54321, DB :54322, Studio :54323, Mailpit :54324). Put its URL and publishable key in `.env.local` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`).
+- `npx supabase db reset`: re-apply migrations + `supabase/seed.sql` (users ana@example.test and ben@example.test, password `password123`)
+- `npm run test:db`: pgTAP tests in `supabase/tests`
+- `npm run db:types`: regenerate `src/lib/supabase/types.ts` after a migration
 
 ## Where things live
 
-- `src/app/page.tsx`: section order. Only `src/app` route is `/`.
+- `src/app/(marketing)/page.tsx`: landing page section order. `(marketing)/layout.tsx` adds Lenis.
+- `src/app/(app)/app/**`: the signed-in app; `src/app/(auth)/**` sign-in; `src/app/auth/confirm` magic-link callback; `src/proxy.ts` session refresh + `/app` guard.
+- `src/lib/supabase/`: typed server and browser clients, generated `types.ts`. `src/lib/money/`: splits, balances, fewest transfers (pure, unit-tested). `src/lib/app-content.ts`: app copy.
+- `supabase/migrations/`: schema + RLS (every table has RLS). Write expenses through the `save_expense` RPC (payer and share sums are checked at commit).
 - `src/app/globals.css`: tokens (`light-dark()`), neumorphic utilities, motion CSS mirrors.
 - `src/lib/content.ts`: all copy, demo data, `STOPS`, `formatPeso`.
 - `src/lib/motion.ts`: `duration`, `easeOut`, `spring`, `softSpring`, `exit`.
