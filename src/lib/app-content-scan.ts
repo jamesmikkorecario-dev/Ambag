@@ -1,0 +1,32 @@
+import { formatCentavos } from "@/lib/money/format";
+
+/** Copy for receipt scanning and the saved receipt photo. Plain, direct, sentence case. */
+export const scan = {
+  button: "Scan receipt",
+  offlineNote: "Scanning needs a connection. Add the items by hand, or scan when you’re back online.",
+  panelTitle: "Scan receipt",
+  reading: (pct: number) => `Reading receipt… ${pct}%`,
+  readingHint: "The first scan downloads a few MB of reading data, so it can take a moment.",
+  previewAlt: "The receipt photo you picked",
+  cancel: "Cancel",
+  reviewTitle: "Check what we found",
+  reviewHint: "You can fix any line after you use them.",
+  itemsLegend: "Items",
+  service: "Service charge",
+  tax: "Tax",
+  discount: "Discount",
+  total: "Total on receipt",
+  discountNote: (c: number) => `The receipt shows a ${formatCentavos(c)} discount. It isn’t applied; lower the item prices to match.`,
+  use: "Use these items",
+  using: "Saving photo…",
+  another: "Try another photo",
+  unreadableTitle: "We couldn’t read that receipt",
+  unreadableBody: "Try again in good light, with the whole receipt flat and in focus. Or add the items by hand.",
+  tooBig: "That photo is too big. Pick one under 20 MB.",
+  notImage: "That file isn’t a photo. Pick a picture of the receipt.",
+  byHand: "Enter items by hand",
+  uploadFailed: "Couldn’t save the receipt photo. Check your connection and try again.",
+  receiptHeading: "Receipt",
+  receiptAlt: "Receipt photo",
+  receiptOpen: "Open full size in a new tab",
+};

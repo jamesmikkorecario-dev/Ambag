@@ -7,6 +7,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
 import { List, ListRow } from "@/components/ui/list";
 import { expense as copy } from "@/lib/app-content-expense";
+import { scan } from "@/lib/app-content-scan";
 import { inputFromSaved } from "@/lib/expense/form";
 import { formatCentavos } from "@/lib/money/format";
 import { loadGroup } from "../load";
@@ -19,7 +20,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
   const { data: e } = await supabase
     .from("expenses")
     .select(
-      "id, title, total, spent_on, split_mode, created_by, expense_payers(member_id, amount), expense_shares(member_id, amount), expense_items(label, amount, qty, expense_item_members(member_id))",
+      "id, title, total, spent_on, split_mode, created_by, receipt_path, expense_payers(member_id, amount), expense_shares(member_id, amount), expense_items(label, amount, qty, expense_item_members(member_id))",
     )
     .eq("id", expenseId)
     .eq("group_id", id)
@@ -31,6 +32,21 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
   const total = formatCentavos(e.total);
   const name = (memberId: string) => members.find((m) => m.id === memberId)?.name ?? "";
   const canEdit = e.created_by === user.id || me.role === "owner" || me.role === "treasurer";
+  // Short-lived signed URL: the bucket is private and the page re-signs on every visit.
+  const receiptUrl = e.receipt_path ? ((await supabase.storage.from("receipts").createSignedUrl(e.receipt_path, 600)).data?.signedUrl ?? null) : null;
+  const receipt = receiptUrl ? (
+    <section aria-labelledby="receipt-heading" className="my-6">
+      <h2 id="receipt-heading" className="text-sm font-semibold">
+        {scan.receiptHeading}
+      </h2>
+      <a href={receiptUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block rounded-2xl">
+        {/* Signed Storage URL: plain <img>, no optimisation. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={receiptUrl} alt={scan.receiptAlt} width={112} height={112} className="size-28 rounded-2xl border border-border object-cover" />
+        <span className="sr-only">{scan.receiptOpen}</span>
+      </a>
+    </section>
+  ) : null;
 
   if (!canEdit) {
     const date = new Date(`${e.spent_on}T00:00:00Z`).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -41,6 +57,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
           {copy.inGroup(group.name)} · {date}
         </p>
         <p className="mt-4 text-2xl font-bold">{total}</p>
+        {receipt}
         <h2 className="mt-6 text-sm font-semibold">{copy.whoPaidLegend}</h2>
         <List>
           {e.expense_payers.map((p) => (
@@ -79,6 +96,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
     <>
       <h1 className="text-2xl font-bold tracking-[-0.02em]">{copy.editTitle}</h1>
       <p className="mb-6 text-muted-foreground">{copy.inGroup(group.name)}</p>
+      {receipt}
       <ExpenseForm initial={input} members={members} backHref={back} note={approximated ? copy.shareNote : undefined} />
       <ExpenseDelete groupId={id} expenseId={e.id} amount={total} backHref={back} />
     </>

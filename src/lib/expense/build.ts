@@ -9,6 +9,10 @@ export type Mode = (typeof MODES)[number];
 const id = z.guid();
 const text = z.string().max(200);
 
+const RECEIPT_EXT = ["jpg", "png", "webp"];
+/** Where a receipt photo lives in the `receipts` bucket: the first folder is the group, which is what the Storage policy checks. */
+export const receiptPath = (groupId: string, expenseId: string, ext = "jpg") => `${groupId}/receipts/${expenseId}.${ext}`;
+
 /** Raw form state, exactly what the user typed. The server recomputes every share from this; it never trusts client shares. */
 export const expenseInputSchema = z.object({
   id: id.optional(),
@@ -27,6 +31,11 @@ export const expenseInputSchema = z.object({
     .max(100),
   service: text,
   tax: text,
+  /** Storage path of an already-uploaded receipt photo (see `receiptPath`). Absent = leave the stored receipt as it is. */
+  receiptPath: z.string().max(200).optional(),
+}).refine((v) => v.receiptPath === undefined || (v.id !== undefined && RECEIPT_EXT.some((e) => v.receiptPath === receiptPath(v.groupId, v.id!, e))), {
+  path: ["receiptPath"],
+  message: "Receipt path must be <groupId>/receipts/<expenseId>.(jpg|png|webp)",
 });
 export type ExpenseInput = z.infer<typeof expenseInputSchema>;
 export type Errors = Record<string, string>;
@@ -42,6 +51,7 @@ export type SavePayload = {
   payers: { member_id: string; amount: number }[];
   shares: { member_id: string; amount: number }[];
   items?: PayloadItem[];
+  receipt_path?: string;
 };
 
 /** Blank or zero → 0, a valid amount → centavos, anything else → null. */
@@ -165,6 +175,7 @@ export function buildExpense(input: ExpenseInput, members: readonly string[]) {
           payers,
           shares: Object.entries(shares).map(([member_id, amount]) => ({ member_id, amount })),
           ...(items ? { items } : {}),
+          ...(input.receiptPath ? { receipt_path: input.receiptPath } : {}),
         }
       : undefined;
   return { errors, total, shares, payload };

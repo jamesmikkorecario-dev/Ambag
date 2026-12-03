@@ -31,15 +31,19 @@ export async function saveExpense(raw: unknown): Promise<ExpenseResult> {
     .order("id");
   if (!members?.length) return { ok: false, error: msg.notInGroup };
 
+  let keepReceipt: string | null = null;
   if (input.id) {
-    const { data: existing } = await supabase.from("expenses").select("group_id, deleted_at").eq("id", input.id).maybeSingle();
+    const { data: existing } = await supabase.from("expenses").select("group_id, deleted_at, receipt_path").eq("id", input.id).maybeSingle();
     if (existing && (existing.group_id !== input.groupId || existing.deleted_at)) return { ok: false, error: msg.notFound };
+    keepReceipt = existing?.receipt_path ?? null;
   }
 
   const built = buildExpense(input, members.map((m) => m.id));
   if (!built.payload) return { ok: false, error: msg.fixFields, fieldErrors: built.errors };
 
-  const { error } = await supabase.rpc("save_expense", { p: built.payload });
+  // save_expense overwrites receipt_path, so an edit without a new scan must send the stored one back.
+  const payload = input.receiptPath || !keepReceipt ? built.payload : { ...built.payload, receipt_path: keepReceipt };
+  const { error } = await supabase.rpc("save_expense", { p: payload });
   if (error) return { ok: false, error: friendly(error.code) };
   revalidatePath(`/app/groups/${input.groupId}`);
   return { ok: true };

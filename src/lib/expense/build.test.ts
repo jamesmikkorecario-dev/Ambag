@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildExpense, parseOptional, type ExpenseInput } from "./build";
+import { buildExpense, expenseInputSchema, parseOptional, type ExpenseInput } from "./build";
 import { blankInput, inputFromSaved, type SavedExpense } from "./form";
 
 const G = "00000000-0000-4000-8000-0000000000c1";
@@ -120,6 +120,25 @@ describe("buildExpense", () => {
   it("keeps the id on edit", () => {
     const id = "00000000-0000-4000-8000-0000000000e1";
     expect(buildExpense(input({ id }), members).payload?.id).toBe(id);
+  });
+
+  it("passes the receipt path through, and omits it when there is none", () => {
+    const id = "00000000-0000-4000-8000-0000000000e1";
+    const receiptPath = `${G}/receipts/${id}.jpg`;
+    expect(buildExpense(input({ id, receiptPath }), members).payload?.receipt_path).toBe(receiptPath);
+    expect(buildExpense(input({ id }), members).payload).not.toHaveProperty("receipt_path");
+  });
+
+  it("schema: a receipt path must sit in this group's receipts folder under this expense's id", () => {
+    const id = "00000000-0000-4000-8000-0000000000e1";
+    const other = "00000000-0000-4000-8000-0000000000e2";
+    const ok = (patch: Partial<ExpenseInput>) => expenseInputSchema.safeParse(input(patch)).success;
+    expect(ok({ id, receiptPath: `${G}/receipts/${id}.webp` })).toBe(true);
+    expect(ok({ id, receiptPath: `${G}/receipts/${other}.jpg` })).toBe(false);
+    expect(ok({ id, receiptPath: `${other}/receipts/${id}.jpg` })).toBe(false);
+    expect(ok({ id, receiptPath: `${G}/receipts/${id}.gif` })).toBe(false);
+    expect(ok({ id, receiptPath: `${G}/settlements/${id}.jpg` })).toBe(false);
+    expect(ok({ receiptPath: `${G}/receipts/${id}.jpg` })).toBe(false);
   });
 });
 
