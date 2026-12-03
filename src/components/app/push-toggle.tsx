@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { push as copy } from "@/lib/app-content";
 import { createClient } from "@/lib/supabase/client";
@@ -13,8 +12,7 @@ const SW = "/sw.js";
 const supportedNow = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const useSupported = () => useSyncExternalStore(() => () => {}, supportedNow, () => null);
 
-// shortcut: `push_subscriptions` is newer than the generated types; drop the cast after the next `npm run db:types`.
-const subscriptions = () => (createClient() as unknown as SupabaseClient).from("push_subscriptions");
+const subscriptions = () => createClient().from("push_subscriptions");
 
 function keyBytes(base64Url: string) {
   const raw = atob(base64Url.replace(/-/g, "+").replace(/_/g, "/"));

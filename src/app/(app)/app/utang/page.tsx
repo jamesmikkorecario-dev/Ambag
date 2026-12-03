@@ -5,7 +5,7 @@ import { utang as copy } from "@/lib/app-content";
 import { formatCentavos } from "@/lib/money/format";
 import { loadPlans } from "@/lib/settle/plan";
 import { requireUser } from "@/lib/supabase/server";
-import { REMINDER_COLUMNS, remindersTable, type ReminderRow } from "./db";
+import { REMINDER_COLUMNS, remindersTable } from "./db";
 
 export const metadata: Metadata = { title: `${copy.title} · Ambag` };
 
@@ -19,7 +19,7 @@ export default async function UtangPage() {
       .select(REMINDER_COLUMNS)
       .in("group_id", plans.map((p) => p.groupId));
     if (error) throw error;
-    const reminders = new Map((data as ReminderRow[]).map((r) => [`${r.group_id}:${r.debtor_member}:${r.creditor_member}`, r]));
+    const reminders = new Map(data.map((r) => [`${r.group_id}:${r.debtor_member}:${r.creditor_member}`, r]));
 
     for (const plan of plans) {
       const me = plan.me;
