@@ -1,4 +1,95 @@
-// Ambag service worker: shows reminder pushes and opens the right screen when one is tapped.
+// Ambag service worker: offline caching for the signed-in app, plus reminder pushes.
+// Bump VERSION to drop every cache on the next activate.
+const VERSION = "v1";
+const SHELL = `ambag-shell-${VERSION}`; // precached: the offline page and icons
+const PAGES = `ambag-pages-${VERSION}`; // pages and data you opened under /app, network-first
+const STATIC = `ambag-static-${VERSION}`; // /_next/static/*, content-hashed so cache-first is safe
+const KEEP = [SHELL, PAGES, STATIC];
+const OFFLINE = "/app/offline";
+const ICONS = ["/icon.svg", "/pwa-icon/192", "/pwa-icon/512"];
+const PRECACHE = [OFFLINE, ...ICONS];
+// shortcut: oldest-first trim by entry count, not size; fine for one phone's worth of groups.
+const MAX_PAGES = 80;
+const MAX_STATIC = 400;
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(SHELL);
+      // One miss (say, the offline page needs a session) must not block installing the worker.
+      await Promise.all(
+        PRECACHE.map(async (url) => {
+          try {
+            const res = await fetch(url);
+            if (res.ok && !res.redirected) await cache.put(url, res);
+          } catch {}
+        }),
+      );
+      await self.skipWaiting();
+    })(),
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    (async () => {
+      for (const name of await caches.keys()) if (!KEEP.includes(name)) await caches.delete(name);
+      await self.clients.claim();
+    })(),
+  );
+});
+
+async function trim(cache, max) {
+  const keys = await cache.keys();
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map((k) => cache.delete(k)));
+}
+
+async function cacheFirst(event, name, max) {
+  const cache = await caches.open(name);
+  const hit = await cache.match(event.request);
+  if (hit) return hit;
+  const res = await fetch(event.request);
+  if (res.ok) event.waitUntil(cache.put(event.request, res.clone()).then(() => trim(cache, max)));
+  return res;
+}
+
+// Network first so signed-in data is never older than it has to be; the cache only answers when the network can't.
+async function networkFirst(event) {
+  const { request } = event;
+  const cache = await caches.open(PAGES);
+  try {
+    const res = await fetch(request);
+    // Never keep a redirect (e.g. to sign-in) under the page's own URL.
+    if (res.ok && !res.redirected) event.waitUntil(cache.put(request, res.clone()).then(() => trim(cache, MAX_PAGES)));
+    return res;
+  } catch (err) {
+    const hit = await cache.match(request);
+    if (hit) return hit;
+    if (request.mode !== "navigate") throw err; // Next falls back to a full page load, which lands here again
+    const path = new URL(request.url).pathname;
+    // /app only redirects to the groups list.
+    return (path === "/app" && (await cache.match("/app/groups"))) || (await caches.match(OFFLINE)) || Response.error();
+  }
+}
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return; // server actions and uploads always need the network
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return; // Supabase API and storage
+  const path = url.pathname;
+
+  if (path === "/sign-in") {
+    // Signed out (or about to sign in as someone else): drop what the last user opened.
+    event.waitUntil(caches.delete(PAGES));
+  } else if (path.startsWith("/_next/static/")) {
+    event.respondWith(cacheFirst(event, STATIC, MAX_STATIC));
+  } else if (ICONS.includes(path)) {
+    event.respondWith(caches.match(request, { cacheName: SHELL, ignoreSearch: true }).then((hit) => hit || fetch(request)));
+  } else if (path === "/app" || path.startsWith("/app/")) {
+    event.respondWith(networkFirst(event));
+  }
+});
 
 self.addEventListener("push", (event) => {
   let payload = {};

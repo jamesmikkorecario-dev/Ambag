@@ -2,6 +2,8 @@ import type { Viewport } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AppNav } from "@/components/app/app-nav";
+import { OfflineQueuedRows } from "@/components/app/offline-queued";
+import { OfflineStatus } from "@/components/app/offline-status";
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/theme-provider";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -26,6 +28,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <div className="flex flex-1 flex-col lg:flex-row">
           <AppNav />
           <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-2 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 lg:pb-10">
+            <OfflineStatus />
+            <OfflineQueuedRows />
             {children}
           </main>
         </div>

@@ -13,10 +13,13 @@ import { expense as copy, expenseErrors } from "@/lib/app-content-expense";
 import { buildExpense, sumOptional, type ExpenseInput } from "@/lib/expense/build";
 import { centavosToInput } from "@/lib/expense/form";
 import { formatCentavos } from "@/lib/money/format";
+import { useOnline } from "@/lib/offline/hooks";
+import { queueExpense } from "@/lib/offline/outbox";
 import { ExpenseSplit, Invalid, memberLabel, type MemberRow } from "./expense-split";
 
 /** Add/edit expense form. State is the raw input; the preview and validation run the same builder the server runs. */
 export function ExpenseForm({ initial, members, backHref, note }: { initial: ExpenseInput; members: MemberRow[]; backHref: string; note?: string }) {
+  const online = useOnline();
   const router = useRouter();
   const [input, setInput] = useState(initial);
   // Generated once per form so a retried save updates the same expense instead of adding a second one.
@@ -57,10 +60,13 @@ export function ExpenseForm({ initial, members, backHref, note }: { initial: Exp
       return;
     }
     start(async () => {
+      const raw = { ...input, id: newId };
       try {
-        const r = await saveExpense({ ...input, id: newId });
-        if (r.ok) router.push(backHref);
-        else setError(r.error);
+        // undefined = no connection (or the call failed before an answer): keep it on the phone and send it later, same id.
+        const r = online ? await saveExpense(raw).catch(() => undefined) : undefined;
+        if (r && !r.ok) return setError(r.error);
+        if (!r) await queueExpense(raw);
+        router.push(backHref);
       } catch {
         setError(expenseErrors.saveFailed);
       }
@@ -70,6 +76,7 @@ export function ExpenseForm({ initial, members, backHref, note }: { initial: Exp
   return (
     <form ref={form} onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
       {note ? <p className="neu-inset rounded-2xl px-4 py-3 text-sm">{note}</p> : null}
+      {/* scan button slot: Main glues ExpenseScanButton here (pass disabled={!online}: scanning needs a connection) */}
       <Field
         label={copy.titleLabel}
         placeholder={copy.titlePlaceholder}
