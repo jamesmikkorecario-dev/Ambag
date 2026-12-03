@@ -56,7 +56,5 @@ test("CSV export and printable report", async ({ page }, info) => {
 
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("button", { name: copy.print })).toBeHidden();
-  // Main adds data-app-chrome to the app layout's nav, header and offline banner.
-  test.fixme(!(await page.locator("[data-app-chrome]").count()), "layout has no data-app-chrome yet");
   await expect(page.getByRole("navigation", { name: /./ })).toBeHidden();
 });

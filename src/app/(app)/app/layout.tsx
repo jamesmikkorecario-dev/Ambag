@@ -18,7 +18,7 @@ export const viewport: Viewport = { viewportFit: "cover" };
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="flex items-center justify-between px-4 pt-[env(safe-area-inset-top)] sm:px-6">
+      <header data-app-chrome className="flex items-center justify-between px-4 pt-[env(safe-area-inset-top)] sm:px-6">
         <Link href="/app/groups" aria-label="Ambag" className="inline-flex min-h-14 items-center">
           <Logo size={28} />
         </Link>
@@ -28,8 +28,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <div className="flex flex-1 flex-col lg:flex-row">
           <AppNav />
           <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-2 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 lg:pb-10">
-            <OfflineStatus />
-            <OfflineQueuedRows />
+            <div data-app-chrome>
+              <OfflineStatus />
+              <OfflineQueuedRows />
+            </div>
             {children}
           </main>
         </div>

@@ -27,10 +27,8 @@ export type ExportData = {
 };
 
 /** Counted = what member_balances counts: not deleted, and approved or never needing approval. */
-export async function loadExport(client: SupabaseClient<Database>, groupId: string): Promise<ExportData | null> {
+export async function loadExport(db: SupabaseClient<Database>, groupId: string): Promise<ExportData | null> {
   if (!z.guid().safeParse(groupId).success) return null;
-  // shortcut: R4 tables/columns aren't in the generated types yet; drop this cast after `npm run db:types`.
-  const db = client as unknown as SupabaseClient;
   const group = await db.from("groups").select("name, kind").eq("id", groupId).maybeSingle();
   if (!group.data) return null;
   const org = group.data.kind === "org";

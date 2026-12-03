@@ -17,6 +17,7 @@ export function AppNav() {
   const pathname = usePathname();
   return (
     <nav
+      data-app-chrome
       aria-label={appNav.label}
       className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:static lg:w-56 lg:shrink-0 lg:border-t-0 lg:p-4 lg:pb-4"
     >
