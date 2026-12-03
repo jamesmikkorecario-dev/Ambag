@@ -327,6 +327,15 @@ isOneToOne: false
 "is_member":
 { Args: { "p_group": string }; Returns: boolean
                            },
+"leave_group":
+{ Args: { "p_group": string }; Returns: undefined
+                           },
+"member_has_history":
+{ Args: { "p_member": string }; Returns: boolean
+                           },
+"remove_member":
+{ Args: { "p_member": string }; Returns: undefined
+                           },
 "save_expense":
 { Args: { "p": Json }; Returns: string
                            },
