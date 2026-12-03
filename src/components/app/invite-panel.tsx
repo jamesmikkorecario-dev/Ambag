@@ -1,0 +1,72 @@
+"use client";
+
+import { Copy } from "lucide-react";
+import { useState, useTransition } from "react";
+import { createInvite } from "@/app/(app)/app/groups/actions";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { invite as copy } from "@/lib/app-content";
+
+type Created = { url: string; qr: string; expires: string };
+
+/** Creates an invite (open link, or one that claims `memberId`'s guest spot) and shows link, copy button and QR. */
+export function InvitePanel({ groupId, memberId, size }: { groupId: string; memberId?: string; size?: "sm" }) {
+  const [pending, start] = useTransition();
+  const [created, setCreated] = useState<Created>();
+  const [error, setError] = useState<string>();
+  const [copied, setCopied] = useState<boolean>();
+
+  const create = () =>
+    start(async () => {
+      const result = await createInvite(groupId, memberId);
+      if (!result.ok) return setError(result.error);
+      const url = `${location.origin}/app/join/${result.token}`;
+      const { toDataURL } = await import("qrcode");
+      const expires = new Date(result.expiresAt).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" });
+      setError(undefined);
+      setCopied(undefined);
+      setCreated({ url, qr: await toDataURL(url, { margin: 2, width: 224 }), expires });
+    });
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(created!.url);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <Button variant="soft" size={size} disabled={pending} onClick={create} className="self-start">
+        {pending ? copy.creating : memberId ? copy.claim : copy.create}
+      </Button>
+      {error ? (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      ) : null}
+      {created ? (
+        <div className="flex flex-col gap-3">
+          <Field label={copy.linkLabel} readOnly value={created.url} onFocus={(e) => e.currentTarget.select()} />
+          <p className="text-sm text-muted-foreground">{memberId ? copy.expiresClaim(created.expires) : copy.expires(created.expires)}</p>
+          <div className="flex flex-wrap items-center gap-4">
+            {/* Data URL from the qrcode lib: plain <img>, no optimisation needed. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={created.qr} alt={copy.qrAlt} width={224} height={224} className="rounded-2xl" />
+            <div className="flex flex-col gap-2">
+              <Button size="sm" onClick={copyLink}>
+                <Copy aria-hidden />
+                {copy.copy}
+              </Button>
+              <p role="status" className={`text-sm ${copied === false ? "text-danger" : "text-muted-foreground"}`}>
+                {copied === undefined ? null : copied ? copy.copied : copy.copyFailed}
+              </p>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

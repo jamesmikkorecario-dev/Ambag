@@ -1,0 +1,82 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { removeMember, setMemberRole } from "@/app/(app)/app/groups/actions";
+import { Avatar } from "@/components/ui/avatar";
+import { Select } from "@/components/ui/select";
+import { members as copy } from "@/lib/app-content";
+import { GroupConfirmAction } from "./group-confirm-action";
+import type { MemberRole } from "./group-rpc";
+import { InvitePanel } from "./invite-panel";
+
+const roleOptions = (Object.keys(copy.roles) as MemberRole[]).map((value) => ({ value, label: copy.roles[value] }));
+const canInvite = (role: MemberRole) => role !== "member";
+
+export function GroupMemberRow({
+  groupId,
+  member,
+  isSelf,
+  viewerRole,
+}: {
+  groupId: string;
+  member: { id: string; display_name: string; role: MemberRole; user_id: string | null };
+  isSelf: boolean;
+  viewerRole: MemberRole;
+}) {
+  const guest = member.user_id === null;
+  const [role, setRole] = useState(member.role);
+  const [error, setError] = useState<string>();
+  const [, start] = useTransition();
+  const editRole = viewerRole === "owner" && !guest;
+  const claim = guest && canInvite(viewerRole);
+  const remove = viewerRole === "owner" && !isSelf;
+
+  const changeRole = (next: MemberRole) => {
+    const prev = role;
+    setRole(next);
+    setError(undefined);
+    start(async () => {
+      const result = await setMemberRole(groupId, member.id, next);
+      if (!result.ok) {
+        setRole(prev);
+        setError(result.error);
+      }
+    });
+  };
+
+  return (
+    <li className="py-3">
+      <div className="flex min-h-11 items-center gap-3">
+        <Avatar name={member.display_name} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-semibold">
+            {member.display_name}
+            {isSelf ? <span className="font-normal text-muted-foreground"> ({copy.you})</span> : null}
+          </span>
+          {editRole ? null : <span className="block text-sm text-muted-foreground">{guest ? copy.guest : copy.roles[role]}</span>}
+        </span>
+      </div>
+      {editRole || claim || remove ? (
+        <div className="mt-2 flex flex-col items-start gap-3 pl-14">
+          {editRole ? (
+            <Select label={copy.roleLabel(member.display_name)} hideLabel value={role} onChange={changeRole} options={roleOptions} className="w-48" />
+          ) : null}
+          {claim ? <InvitePanel groupId={groupId} memberId={member.id} size="sm" /> : null}
+          {remove ? (
+            <GroupConfirmAction
+              label={copy.remove(member.display_name)}
+              prompt={copy.removeConfirm(member.display_name)}
+              confirmLabel={copy.removeConfirmAction}
+              action={() => removeMember(groupId, member.id)}
+            />
+          ) : null}
+          {error ? (
+            <p role="alert" className="text-sm text-danger">
+              {error}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+    </li>
+  );
+}

@@ -1,36 +1,54 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BalanceAmount } from "@/components/app/group-balance";
 import { Mascot } from "@/components/brand/mascot";
+import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { List, ListRow } from "@/components/ui/list";
 import { groups as copy } from "@/lib/app-content";
 import { requireUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: `${copy.title} · Ambag` };
 
 export default async function GroupsPage() {
-  const { supabase } = await requireUser();
-  // RLS limits this to groups the user is a member of.
-  const { data: groups, error } = await supabase.from("groups").select("id, name, kind").order("created_at", { ascending: false });
+  const { supabase, user } = await requireUser();
+  // My membership rows (RLS shows co-members too, so filter to mine) with their groups; balances come from the view.
+  const { data: mine, error } = await supabase
+    .from("group_members")
+    .select("id, groups(id, name, kind, created_at)")
+    .eq("user_id", user.id);
+  const { data: balances } = await supabase.from("member_balances").select("member_id, balance").in("member_id", (mine ?? []).map((m) => m.id));
+  const balanceOf = new Map(balances?.map((b) => [b.member_id, b.balance]));
+  const rows = (mine ?? [])
+    .flatMap((m) => (m.groups ? [{ ...m.groups, balance: balanceOf.get(m.id) ?? 0 }] : []))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold tracking-[-0.02em]">{copy.title}</h1>
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <h1 className="text-2xl font-bold tracking-[-0.02em]">{copy.title}</h1>
+        <Link href="/app/groups/new" className={buttonClass("primary", "sm")}>
+          {copy.newGroup}
+        </Link>
+      </div>
       {error ? (
         <p role="alert" className="text-danger">
           {copy.loadError}
         </p>
-      ) : groups.length === 0 ? (
+      ) : rows.length === 0 ? (
         <EmptyState title={copy.emptyTitle} body={copy.emptyBody} art={<Mascot pose="idle" size={96} />} />
       ) : (
-        <ul className="divide-y divide-border">
-          {groups.map((g) => (
-            <li key={g.id}>
-              <Link href={`/app/groups/${g.id}`} className="flex min-h-14 items-center justify-between gap-4 py-2">
-                <span className="font-semibold">{g.name}</span>
-                <span className="text-sm text-muted-foreground">{copy.kind[g.kind]}</span>
-              </Link>
-            </li>
+        <List label={copy.title}>
+          {rows.map((g) => (
+            <ListRow
+              key={g.id}
+              href={`/app/groups/${g.id}`}
+              title={g.name}
+              subtitle={copy.kind[g.kind]}
+              trailing={<BalanceAmount cents={g.balance} label={copy.balance[g.balance > 0 ? "owed" : g.balance < 0 ? "owe" : "even"]} />}
+            />
           ))}
-        </ul>
+        </List>
       )}
     </>
   );

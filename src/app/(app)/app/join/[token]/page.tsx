@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+import { InviteJoinForm } from "@/components/app/invite-join-form";
+import { Mascot } from "@/components/brand/mascot";
+import { join as copy } from "@/lib/app-content";
+
+export const metadata: Metadata = { title: `${copy.title} · Ambag`, robots: { index: false } };
+
+export default async function JoinPage({ params }: PageProps<"/app/join/[token]">) {
+  const { token } = await params;
+  return (
+    <>
+      <Mascot pose="wave" size={96} />
+      <h1 className="mt-2 text-2xl font-bold tracking-[-0.02em]">{copy.title}</h1>
+      <p className="mt-2 mb-6 max-w-[46ch] text-muted-foreground">{copy.body}</p>
+      <InviteJoinForm token={token} />
+    </>
+  );
+}

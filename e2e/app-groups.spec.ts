@@ -1,0 +1,121 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { group, groups, invite, join, members, signIn } from "../src/lib/app-content";
+
+// Needs local Supabase (`npx supabase start`) with Mailpit on :54324, and the app built with its env vars.
+test.skip(process.env.SUPABASE_E2E !== "1", "set SUPABASE_E2E=1 with local Supabase running");
+
+const MAILPIT = "http://127.0.0.1:54324/api/v1";
+const WCAG = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
+
+async function latestLink(email: string) {
+  for (let i = 0; i < 20; i++) {
+    const list = await (await fetch(`${MAILPIT}/search?query=${encodeURIComponent(`to:${email}`)}&limit=1`)).json();
+    if (list.messages?.length) {
+      const msg = await (await fetch(`${MAILPIT}/message/${list.messages[0].ID}`)).json();
+      const link = /https?:\/\/[^\s"<>]+/.exec(msg.Text)?.[0];
+      if (link) return link;
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error("no magic link in Mailpit");
+}
+
+/** Requests a magic link on the sign-in page the browser is on, then opens it. */
+async function signInHere(page: Page, email: string) {
+  await page.getByLabel(signIn.emailLabel).fill(email);
+  await page.getByRole("button", { name: signIn.submit }).click();
+  await expect(page.getByRole("heading", { name: signIn.sentTitle })).toBeVisible({ timeout: 30_000 });
+  await page.goto(await latestLink(email));
+}
+
+async function expectNoAxeViolations(page: Page) {
+  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+}
+
+test("create group, add guest, invite; a second user joins", async ({ page, browser, baseURL }, info) => {
+  const stamp = `${Date.now()}-${info.project.name}`;
+  const nameA = `e2e-groups-a-${stamp}`;
+  const nameB = `e2e-groups-b-${stamp}`;
+  const groupName = `Baguio ${stamp}`;
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+
+  // A signs in and lands on the groups list; being signed in, /sign-in sends them back.
+  await page.goto("/sign-in");
+  await signInHere(page, `${nameA}@example.com`);
+  await expect(page).toHaveURL(/\/app\/groups$/);
+  await page.goto("/sign-in?next=%2Fapp%2Fprofile");
+  await expect(page).toHaveURL(/\/app\/profile$/);
+  await page.goto("/app/groups");
+  await expect(page.getByRole("heading", { name: groups.emptyTitle })).toBeVisible();
+
+  // Create a group.
+  await page.getByRole("link", { name: groups.newGroup }).click();
+  await page.getByRole("button", { name: groups.form.submit }).click();
+  await expect(page.getByText(groups.form.nameInvalid)).toBeVisible();
+  await expect(page.getByLabel(groups.form.nameLabel)).toBeFocused();
+  await page.getByLabel(groups.form.nameLabel).fill(groupName);
+  await page.getByRole("button", { name: groups.form.submit }).click();
+  await expect(page).toHaveURL(/\/app\/groups\/[0-9a-f-]{36}$/);
+  const groupUrl = page.url();
+  await expect(page.getByRole("heading", { level: 1, name: groupName })).toBeVisible();
+  await expect(page.getByText(group.even)).toBeVisible();
+  await expect(page.getByRole("heading", { name: group.expensesEmptyTitle })).toBeVisible();
+  await expect(page.getByRole("link", { name: group.addExpense })).toHaveAttribute("href", /\/expenses\/new$/);
+  await expectNoAxeViolations(page);
+
+  // It shows in the list with a settled balance.
+  await page.goto("/app/groups");
+  await expect(page.getByRole("link", { name: new RegExp(`${groupName}.*${groups.balance.even}`) })).toBeVisible();
+
+  // Members: add a guest, create an invite.
+  await page.goto(groupUrl);
+  await page.getByRole("link", { name: group.manageMembers }).click();
+  await expect(page.getByRole("heading", { level: 1, name: members.title })).toBeVisible();
+  await page.getByRole("button", { name: members.addGuest }).click();
+  await expect(page.getByText(members.guestNameInvalid)).toBeVisible();
+  await page.getByLabel(members.guestNameLabel).fill("Carlo");
+  await page.getByRole("button", { name: members.addGuest }).click();
+  const list = page.getByRole("list", { name: members.listLabel });
+  await expect(list.getByText("Carlo", { exact: true })).toBeVisible();
+  await expect(list.getByText(members.guest, { exact: true })).toBeVisible();
+  await expect(page.getByLabel(members.guestNameLabel)).toHaveValue("");
+
+  await page.getByRole("button", { name: invite.create }).click();
+  await expect(page.getByAltText(invite.qrAlt)).toBeVisible();
+  const link = await page.getByLabel(invite.linkLabel).inputValue();
+  expect(link).toMatch(/\/app\/join\/\w{32,}$/);
+  await page.getByRole("button", { name: invite.copy }).click();
+  await expect(page.getByText(invite.copied)).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link);
+  await expectNoAxeViolations(page);
+
+  // B opens the link signed out, signs in, and is brought back to the join screen.
+  const second = await browser.newContext({ baseURL });
+  try {
+    const b = await second.newPage();
+    await b.goto(link);
+    await expect(b).toHaveURL(/\/sign-in\?next=%2Fapp%2Fjoin%2F/);
+    await signInHere(b, `${nameB}@example.com`);
+    await expect(b.getByRole("heading", { name: join.title })).toBeVisible();
+    await b.getByRole("button", { name: join.submit }).click();
+    await expect(b).toHaveURL(groupUrl);
+    await expect(b.getByRole("heading", { level: 1, name: groupName })).toBeVisible();
+  } finally {
+    await second.close();
+  }
+
+  // A sees B in the members list.
+  await page.reload();
+  await expect(list.getByText(nameB, { exact: true })).toBeVisible();
+
+  // The owner promotes B; the change survives a reload.
+  const rowB = list.getByRole("listitem").filter({ hasText: nameB });
+  const saved = page.waitForResponse((r) => r.request().method() === "POST");
+  await rowB.getByRole("combobox", { name: members.roleLabel(nameB) }).click();
+  await page.getByRole("option", { name: members.roles.treasurer }).click();
+  await saved;
+  await expect(rowB.getByRole("alert")).toHaveCount(0);
+  await page.reload();
+  await expect(rowB.getByRole("combobox")).toHaveText(members.roles.treasurer);
+});
