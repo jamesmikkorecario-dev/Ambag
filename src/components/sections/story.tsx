@@ -5,6 +5,7 @@ import { StoryProvider } from "@/lib/story";
 import { StoryChapter } from "./story-chapter";
 import { StoryHero } from "./story-hero";
 import { StoryRail } from "./story-rail";
+import { storyEndPad } from "./story-layout";
 
 export function Story() {
   return (
@@ -20,7 +21,7 @@ export function Story() {
         <StoryRail />
       </div>
 
-      <div className="lg:col-start-1 lg:row-start-1">
+      <div className={`lg:col-start-1 lg:row-start-1 ${storyEndPad}`}>
         <StoryHero />
         <section id={storyHeading.id} aria-labelledby={`${storyHeading.id}-heading`} className="py-10">
           <SectionHeading id={storyHeading.id} title={storyHeading.title} body={storyHeading.body} />

@@ -100,7 +100,7 @@ Each section lives in its own file and keeps its exported name. The section file
 - Anchors are measured once and again whenever the story resizes (`ResizeObserver`).
 - `progress` is read through MotionValues (`useTransform`, `useSpring`) by the phone, so scrolling never re-renders React per frame.
 - `stop` is React state. It updates only when the nearest stop changes. The progress rail and the phone screen use it.
-- Below `lg`, `[data-chapter]` gets a `scroll-margin-top` (`--story-canvas-h` + `--story-rail-h` in `globals.css`) so rail links land below the sticky phone.
+- Below `lg`, `[data-chapter]` gets a `scroll-margin-top` (`--story-canvas-h` + `--story-rail-h` in `globals.css`) so anchors land below the sticky phone. Rail links go further: `StoryRail` centres the chapter on the reading line (`readingLine()` in `src/lib/story.tsx`), the same point that picks the active step, so a click and its highlight always agree. On lg each chapter is `--chapter-h` tall (half the free viewport, max 26rem), with end padding so the phone stays pinned while the last card is centred.
 - Header nav: "How it works" is active from `#how-it-works` through the end of the story (all chapters and gaps). Clicking a link activates it at once.
 
 Data flow:
@@ -119,7 +119,7 @@ native scroll
 
 `SmoothScroll` (`src/components/smooth-scroll.tsx`) wraps the page and runs Lenis 1.3.30 on the real window, so `useScroll` and story progress keep reading native `scrollY`. Smooth wheel scrolling is on for desktop only. Touch is native, and reduced motion starts no Lenis at all.
 
-- Anchors: one delegated click handler covers every in-page link. Lenis reads `scroll-padding-top` and `[data-chapter]` `scroll-margin-top`, so targets land where native anchors would. Do not add per-link scroll code.
+- Anchors: one delegated click handler covers every in-page link. Lenis reads `scroll-padding-top` and `[data-chapter]` `scroll-margin-top`, so targets land where native anchors would. Do not add per-link scroll code, except the rail (see above), which uses `scrollToY()`.
 - Lock: `useScrollLock(locked)` stops Lenis and sets `overflow: hidden` on `<html>` with a stable scrollbar gutter, then restores the exact scroll position. The org dialog and mobile menu use it.
 
 ### Copy and data

@@ -4,11 +4,11 @@ import { motion } from "motion/react";
 import { Check } from "lucide-react";
 import type { chapters } from "@/lib/content";
 import { duration, easeOut } from "@/lib/motion";
-import { stopMin } from "./story-layout";
+import { chapterMin } from "./story-layout";
 
 export function StoryChapter({ chapter }: { chapter: (typeof chapters)[number] }) {
   return (
-    <div className={`flex items-center py-6 ${stopMin}`}>
+    <div className={`flex items-center py-6 ${chapterMin}`}>
       <motion.article
         id={`chapter-${chapter.id}`}
         data-chapter={chapter.id}

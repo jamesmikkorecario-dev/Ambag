@@ -27,15 +27,10 @@ export function StoryProvider({ children, className }: { children: ReactNode; cl
   const { scrollY } = useScroll();
   const [stop, setStop] = useState(0);
 
-  // Reading line, in viewport px: centre of the free area. A sticky canvas spanning most of the width sits above
-  // the text; once stuck its bottom is constant, so the offset is measured per layout, not per scroll event.
+  // Reading line, in viewport px (see `readingLine`). Measured per layout, not per scroll event.
   const lineOffset = useRef(0);
   const measureLine = () => {
-    const canvas = ref.current?.querySelector("[data-story-canvas]");
-    const r = canvas?.getBoundingClientRect();
-    const style = canvas ? getComputedStyle(canvas) : null;
-    const covers = r && style && r.width > innerWidth * 0.6 && style.position === "sticky";
-    lineOffset.current = ((covers ? (parseFloat(style.top) || 0) + r.height : 0) + innerHeight) / 2;
+    lineOffset.current = readingLine(ref.current ?? document);
   };
 
   const update = (y: number) => {
@@ -97,4 +92,16 @@ export function useStory(): Story {
   const story = useContext(StoryContext);
   if (!story) throw new Error("useStory must be used inside <StoryProvider>");
   return story;
+}
+
+/**
+ * Reading line, in viewport px: centre of the free area. A sticky canvas spanning most of the width sits above the
+ * text (below lg); once stuck its bottom is constant. On lg the canvas sits beside the text, so it is the viewport centre.
+ */
+export function readingLine(root: ParentNode = document) {
+  const canvas = root.querySelector("[data-story-canvas]");
+  const r = canvas?.getBoundingClientRect();
+  const style = canvas ? getComputedStyle(canvas) : null;
+  const covers = r && style && r.width > innerWidth * 0.6 && style.position === "sticky";
+  return ((covers ? (parseFloat(style.top) || 0) + r.height : 0) + innerHeight) / 2;
 }

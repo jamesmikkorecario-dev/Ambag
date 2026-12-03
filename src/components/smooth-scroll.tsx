@@ -69,6 +69,12 @@ function start() {
   };
 }
 
+/** Scroll the window to `y`: smooth through Lenis when it runs, an instant jump otherwise (reduced motion). */
+export function scrollToY(y: number) {
+  if (active) active.scrollTo(y, { force: true });
+  else window.scrollTo({ top: y });
+}
+
 /**
  * Freeze page scrolling without moving it: stops Lenis and hides
  * overflow on <html> with a stable scrollbar gutter, so layout and scrollY stay put.

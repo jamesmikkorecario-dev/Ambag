@@ -91,7 +91,12 @@ p { text-wrap-style: pretty; }
 
 /* Below lg the phone canvas + rail stick under the header; story anchors (the "How it works" heading and
    each chapter) land below them, so the reading line never starts past step 1. */
-:root { --story-canvas-h: min(42svh, 24rem); --story-rail-h: 5.5rem; }
+:root {
+  --story-canvas-h: min(42svh, 24rem);
+  --story-rail-h: 5.5rem;
+  /* lg: scroll distance per chapter (half the free viewport, capped so tall screens don't open big gaps). */
+  --chapter-h: min(calc((100svh - var(--header-h)) / 2), 26rem);
+}
 @media (min-width: 48rem) { :root { --story-canvas-h: min(48svh, 30rem); } }
 [data-story] section[id], [data-chapter] { scroll-margin-top: calc(var(--story-canvas-h) + var(--story-rail-h)); }
 @media (min-width: 64rem), (max-height: 500px) { [data-story] section[id], [data-chapter] { scroll-margin-top: 0; } }

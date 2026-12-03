@@ -1,10 +1,26 @@
 "use client";
 
 import { motion, useTransform } from "motion/react";
+import type { MouseEvent } from "react";
+import { scrollToY } from "@/components/smooth-scroll";
 import { SlidingIndicator } from "@/components/ui/sliding-indicator";
 import { spring } from "@/lib/motion";
 import { chapters } from "@/lib/content";
-import { useStory } from "@/lib/story";
+import { readingLine, useStory } from "@/lib/story";
+
+/** Centre the chapter on the reading line, the same point that decides the active step, so click and highlight agree. */
+function goTo(e: MouseEvent<HTMLAnchorElement>, id: string) {
+  const card = document.getElementById(`chapter-${id}`);
+  if (!card || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  history.pushState(null, "", `#chapter-${id}`);
+  // The stop wrapper, not the article: the article may still carry its reveal offset.
+  const r = (card.parentElement ?? card).getBoundingClientRect();
+  scrollToY(Math.max(0, scrollY + r.top + r.height / 2 - readingLine()));
+  card.tabIndex = -1;
+  card.style.outline = "none";
+  card.focus({ preventScroll: true });
+}
 
 export function StoryRail() {
   const { progress, stop } = useStory();
@@ -21,6 +37,7 @@ export function StoryRail() {
           <li key={c.id} className="min-w-0 flex-none">
             <a
               href={`#chapter-${c.id}`}
+              onClick={(e) => goTo(e, c.id)}
               aria-current={active === c.id ? "step" : undefined}
               className="neu-item group relative isolate flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2 text-[13px] font-semibold"
             >
