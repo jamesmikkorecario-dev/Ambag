@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { chapters, nav } from "../src/lib/content";
+import { chapters, hero, nav, storyHeading } from "../src/lib/content";
 
 const rail = (page: import("@playwright/test").Page) => page.getByRole("navigation", { name: "Story progress" });
 
@@ -31,6 +31,20 @@ for (const c of chapters) {
     await expect(link).toHaveAttribute("aria-current", "step");
   });
 }
+
+// Regression: below lg the sticky phone covered the heading, so the jump overshot to step 2.
+test("See how it works lands on step 1 with the heading visible", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: hero.secondary.label }).click();
+  await expect(rail(page).getByRole("link", { name: chapters[0].label })).toHaveAttribute("aria-current", "step");
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await page.waitForTimeout(1200); // let the smooth scroll settle, then the step must still be 1
+  await expect(rail(page).locator("a[aria-current=step]")).toHaveText(new RegExp(chapters[0].label));
+  const canvasBottom = await page.locator("[data-story-canvas]").evaluate((el) => el.getBoundingClientRect().bottom);
+  const headingTop = await page.locator(`#${storyHeading.id}-heading`).evaluate((el) => el.getBoundingClientRect().top);
+  // Below lg the canvas sits on top of the text column; on lg it is beside it.
+  if ((page.viewportSize()?.width ?? 0) < 1024) expect(headingTop).toBeGreaterThanOrEqual(canvasBottom);
+});
 
 test.describe("header nav active state", () => {
   test.skip(({ isMobile }) => isMobile, "desktop project only");
