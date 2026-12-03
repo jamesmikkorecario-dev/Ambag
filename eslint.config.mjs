@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "test-results/**",
     "playwright-report/**",
+    // Deno edge functions: own runtime and imports (npm:, Deno globals).
+    "supabase/functions/**",
   ]),
 ]);
 
