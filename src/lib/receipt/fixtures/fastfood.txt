@@ -1,0 +1,14 @@
+JOLLIBEE
+SM CITY NORTH EDSA
+TIN 000-111-222-000
+SI# 0098123
+DINE IN  Order #45
+1 Chickenjoy Bucket 6pc  P529.00
+Coke Regular 2 @ 55.00         110.00
+Peach Mango Pie
+2 x 45.00                      90.00
+Yum Burger               l15.00 V
+AMOUNT DUE           ₱844.00
+VATable                753.57
+VAT 12%                 90.43
+Card VISA              844.00
