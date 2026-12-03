@@ -13,7 +13,11 @@ test.setTimeout(90_000);
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
 
-const axe = async (page: Page) => expect((await analyzeAxe(page)).violations).toEqual([]);
+const axe = async (page: Page) => {
+  // Tabs crossfade their panel; axe mid-fade reads muted text at partial opacity as low contrast.
+  if (await page.getByRole("tabpanel").count()) await expect(page.getByRole("tabpanel")).toHaveCSS("opacity", "1");
+  expect((await analyzeAxe(page)).violations).toEqual([]);
+};
 
 /** Signs a fresh user up with a password. `sb` is that user's API client; `cookies` is the same session for the browser (no magic-link port limits). */
 async function newUser(info: TestInfo, tag: string, name: string) {

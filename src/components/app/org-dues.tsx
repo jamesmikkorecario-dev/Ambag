@@ -15,6 +15,7 @@ import { shortDay } from "@/lib/org/amounts";
 import type { DuesPaymentRow, DuesRow } from "@/lib/org/db";
 import { SettleAction } from "./settle-action";
 import type { ActionResult } from "./group-rpc";
+import { callAction } from "./group-use-action";
 
 type Person = { id: string; name: string };
 
@@ -129,7 +130,7 @@ function DuesForm({ groupId }: { groupId: string }) {
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     start(async () => {
-      const r = await createDues({ groupId, title, amount, dueOn });
+      const r = await callAction(createDues({ groupId, title, amount, dueOn }));
       setFailed(r.ok ? undefined : r);
       if (r.ok) {
         setTitle("");

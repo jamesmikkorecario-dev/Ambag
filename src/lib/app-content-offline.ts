@@ -2,6 +2,8 @@
 export const offline = {
   banner: "You’re offline. New expenses are saved on this phone.",
   needsConnection: "Settling up and invites need a connection.",
+  actionOffline: "You’re offline. This needs a connection; try again when you’re back online.",
+  actionFailed: "Couldn’t reach Ambag. Check your connection and try again.",
   queued: "Saved on this phone. It will sync when you’re back online.",
   pending: (n: number) => `${n} to sync`,
   syncNow: "Sync now",

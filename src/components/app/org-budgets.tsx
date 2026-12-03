@@ -13,6 +13,7 @@ import { ORG_CATEGORIES, type OrgCategory } from "@/lib/org/categories";
 import type { BudgetUsageRow } from "@/lib/org/db";
 import { GroupConfirmAction } from "./group-confirm-action";
 import type { ActionResult } from "./group-rpc";
+import { callAction } from "./group-use-action";
 
 const isCategory = (c: string | null): c is OrgCategory => ORG_CATEGORIES.some((x) => x === c);
 
@@ -31,7 +32,7 @@ export function OrgBudgets({ groupId, rows, canEdit }: { groupId: string; rows: 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     start(async () => {
-      const r = await saveBudget({ groupId, category, amount });
+      const r = await callAction(saveBudget({ groupId, category, amount }));
       setFailed(r.ok ? undefined : r);
       if (r.ok) setAmount("");
     });

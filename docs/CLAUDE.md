@@ -23,7 +23,9 @@ Read `docs/DESIGN.md` before any visual or motion change. It is the source of tr
 
 - `src/app/(marketing)/page.tsx`: landing page section order. `(marketing)/layout.tsx` adds Lenis.
 - `src/app/(app)/app/**`: the signed-in app; `src/app/(auth)/**` sign-in; `src/app/auth/confirm` magic-link callback; `src/proxy.ts` session refresh + `/app` guard.
-- `src/lib/supabase/`: typed server and browser clients, generated `types.ts`. `src/lib/money/`: splits, balances, fewest transfers (pure, unit-tested). `src/lib/app-content.ts`: app copy.
+- `src/lib/supabase/`: typed server and browser clients, generated `types.ts`. `src/lib/money/`: splits, balances, fewest transfers (pure, unit-tested). `src/lib/settle/plan.ts`: `loadPlans` (balances + transfer plan + pending settlements; don't recompute balances elsewhere). `src/lib/receipt/` (OCR text parser) and `src/lib/receipt-ocr/` (tesseract.js wrapper). `src/lib/offline/` (IndexedDB outbox + sync). `src/lib/org/`, `src/lib/export/` (CSV). `src/lib/app-content*.ts`: app copy.
+- Server Action calls from client components go through `useAction` / `callAction` (`src/components/app/group-use-action.ts`) so offline or dropped connections show a message instead of crashing.
+- `public/sw.js`: service worker (offline caching + push). `src/app/manifest.ts`: PWA manifest. Print views hide `[data-app-chrome]`.
 - `supabase/migrations/`: schema + RLS (every table has RLS). Write expenses through the `save_expense` RPC (payer and share sums are checked at commit).
 - `src/app/globals.css`: tokens (`light-dark()`), neumorphic utilities, motion CSS mirrors.
 - `src/lib/content.ts`: all copy, demo data, `STOPS`, `formatPeso`.

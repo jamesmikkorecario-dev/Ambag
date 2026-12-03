@@ -6,6 +6,7 @@ import { createInvite } from "@/app/(app)/app/groups/actions";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { invite as copy } from "@/lib/app-content";
+import { callAction } from "./group-use-action";
 
 type Created = { url: string; qr: string; expires: string };
 
@@ -18,7 +19,7 @@ export function InvitePanel({ groupId, memberId, size }: { groupId: string; memb
 
   const create = () =>
     start(async () => {
-      const result = await createInvite(groupId, memberId);
+      const result = await callAction(createInvite(groupId, memberId));
       if (!result.ok) return setError(result.error);
       const url = `${location.origin}/app/join/${result.token}`;
       const { toDataURL } = await import("qrcode");
