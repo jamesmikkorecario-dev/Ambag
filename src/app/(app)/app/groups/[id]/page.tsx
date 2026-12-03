@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { List, ListRow } from "@/components/ui/list";
 import { group as copy, groups } from "@/lib/app-content";
+import { settle } from "@/lib/app-content-settle";
 import { formatCentavos } from "@/lib/money/format";
 import { requireUser } from "@/lib/supabase/server";
 
@@ -26,9 +27,9 @@ export async function generateMetadata({ params }: PageProps<"/app/groups/[id]">
 export default async function GroupPage({ params }: PageProps<"/app/groups/[id]">) {
   const { id } = await params;
   const { supabase, user } = await requireUser();
-  const [group, members, balances, expenses] = await Promise.all([
+  const [group, members, balances, expenses, pending] = await Promise.all([
     supabase.from("groups").select("name, kind").eq("id", id).maybeSingle(),
-    supabase.from("group_members").select("id, user_id, display_name").eq("group_id", id).order("created_at"),
+    supabase.from("group_members").select("id, user_id, display_name, role").eq("group_id", id).order("created_at"),
     supabase.from("member_balances").select("member_id, balance").eq("group_id", id),
     supabase
       .from("expenses")
@@ -37,10 +38,11 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
       .is("deleted_at", null)
       .order("spent_on", { ascending: false })
       .order("created_at", { ascending: false }),
+    supabase.from("settlements").select("to_member").eq("group_id", id).eq("status", "pending"),
   ]);
   // A malformed id errors, and RLS hides groups you're not in: both are "not found".
   if (!group.data) notFound();
-  if (members.error || balances.error || expenses.error) {
+  if (members.error || balances.error || expenses.error || pending.error) {
     return (
       <p role="alert" className="text-danger">
         {copy.loadError}
@@ -53,6 +55,12 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
   const me = members.data.find((m) => m.user_id === user.id);
   const mine = me ? (balanceOf.get(me.id) ?? 0) : 0;
   const total = expenses.data.reduce((sum, e) => sum + e.total, 0);
+  // Pending payments you can confirm: addressed to you, or to a guest you're owner/treasurer for.
+  const privileged = me?.role === "owner" || me?.role === "treasurer";
+  const waiting = pending.data.filter((s) => {
+    const to = members.data.find((m) => m.id === s.to_member);
+    return to && (to.user_id === user.id || (to.user_id === null && privileged));
+  }).length;
   const headline = mine > 0 ? copy.owed(formatCentavos(mine)) : mine < 0 ? copy.owe(formatCentavos(-mine)) : copy.even;
 
   const paidBy = (payers: { member_id: string; amount: number }[]) => {
@@ -75,10 +83,22 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
         <div>
           <p className={`text-2xl font-bold tracking-[-0.02em] ${mine > 0 ? "text-success" : mine < 0 ? "text-accent" : ""}`}>{headline}</p>
           <p className="mt-1 text-sm text-muted-foreground">{copy.totalSpent(formatCentavos(total))}</p>
+          {waiting ? (
+            <p className="mt-1 text-sm font-semibold">
+              <Link href={`/app/groups/${id}/settle`} className="underline underline-offset-2 hover:text-accent">
+                {settle.waitingOnYou(waiting)}
+              </Link>
+            </p>
+          ) : null}
         </div>
-        <Link href={`/app/groups/${id}/expenses/new`} className={buttonClass("primary", "md", "self-end")}>
-          {copy.addExpense}
-        </Link>
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          <Link href={`/app/groups/${id}/settle`} className={buttonClass("soft", "md")}>
+            {settle.entry}
+          </Link>
+          <Link href={`/app/groups/${id}/expenses/new`} className={buttonClass("primary", "md")}>
+            {copy.addExpense}
+          </Link>
+        </div>
       </Card>
 
       <h2 className="mb-1 text-xl font-bold tracking-[-0.02em]">{copy.expensesTitle}</h2>
