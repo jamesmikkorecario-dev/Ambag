@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { friendlyError, groupRpc, type ActionResult, type MemberRole } from "@/components/app/group-rpc";
+import { friendlyError, type ActionResult, type MemberRole } from "@/components/app/group-rpc";
 import { groups, invite, members } from "@/lib/app-content";
 import { requireUser } from "@/lib/supabase/server";
 
@@ -69,7 +69,7 @@ export async function setMemberRole(groupId: string, memberId: string, newRole: 
 export async function removeMember(groupId: string, memberId: string): Promise<ActionResult> {
   if (!id.safeParse(groupId).success || !id.safeParse(memberId).success) return generic;
   const { supabase } = await requireUser();
-  const { error } = await groupRpc(supabase).remove(memberId);
+  const { error } = await supabase.rpc("remove_member", { p_member: memberId });
   if (error) return { ok: false, error: friendlyError(error.message) };
   refresh(groupId);
   return { ok: true };
@@ -78,7 +78,7 @@ export async function removeMember(groupId: string, memberId: string): Promise<A
 export async function leaveGroup(groupId: string): Promise<ActionResult> {
   if (!id.safeParse(groupId).success) return generic;
   const { supabase } = await requireUser();
-  const { error } = await groupRpc(supabase).leave(groupId);
+  const { error } = await supabase.rpc("leave_group", { p_group: groupId });
   if (error) return { ok: false, error: friendlyError(error.message) };
   revalidatePath("/app/groups");
   redirect("/app/groups");
