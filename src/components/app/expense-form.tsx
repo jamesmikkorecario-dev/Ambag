@@ -15,6 +15,7 @@ import { centavosToInput } from "@/lib/expense/form";
 import { formatCentavos } from "@/lib/money/format";
 import { useOnline } from "@/lib/offline/hooks";
 import { queueExpense } from "@/lib/offline/outbox";
+import { ExpenseScanButton } from "./expense-scan";
 import { ExpenseSplit, Invalid, memberLabel, type MemberRow } from "./expense-split";
 
 /** Add/edit expense form. State is the raw input; the preview and validation run the same builder the server runs. */
@@ -76,7 +77,13 @@ export function ExpenseForm({ initial, members, backHref, note }: { initial: Exp
   return (
     <form ref={form} onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
       {note ? <p className="neu-inset rounded-2xl px-4 py-3 text-sm">{note}</p> : null}
-      {/* scan button slot: Main glues ExpenseScanButton here (pass disabled={!online}: scanning needs a connection) */}
+      <ExpenseScanButton
+        groupId={input.groupId}
+        expenseId={newId}
+        members={members}
+        disabled={!online}
+        onScanned={(p) => set({ ...p, title: input.title || p.title })}
+      />
       <Field
         label={copy.titleLabel}
         placeholder={copy.titlePlaceholder}

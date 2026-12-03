@@ -68,8 +68,8 @@ async function setup(page: Page, info: TestInfo) {
   return { groupId: group!.id as string, title: `Lunch ${stamp}` };
 }
 
-// Main enables this once `ExpenseScanButton` is wired into expense-form.tsx: change `test.fixme` to `test`.
-test.fixme("scan a receipt, use the items, save, and see the receipt on the expense", async ({ page }, info) => {
+// Real OCR: tesseract.js fetches its worker, core and English data from the jsDelivr CDN, so this needs internet.
+test("scan a receipt, use the items, save, and see the receipt on the expense", async ({ page }, info) => {
   test.setTimeout(240_000);
   const { groupId, title } = await setup(page, info);
 
@@ -100,7 +100,8 @@ test.fixme("scan a receipt, use the items, save, and see the receipt on the expe
   await expect(page.getByRole("heading", { level: 1, name: copy.editTitle })).toBeVisible();
   const thumb = page.getByRole("img", { name: scan.receiptAlt });
   await expect(thumb).toBeVisible();
-  expect(await thumb.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  // The image loads after the element is visible; poll so a slow signed-URL fetch isn't a false failure.
+  await expect.poll(() => thumb.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
   await expect(page.getByRole("link", { name: scan.receiptOpen })).toHaveAttribute("target", "_blank");
 
   // Saving again without a new scan keeps the receipt.
