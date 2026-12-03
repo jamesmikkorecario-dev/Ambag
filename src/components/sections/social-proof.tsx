@@ -23,11 +23,12 @@ export function SocialProof() {
             </span>
           </dd>
         </dl>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 md:border-l md:border-border md:pl-12">
+        {/* Phones: one row of three with hairline dividers (no orphan stat); sm+: open row; md+: beside the lead stat. */}
+        <dl className="grid grid-cols-3 divide-x divide-border border-t border-border pt-6 sm:gap-x-6 sm:divide-x-0 md:border-t-0 md:border-l md:pt-0 md:pl-12">
           {proof.stats.map((s) => (
-            <div key={s.label} className="flex flex-col-reverse gap-1">
-              <dt className="text-sm text-muted-foreground">{s.label}</dt>
-              <dd className="text-2xl font-bold tracking-tight">{s.value}</dd>
+            <div key={s.label} className="flex min-w-0 flex-col-reverse justify-end gap-1 px-2 first:pl-0 last:pr-0 min-[360px]:px-3 sm:px-0">
+              <dt className="text-xs leading-snug text-muted-foreground sm:text-sm">{s.label}</dt>
+              <dd className="text-lg font-bold tracking-tight whitespace-nowrap min-[360px]:text-xl sm:text-2xl">{s.value}</dd>
             </div>
           ))}
         </dl>
