@@ -41,13 +41,14 @@ export function Accordion({
         const isOpen = open.includes(item.id);
         const btnId = `${base}-${item.id}-btn`;
         const panelId = `${base}-${item.id}-panel`;
+        // Straight hairline between two closed rows only: a border on a rounded row curves at its ends and makes rows look stacked.
+        const divider = i < items.length - 1 && !isOpen && !open.includes(items[i + 1].id);
         return (
           <div
             key={item.id}
-            className={`rounded-[22px] transition-[background-color] ${
-              isOpen ? "neu-indicator" : i < items.length - 1 ? "border-b border-border" : ""
-            }`}
+            className={`relative rounded-[22px] ${isOpen ? "neu-indicator my-1.5 first:mt-0 last:mb-0" : ""}`}
           >
+            {divider ? <span aria-hidden className="absolute inset-x-5 bottom-0 h-px bg-border" /> : null}
             <h3>
               <button
                 ref={(el) => {
