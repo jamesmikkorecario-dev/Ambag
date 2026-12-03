@@ -36,7 +36,7 @@ export function StoryHero() {
       </motion.div>
       <motion.h1
         {...group(1)}
-        className="text-[clamp(2.75rem,7vw+0.5rem,5rem)] leading-[0.98] font-extrabold tracking-[-0.045em]"
+        className="text-[clamp(2.75rem,7vw+0.5rem,5rem)] leading-[1.06] font-extrabold tracking-[-0.045em]"
       >
         {hero.titleParts[0]}
         <span className="text-accent">{hero.titleParts[1]}</span>

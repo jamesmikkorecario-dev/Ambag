@@ -23,7 +23,7 @@ export function SectionHeading({
       <motion.h2
         {...reveal()}
         id={`${id}-heading`}
-        className={`text-[clamp(2rem,4vw+0.5rem,3.25rem)] leading-[1.02] font-extrabold tracking-[-0.035em] ${className}`}
+        className={`text-[clamp(2rem,4vw+0.5rem,3.25rem)] leading-[1.08] font-extrabold tracking-[-0.035em] ${className}`}
       >
         {title}
       </motion.h2>
