@@ -14,7 +14,7 @@ function allocate(total: number, weights: number[]): number[] {
   const T = BigInt(total);
   const parts = weights.map((w) => (T * BigInt(w)) / sum);
   const rems = weights.map((w, i) => ({ i, r: (T * BigInt(w)) % sum }));
-  let left = Number(T - parts.reduce((a, b) => a + b, 0n));
+  const left = Number(T - parts.reduce((a, b) => a + b, 0n));
   rems.sort((a, b) => (a.r === b.r ? a.i - b.i : a.r > b.r ? -1 : 1));
   const out = parts.map(Number);
   for (let k = 0; k < left; k++) out[rems[k].i]++;
@@ -57,7 +57,10 @@ export function splitByItems(
 export function validateExact(total: number, amounts: Split): Split {
   nat(total, "total");
   let sum = 0;
-  for (const v of Object.values(amounts)) (nat(v, "amount"), (sum += v));
+  for (const v of Object.values(amounts)) {
+    nat(v, "amount");
+    sum += v;
+  }
   if (sum !== total) throw new RangeError("exact amounts must sum to total");
   return { ...amounts };
 }
@@ -67,12 +70,24 @@ export function netBalances(
   settlements: Transfer[],
 ): Split {
   const b: Split = {};
-  const add = (id: string, v: number) => (b[id] = (b[id] ?? 0) + v);
+  const add = (id: string, v: number) => {
+    b[id] = (b[id] ?? 0) + v;
+  };
   for (const e of expenses) {
-    for (const [id, v] of Object.entries(e.payers)) (nat(v, "paid"), add(id, v));
-    for (const [id, v] of Object.entries(e.shares)) (nat(v, "share"), add(id, -v));
+    for (const [id, v] of Object.entries(e.payers)) {
+      nat(v, "paid");
+      add(id, v);
+    }
+    for (const [id, v] of Object.entries(e.shares)) {
+      nat(v, "share");
+      add(id, -v);
+    }
   }
-  for (const s of settlements) (nat(s.amount, "settlement"), add(s.from, s.amount), add(s.to, -s.amount));
+  for (const s of settlements) {
+    nat(s.amount, "settlement");
+    add(s.from, s.amount);
+    add(s.to, -s.amount);
+  }
   return b;
 }
 
