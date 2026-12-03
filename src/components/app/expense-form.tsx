@@ -113,7 +113,7 @@ export function ExpenseForm({ initial, members, backHref, note }: { initial: Exp
                         aria-invalid={errors[`payer.${m.id}`] ? true : undefined}
                         value={p?.amount ?? ""}
                         onChange={(e) => setPayerAmount(m.id, e.target.value)}
-                        className={`${inputClass} w-32! text-right tabular-nums`}
+                        className={`${inputClass} w-32! text-right`}
                       />
                     </li>
                   );
@@ -123,7 +123,7 @@ export function ExpenseForm({ initial, members, backHref, note }: { initial: Exp
                 <p className="mt-2 text-sm text-danger">{expenseErrors.payerAmount}</p>
               ) : null}
               {built.total !== null ? (
-                <p role="status" className="mt-2 text-sm text-muted-foreground tabular-nums">
+                <p role="status" className="mt-2 text-sm text-muted-foreground">
                   {copy.remaining(paidLeft)}
                 </p>
               ) : null}

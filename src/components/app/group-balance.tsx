@@ -6,7 +6,7 @@ export function BalanceAmount({ cents, label }: { cents: number; label?: string 
   const tone = cents > 0 ? "text-success" : cents < 0 ? "text-accent" : "text-muted-foreground";
   return (
     <>
-      <span className={`block font-semibold tabular-nums ${tone}`}>
+      <span className={`block font-semibold ${tone}`}>
         {sign}
         {formatCentavos(Math.abs(cents))}
       </span>

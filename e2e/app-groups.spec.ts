@@ -4,6 +4,8 @@ import { group, groups, invite, join, members, signIn } from "../src/lib/app-con
 
 // Needs local Supabase (`npx supabase start`) with Mailpit on :54324, and the app built with its env vars.
 test.skip(process.env.SUPABASE_E2E !== "1", "set SUPABASE_E2E=1 with local Supabase running");
+// Two users, two magic-link sign-ins and several server round trips: ~22 s alone, more under a full parallel run.
+test.setTimeout(90_000);
 
 const MAILPIT = "http://127.0.0.1:54324/api/v1";
 const WCAG = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];

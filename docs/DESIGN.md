@@ -236,7 +236,7 @@ Different in the app:
   - List rows are flat, separated by straight hairline dividers inset to the text.
   - Inset wells only for inputs and selected states.
 - **Density:** headings around `text-xl`–`text-2xl`, not the landing page's display sizes. Rows at least 56px tall, controls at least 44px.
-- **Money:** amounts use `tabular-nums` and are right-aligned in lists. Owed to you uses `text-success` and you owe uses `text-accent`, and each also has a sign or label (never colour alone).
+- **Money:** amounts are right-aligned in lists. No `tabular-nums` (Schibsted’s tabular figures space commas and periods like a monospace font). Owed to you uses `text-success` and you owe uses `text-accent`, and each also has a sign or label (never colour alone).
 - **Navigation:** bottom tab bar on phones (Groups, Utang, Add, Profile). On lg, a left rail. No sticky marketing header.
 - **Motion:** feedback only, ≤200 ms: press scale, tab and segment slide (`SlidingIndicator`), list add/remove fade. No Lenis, no scroll-driven effects, no ambient mascot loops on working screens.
 - **States:** every list has an `EmptyState`, every async action has a pending and an error state, and every offline-only limit is explained inline.

@@ -73,8 +73,8 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
 
       <Card className="mb-8 flex flex-col gap-4 sm:p-6">
         <div>
-          <p className={`text-2xl font-bold tracking-[-0.02em] tabular-nums ${mine > 0 ? "text-success" : mine < 0 ? "text-accent" : ""}`}>{headline}</p>
-          <p className="mt-1 text-sm text-muted-foreground tabular-nums">{copy.totalSpent(formatCentavos(total))}</p>
+          <p className={`text-2xl font-bold tracking-[-0.02em] ${mine > 0 ? "text-success" : mine < 0 ? "text-accent" : ""}`}>{headline}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{copy.totalSpent(formatCentavos(total))}</p>
         </div>
         <Link href={`/app/groups/${id}/expenses/new`} className={buttonClass("primary", "md", "self-end")}>
           {copy.addExpense}
@@ -92,7 +92,7 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
               href={`/app/groups/${id}/expenses/${e.id}`}
               title={e.title}
               subtitle={`${shortDate(e.spent_on)} · ${paidBy(e.expense_payers)}`}
-              trailing={<span className="font-semibold tabular-nums">{formatCentavos(e.total)}</span>}
+              trailing={<span className="font-semibold">{formatCentavos(e.total)}</span>}
             />
           ))}
         </List>

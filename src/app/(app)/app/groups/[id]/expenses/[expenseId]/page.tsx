@@ -40,17 +40,17 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
         <p className="text-muted-foreground">
           {copy.inGroup(group.name)} · {date}
         </p>
-        <p className="mt-4 text-2xl font-bold tabular-nums">{total}</p>
+        <p className="mt-4 text-2xl font-bold">{total}</p>
         <h2 className="mt-6 text-sm font-semibold">{copy.whoPaidLegend}</h2>
         <List>
           {e.expense_payers.map((p) => (
-            <ListRow key={p.member_id} leading={<Avatar name={name(p.member_id)} size="sm" />} title={name(p.member_id)} trailing={<span className="tabular-nums">{formatCentavos(p.amount)}</span>} />
+            <ListRow key={p.member_id} leading={<Avatar name={name(p.member_id)} size="sm" />} title={name(p.member_id)} trailing={<span>{formatCentavos(p.amount)}</span>} />
           ))}
         </List>
         <h2 className="mt-6 text-sm font-semibold">{copy.previewLegend}</h2>
         <List>
           {e.expense_shares.map((s) => (
-            <ListRow key={s.member_id} leading={<Avatar name={name(s.member_id)} size="sm" />} title={name(s.member_id)} trailing={<span className="tabular-nums">{formatCentavos(s.amount)}</span>} />
+            <ListRow key={s.member_id} leading={<Avatar name={name(s.member_id)} size="sm" />} title={name(s.member_id)} trailing={<span>{formatCentavos(s.amount)}</span>} />
           ))}
         </List>
         <p className="mt-6 text-sm text-muted-foreground">{copy.readOnlyNote}</p>

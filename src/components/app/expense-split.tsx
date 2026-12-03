@@ -73,7 +73,7 @@ export function ExpenseSplit({ input, set, members, shares, errors }: Props) {
                       <input type="checkbox" className={check} checked={on} onChange={(e) => set({ equal: toggle(input.equal, m.id, e.target.checked) })} />
                       <Avatar name={m.name} size="sm" />
                       <span className="min-w-0 flex-1 truncate font-semibold">{memberLabel(m)}</span>
-                      <span className="tabular-nums">{on ? amount(m.id) : ""}</span>
+                      <span>{on ? amount(m.id) : ""}</span>
                     </label>
                   </li>
                 );
@@ -95,7 +95,7 @@ export function ExpenseSplit({ input, set, members, shares, errors }: Props) {
                     <Avatar name={m.name} size="sm" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{memberLabel(m)}</span>
-                      <span className="block text-sm text-muted-foreground tabular-nums">
+                      <span className="block text-sm text-muted-foreground">
                         {copy.shareCount(w)} · {w > 0 ? amount(m.id) : formatCentavos(0)}
                       </span>
                     </span>
@@ -123,7 +123,7 @@ export function ExpenseSplit({ input, set, members, shares, errors }: Props) {
           {members
             .filter((m) => (shares[m.id] ?? 0) > 0)
             .map((m) => (
-              <ListRow key={m.id} leading={<Avatar name={m.name} size="sm" />} title={memberLabel(m)} trailing={<span className="tabular-nums">{amount(m.id)}</span>} />
+              <ListRow key={m.id} leading={<Avatar name={m.name} size="sm" />} title={memberLabel(m)} trailing={<span>{amount(m.id)}</span>} />
             ))}
         </List>
       )}
@@ -151,14 +151,14 @@ function ExactRows({ input, set, members, errors }: Omit<Props, "shares">) {
                 aria-invalid={errors[`exact.${m.id}`] ? true : undefined}
                 value={input.exact[m.id] ?? ""}
                 onChange={(e) => set({ exact: { ...input.exact, [m.id]: e.target.value } })}
-                className={`${inputClass} w-32! text-right tabular-nums`}
+                className={`${inputClass} w-32! text-right`}
               />
             </li>
           ))}
         </List>
         <FieldMessages error={fieldError} />
         {total !== null ? (
-          <p role="status" className="mt-2 text-sm text-muted-foreground tabular-nums">
+          <p role="status" className="mt-2 text-sm text-muted-foreground">
             {copy.remaining(total - sumOptional(members.map((m) => input.exact[m.id] ?? "")))}
           </p>
         ) : null}

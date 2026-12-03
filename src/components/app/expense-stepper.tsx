@@ -22,7 +22,7 @@ export function ExpenseStepper({
       <IconButton label={lessLabel} disabled={value <= min} onClick={() => onChange(value - 1)} className="disabled:opacity-55">
         <Minus aria-hidden className="size-4" />
       </IconButton>
-      <output aria-live="polite" className="w-8 text-center font-semibold tabular-nums">
+      <output aria-live="polite" className="w-8 text-center font-semibold">
         {value}
       </output>
       <IconButton label={moreLabel} disabled={value >= max} onClick={() => onChange(value + 1)} className="disabled:opacity-55">
