@@ -2,6 +2,7 @@ import { z } from "zod";
 import { expenseErrors as msg } from "@/lib/app-content-expense";
 import { splitByItems, splitByShares, splitEqual, validateExact, type Split } from "@/lib/money";
 import { parsePeso } from "@/lib/money/format";
+import { ORG_CATEGORIES } from "@/lib/org/categories";
 
 export const MODES = ["equal", "share", "item", "exact"] as const;
 export type Mode = (typeof MODES)[number];
@@ -33,6 +34,8 @@ export const expenseInputSchema = z.object({
   tax: text,
   /** Storage path of an already-uploaded receipt photo (see `receiptPath`). Absent = leave the stored receipt as it is. */
   receiptPath: z.string().max(200).optional(),
+  /** Org groups only; absent = Uncategorized. */
+  category: z.enum(ORG_CATEGORIES).optional(),
 }).refine((v) => v.receiptPath === undefined || (v.id !== undefined && RECEIPT_EXT.some((e) => v.receiptPath === receiptPath(v.groupId, v.id!, e))), {
   path: ["receiptPath"],
   message: "Receipt path must be <groupId>/receipts/<expenseId>.(jpg|png|webp)",
@@ -52,6 +55,7 @@ export type SavePayload = {
   shares: { member_id: string; amount: number }[];
   items?: PayloadItem[];
   receipt_path?: string;
+  category?: string;
 };
 
 /** Blank or zero → 0, a valid amount → centavos, anything else → null. */
@@ -176,6 +180,7 @@ export function buildExpense(input: ExpenseInput, members: readonly string[]) {
           shares: Object.entries(shares).map(([member_id, amount]) => ({ member_id, amount })),
           ...(items ? { items } : {}),
           ...(input.receiptPath ? { receipt_path: input.receiptPath } : {}),
+          ...(input.category ? { category: input.category } : {}),
         }
       : undefined;
   return { errors, total, shares, payload };

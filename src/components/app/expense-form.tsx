@@ -10,16 +10,18 @@ import { Field, inputClass } from "@/components/ui/field";
 import { List } from "@/components/ui/list";
 import { Select } from "@/components/ui/select";
 import { expense as copy, expenseErrors } from "@/lib/app-content-expense";
+import { org } from "@/lib/app-content-org";
 import { buildExpense, sumOptional, type ExpenseInput } from "@/lib/expense/build";
 import { centavosToInput } from "@/lib/expense/form";
 import { formatCentavos } from "@/lib/money/format";
+import { ORG_CATEGORIES } from "@/lib/org/categories";
 import { useOnline } from "@/lib/offline/hooks";
 import { queueExpense } from "@/lib/offline/outbox";
 import { ExpenseScanButton } from "./expense-scan";
 import { ExpenseSplit, Invalid, memberLabel, type MemberRow } from "./expense-split";
 
 /** Add/edit expense form. State is the raw input; the preview and validation run the same builder the server runs. */
-export function ExpenseForm({ initial, members, backHref, note }: { initial: ExpenseInput; members: MemberRow[]; backHref: string; note?: string }) {
+export function ExpenseForm({ initial, members, backHref, note, isOrg = false }: { initial: ExpenseInput; members: MemberRow[]; backHref: string; note?: string; isOrg?: boolean }) {
   const online = useOnline();
   const router = useRouter();
   const [input, setInput] = useState(initial);
@@ -106,6 +108,15 @@ export function ExpenseForm({ initial, members, backHref, note }: { initial: Exp
         error={errors.amount}
       />
       <Field label={copy.dateLabel} type="date" value={input.spentOn} onChange={(e) => set({ spentOn: e.target.value })} error={errors.spentOn} />
+      {isOrg ? (
+        <Select
+          label={org.expenseCategoryLabel}
+          hint={org.expenseCategoryHint}
+          value={input.category ?? ""}
+          onChange={(c) => set({ category: ORG_CATEGORIES.find((x) => x === c) })}
+          options={[{ value: "", label: org.uncategorized }, ...ORG_CATEGORIES.map((c) => ({ value: c as string, label: c }))]}
+        />
+      ) : null}
 
       <div className="flex flex-col gap-2">
         {multi ? (

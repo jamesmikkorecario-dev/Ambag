@@ -11,8 +11,10 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { List, ListRow } from "@/components/ui/list";
 import { group as copy, groups } from "@/lib/app-content";
+import { org } from "@/lib/app-content-org";
 import { settle } from "@/lib/app-content-settle";
 import { formatCentavos } from "@/lib/money/format";
+import { orgDb } from "@/lib/org/db";
 import { requireUser } from "@/lib/supabase/server";
 
 const shortDate = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -50,11 +52,25 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
     );
   }
 
+  // Org groups only: expenses that are not counted yet (waiting for approval, or rejected). Not in the generated types.
+  const isOrg = group.data.kind === "org";
+  const held = new Map<string, "pending" | "rejected">();
+  if (isOrg) {
+    const { data } = await orgDb(supabase)
+      .from("expenses")
+      .select("id, approval_status")
+      .eq("group_id", id)
+      .in("approval_status", ["pending", "rejected"])
+      .is("deleted_at", null)
+      .returns<{ id: string; approval_status: "pending" | "rejected" }[]>();
+    for (const r of data ?? []) held.set(r.id, r.approval_status);
+  }
+
   const balanceOf = new Map(balances.data.map((b) => [b.member_id, b.balance]));
   const nameOf = new Map(members.data.map((m) => [m.id, m.display_name]));
   const me = members.data.find((m) => m.user_id === user.id);
   const mine = me ? (balanceOf.get(me.id) ?? 0) : 0;
-  const total = expenses.data.reduce((sum, e) => sum + e.total, 0);
+  const total = expenses.data.reduce((sum, e) => (held.has(e.id) ? sum : sum + e.total), 0);
   // Pending payments you can confirm: addressed to you, or to a guest you're owner/treasurer for.
   const privileged = me?.role === "owner" || me?.role === "treasurer";
   const waiting = pending.data.filter((s) => {
@@ -92,6 +108,12 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
           ) : null}
         </div>
         <div className="flex flex-wrap items-center justify-end gap-3">
+          {isOrg ? (
+            <Link href={`/app/groups/${id}/org`} className={buttonClass("soft", "md")}>
+              {org.entry}
+            </Link>
+          ) : null}
+          {/* ExportLinks slot */}
           <Link href={`/app/groups/${id}/settle`} className={buttonClass("soft", "md")}>
             {settle.entry}
           </Link>
@@ -112,7 +134,12 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
               href={`/app/groups/${id}/expenses/${e.id}`}
               title={e.title}
               subtitle={`${shortDate(e.spent_on)} · ${paidBy(e.expense_payers)}`}
-              trailing={<span className="font-semibold">{formatCentavos(e.total)}</span>}
+              trailing={
+                <>
+                  <span className="block font-semibold">{formatCentavos(e.total)}</span>
+                  {held.has(e.id) ? <span className="block text-xs font-semibold text-muted-foreground">{org.badges[held.get(e.id)!]}</span> : null}
+                </>
+              }
             />
           ))}
         </List>

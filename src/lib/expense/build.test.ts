@@ -129,6 +129,13 @@ describe("buildExpense", () => {
     expect(buildExpense(input({ id }), members).payload).not.toHaveProperty("receipt_path");
   });
 
+  it("passes the category through, omits it when absent, and the schema only takes the org list", () => {
+    expect(buildExpense(input({ category: "Food" }), members).payload?.category).toBe("Food");
+    expect(buildExpense(input({}), members).payload).not.toHaveProperty("category");
+    expect(expenseInputSchema.safeParse(input({ category: "Food" })).success).toBe(true);
+    expect(expenseInputSchema.safeParse({ ...input({}), category: "Snacks" }).success).toBe(false);
+  });
+
   it("schema: a receipt path must sit in this group's receipts folder under this expense's id", () => {
     const id = "00000000-0000-4000-8000-0000000000e1";
     const other = "00000000-0000-4000-8000-0000000000e2";

@@ -9,6 +9,7 @@ import { List, ListRow } from "@/components/ui/list";
 import { expense as copy } from "@/lib/app-content-expense";
 import { scan } from "@/lib/app-content-scan";
 import { inputFromSaved } from "@/lib/expense/form";
+import { ORG_CATEGORIES } from "@/lib/org/categories";
 import { formatCentavos } from "@/lib/money/format";
 import { loadGroup } from "../load";
 
@@ -17,15 +18,18 @@ export const metadata: Metadata = { title: `${copy.editTitle} · Ambag` };
 export default async function ExpensePage({ params }: { params: Promise<{ id: string; expenseId: string }> }) {
   const { id, expenseId } = await params;
   const { supabase, user, group, members, me } = await loadGroup(id);
-  const { data: e } = await supabase
-    .from("expenses")
-    .select(
-      "id, title, total, spent_on, split_mode, created_by, receipt_path, expense_payers(member_id, amount), expense_shares(member_id, amount), expense_items(label, amount, qty, expense_item_members(member_id))",
-    )
-    .eq("id", expenseId)
-    .eq("group_id", id)
-    .is("deleted_at", null)
-    .maybeSingle();
+  const [{ data: e }, { data: kind }] = await Promise.all([
+    supabase
+      .from("expenses")
+      .select(
+        "id, title, total, spent_on, split_mode, created_by, receipt_path, category, expense_payers(member_id, amount), expense_shares(member_id, amount), expense_items(label, amount, qty, expense_item_members(member_id))",
+      )
+      .eq("id", expenseId)
+      .eq("group_id", id)
+      .is("deleted_at", null)
+      .maybeSingle(),
+    supabase.from("groups").select("kind").eq("id", id).single(),
+  ]);
   if (!e) notFound();
 
   const back = `/app/groups/${id}`;
@@ -92,12 +96,13 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
     },
     members.map((m) => m.id),
   );
+  const category = ORG_CATEGORIES.find((c) => c === e.category);
   return (
     <>
       <h1 className="text-2xl font-bold tracking-[-0.02em]">{copy.editTitle}</h1>
       <p className="mb-6 text-muted-foreground">{copy.inGroup(group.name)}</p>
       {receipt}
-      <ExpenseForm initial={input} members={members} backHref={back} note={approximated ? copy.shareNote : undefined} />
+      <ExpenseForm initial={{ ...input, category }} members={members} backHref={back} note={approximated ? copy.shareNote : undefined} isOrg={kind?.kind === "org"} />
       <ExpenseDelete groupId={id} expenseId={e.id} amount={total} backHref={back} />
     </>
   );
