@@ -52,14 +52,19 @@ export function StoryHero() {
           <ArrowDown aria-hidden className="transition-transform duration-(--dur-base) ease-out group-hover:translate-y-0.5" />
         </ButtonLink>
       </motion.div>
-      {/* Passive feature pills: inset (pressed-in), never raised, so they don't read as buttons. Left-aligned, wrap freely. */}
+      {/* Passive feature pills: inset (pressed-in), never raised, so they don't read as buttons.
+          Below sm: 3 equal cards (icon over short label) so all three stay on one row; sm+: inline chips with full labels. */}
       <motion.div {...group(4)} className="flex flex-col gap-3">
         <span className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">{hero.chipsLabel}</span>
-        <ul className="flex flex-wrap gap-2.5">
+        <ul className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
           {hero.chips.map((chip, i) => (
-            <li key={chip} className="neu-inset flex items-center gap-2 rounded-xl py-1.5 pr-3.5 pl-1.5 text-sm font-medium whitespace-nowrap">
+            <li
+              key={chip}
+              className="neu-inset flex flex-col items-center gap-1.5 rounded-xl px-1 py-2.5 text-xs font-medium whitespace-nowrap sm:flex-row sm:gap-2 sm:py-1.5 sm:pr-3.5 sm:pl-1.5 sm:text-sm"
+            >
               {badges[i]}
-              {chip}
+              <span className="sm:hidden">{hero.chipsShort[i]}</span>
+              <span className="hidden sm:inline">{chip}</span>
             </li>
           ))}
         </ul>

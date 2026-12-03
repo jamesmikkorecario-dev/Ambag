@@ -40,6 +40,8 @@ export const hero = {
   secondary: { label: "See how it works", href: "#how-it-works" },
   chipsLabel: "Built in",
   chips: ["GCash settle-up", "Maya settle-up", "Receipt scan"] as const,
+  /** Mobile (below sm) labels for the same chips, so all three fit on one row. */
+  chipsShort: ["GCash", "Maya", "Receipt scan"] as const,
 };
 
 /** Story stops: 0 = hero overview screen, 1..4 = chapters. The phone shows `screen` at each stop. */
