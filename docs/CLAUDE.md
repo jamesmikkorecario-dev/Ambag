@@ -17,6 +17,7 @@ Read `docs/DESIGN.md` before any visual or motion change. It is the source of tr
 - `npx supabase db reset`: re-apply migrations + `supabase/seed.sql` (users ana@example.test and ben@example.test, password `password123`)
 - `npm run test:db`: pgTAP tests in `supabase/tests`
 - `npm run db:types`: regenerate `src/lib/supabase/types.ts` after a migration
+- Scheduled reminders (local): `npx supabase functions serve send-reminders --env-file supabase/functions/.env` (gitignored; holds the VAPID pair, `VAPID_SUBJECT`, `APP_URL`; the public key also goes in `.env.local` as `NEXT_PUBLIC_VAPID_PUBLIC_KEY`). After each `db reset`, add Vault secrets `project_url` (`http://kong:8000`) and `service_role_key` (from `npx supabase status -o env`); without them the 15-minute cron job does nothing. See the header of `supabase/migrations/*_r2_reminders.sql`.
 
 ## Where things live
 

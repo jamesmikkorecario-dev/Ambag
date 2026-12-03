@@ -51,6 +51,10 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
   for (const p of plan.pending) if (!rows.some((r) => r.pending === p)) rows.push({ from: p.from, to: p.to, amount: p.amount, pending: p });
   const mine = rows.filter((r) => r.from.id === me.id);
   const rest = rows.filter((r) => r.from.id !== me.id);
+  const restSections = [
+    { title: copy.toYouTitle, rows: rest.filter((r) => r.to.id === me.id) },
+    { title: copy.restTitle, rows: rest.filter((r) => r.to.id !== me.id) },
+  ].filter((s) => s.rows.length);
   const incoming = plan.pending.filter((p) => actsFor(p.to));
 
   const receiverIds = mine.map((r) => r.to.userId).filter((u): u is string => !!u);
@@ -147,11 +151,11 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
         </section>
       ) : null}
 
-      {rest.length ? (
-        <section className="mb-8">
-          <h2 className="mb-1 text-xl font-bold tracking-[-0.02em]">{copy.restTitle}</h2>
-          <List label={copy.restTitle}>
-            {rest.map((r) => {
+      {restSections.map((s) => (
+        <section key={s.title} className="mb-8">
+          <h2 className="mb-1 text-xl font-bold tracking-[-0.02em]">{s.title}</h2>
+          <List label={s.title}>
+            {s.rows.map((r) => {
               const money = formatCentavos(r.amount);
               // Owner/treasurer records cash a guest handed over; guests have no app to say "I paid" from.
               const canRecord = privileged && r.from.userId === null && !r.pending;
@@ -181,7 +185,7 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
             })}
           </List>
         </section>
-      ) : null}
+      ))}
 
       {!rows.length ? <EmptyState title={copy.emptyTitle} body={copy.emptyBody} art={<Mascot pose="cheer" size={96} />} /> : null}
     </>

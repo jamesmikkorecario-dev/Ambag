@@ -44,6 +44,7 @@ export const settle = {
   withdraw: "Withdraw payment",
   withdrawPrompt: (amount: string, name: string) => `Withdraw your ${amount} payment to ${name}? You can send it again later.`,
   withdrawYes: "Yes, withdraw",
+  toYouTitle: "Coming to you",
   restTitle: "Everyone else",
   restRow: (from: string, to: string) => `${from} pays ${to}`,
   restWaiting: "Waiting for confirmation",
