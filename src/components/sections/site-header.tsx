@@ -29,13 +29,12 @@ function useActiveSection() {
       const headerH = document.getElementById("top")?.offsetHeight ?? 0;
       const line = headerH + (innerHeight - headerH) * 0.3;
       const box = (sel: string) => document.querySelector(sel)?.getBoundingClientRect();
-      const how = box("#how-it-works");
       const story = box("[data-story]");
-      const ranges: [string, number | undefined, number | undefined][] = [
-        ["#how-it-works", how?.top, story ? Math.max(story.bottom, how?.bottom ?? 0) : how?.bottom],
-        ["#for-orgs", box("#for-orgs")?.top, box("#for-orgs")?.bottom],
-        ["#utang-tracker", box("#utang-tracker")?.top, box("#utang-tracker")?.bottom],
-      ];
+      // Each nav link owns its section's box; "How it works" also spans the sticky story below its heading.
+      const ranges = nav.map(({ href }): [string, number | undefined, number | undefined] => {
+        const b = box(href);
+        return [href, b?.top, href === "#how-it-works" && story ? Math.max(story.bottom, b?.bottom ?? 0) : b?.bottom];
+      });
       const hit = ranges.find(([, top, bottom]) => top !== undefined && bottom !== undefined && top <= line && line < bottom);
       setActive(hit?.[0] ?? null);
     };
@@ -127,7 +126,7 @@ export function SiteHeader() {
             <span className="text-lg font-extrabold tracking-tight max-[379px]:sr-only">{site.name}</span>
           </a>
 
-          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
             {links(linkClass, "nav-indicator")}
           </nav>
 
@@ -139,7 +138,7 @@ export function SiteHeader() {
               aria-expanded={open}
               aria-controls={menuId}
               onClick={() => setOpen((o) => !o)}
-              className="md:hidden"
+              className="lg:hidden"
             >
               {open ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
             </IconButton>
@@ -158,7 +157,7 @@ export function SiteHeader() {
               aria-label="Main"
               data-lenis-prevent
               exit={{ opacity: 0, filter: "blur(4px)", transition: { duration: 0.15, ease: easeOut } }}
-              className="neu-raised absolute inset-x-0 top-[calc(100%-0.5rem)] flex flex-col gap-1 rounded-[1.375rem] p-2 md:hidden"
+              className="neu-raised absolute inset-x-0 top-[calc(100%-0.5rem)] flex flex-col gap-1 rounded-[1.375rem] p-2 lg:hidden"
             >
               {links("neu-item relative isolate flex min-h-12 items-center whitespace-nowrap rounded-[0.875rem] px-4 font-semibold hover:text-accent aria-[current=location]:text-accent", "nav-indicator-mobile", close)}
             </motion.nav>

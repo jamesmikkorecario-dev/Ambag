@@ -26,6 +26,8 @@ export const nav = [
   { label: "How it works", href: "#how-it-works" },
   { label: "For orgs", href: "#for-orgs" },
   { label: "Utang tracker", href: "#utang-tracker" },
+  { label: "Pricing", href: "#pricing" },
+  { label: "FAQ", href: "#faq" },
 ] as const;
 
 export const cta = { label: "Get early access", href: "#early-access" } as const;
@@ -363,7 +365,7 @@ export const earlyAccess = {
 };
 
 export const footer = {
-  links: [...nav, { label: "Pricing", href: "#pricing" }, { label: "FAQ", href: "#faq" }, cta],
+  links: [...nav, cta],
   /** Placeholder legal links: this is a mockup, so they go nowhere on purpose. */
   legal: [
     { label: "Privacy", href: "#" },
