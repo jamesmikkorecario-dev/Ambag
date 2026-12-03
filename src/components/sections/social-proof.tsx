@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { Quote } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
 import { Section } from "@/components/ui/section";
@@ -14,10 +15,10 @@ export function SocialProof() {
         <dl className="flex flex-col-reverse gap-3">
           <dt className="text-[0.9375rem] text-muted-foreground">{proof.stat.label}</dt>
           <dd className="flex items-center gap-4">
-            <span className="text-[clamp(3rem,6vw,4.5rem)] leading-none font-extrabold tracking-[-0.04em] tabular-nums">{proof.stat.value}</span>
-            <span aria-hidden className="flex -space-x-2">
+            <span className="text-[clamp(3rem,6vw,4.5rem)] leading-none font-extrabold tracking-[-0.04em]">{proof.stat.value}</span>
+            <span aria-hidden className="flex -space-x-1">
               {proof.testimonials.map((t) => (
-                <Avatar key={t.name} name={t.name} size="sm" className="ring-2 ring-background" />
+                <Avatar key={t.name} name={t.name} size="sm" className="rounded-full! bg-accent! text-[0.6875rem] text-accent-solid-foreground shadow-none! ring-2 ring-background" />
               ))}
             </span>
           </dd>
@@ -26,7 +27,7 @@ export function SocialProof() {
           {proof.stats.map((s) => (
             <div key={s.label} className="flex flex-col-reverse gap-1">
               <dt className="text-sm text-muted-foreground">{s.label}</dt>
-              <dd className="text-2xl font-bold tracking-tight tabular-nums">{s.value}</dd>
+              <dd className="text-2xl font-bold tracking-tight">{s.value}</dd>
             </div>
           ))}
         </dl>
@@ -35,11 +36,9 @@ export function SocialProof() {
       <ul className="mt-8 grid gap-6 lg:grid-cols-3">
         {proof.testimonials.map((t, i) => (
           <motion.li key={t.name} {...reveal(i)} className="flex">
-            <Card as="figure" className="relative flex w-full flex-col gap-6">
-              <span aria-hidden className="text-accent absolute top-3 right-6 text-[5rem] leading-none font-extrabold opacity-30 select-none">
-                &ldquo;
-              </span>
-              <blockquote className="relative text-[1.0625rem] leading-relaxed text-pretty">{t.quote}</blockquote>
+            <Card as="figure" className="flex w-full flex-col gap-6">
+              <Quote aria-hidden className="size-8 fill-accent/20 text-accent" />
+              <blockquote className="-mt-2 text-[1.0625rem] leading-relaxed text-pretty">{t.quote}</blockquote>
               <figcaption className="mt-auto flex items-center gap-3">
                 <Avatar name={t.name} />
                 <span className="min-w-0">

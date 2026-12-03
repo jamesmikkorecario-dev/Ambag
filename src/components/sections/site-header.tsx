@@ -143,7 +143,7 @@ export function SiteHeader() {
             >
               {open ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
             </IconButton>
-            <ButtonLink href={cta.href} size="sm" className="min-h-11! rounded-[0.875rem]! px-3! text-[13px]! min-[380px]:px-4! min-[380px]:text-sm!">
+            <ButtonLink href={cta.href} size="sm" className="min-h-11! rounded-[0.875rem]! px-3! text-[13px]! min-[420px]:px-4! min-[420px]:text-sm!">
               {cta.label}
             </ButtonLink>
           </div>

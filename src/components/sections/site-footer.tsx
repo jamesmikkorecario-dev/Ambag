@@ -1,6 +1,6 @@
 "use client";
 
-import { Github } from "lucide-react";
+import { CodeXml } from "lucide-react";
 import { motion } from "motion/react";
 import { footer, site } from "@/lib/content";
 import { LogoMark } from "@/components/brand/logo";
@@ -48,7 +48,7 @@ export function SiteFooter() {
                 rel="noopener noreferrer"
                 className="flex min-h-11 items-center gap-1.5 rounded-lg px-2 font-medium hover:text-accent"
               >
-                <Github aria-hidden className="size-4" />
+                <CodeXml aria-hidden className="size-4" />
                 {footer.source.label}
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>

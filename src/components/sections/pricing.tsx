@@ -19,13 +19,13 @@ export function Pricing() {
               aria-labelledby={`tier-${tier.id}`}
               className={`flex w-full flex-col gap-6 ${tier.featured ? "outline-accent/30 outline-2" : ""}`}
             >
-              <header className="flex flex-col gap-4">
+              <div className="flex flex-col gap-4">
                 <div className="flex min-h-7 items-center justify-between gap-3">
                   <h3 id={`tier-${tier.id}`} className="text-xl font-bold tracking-tight">
                     {tier.name}
                   </h3>
                   {tier.featured ? (
-                    <span className="text-accent bg-accent/10 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap">{tier.badge}</span>
+                    <span className="rounded-full bg-accent text-accent-solid-foreground px-3 py-1 text-xs font-semibold whitespace-nowrap">{tier.badge}</span>
                   ) : null}
                 </div>
                 <p className="flex flex-wrap items-baseline gap-x-2">
@@ -33,7 +33,7 @@ export function Pricing() {
                   <span className="text-muted-foreground"> {tier.period}</span>
                 </p>
                 <p className="text-muted-foreground">{tier.blurb}</p>
-              </header>
+              </div>
               <ul className="flex flex-1 flex-col gap-3">
                 {tier.features.map((f) => (
                   <li key={f} className="flex items-start gap-3">

@@ -75,6 +75,8 @@ Primitives in `src/components/ui/`:
 - `Section` / `SectionHeading`: page section container, h2 (`${id}-heading`) + lede with `reveal()`, and `stack` / `split` / `split-wide` layouts with an optional `aside` (e.g. a mascot) centred in the free column space on lg.
 - `Tabs`: tablist + one crossfading tabpanel, APG keyboard, equal-width single-line tabs, sliding selection.
 - `Avatar`: decorative initials tile. `EmptyState`: inset box with art, focusable title and body.
+- `Card`: raised content card (`neu-raised rounded-[28px] p-6 sm:p-8`, `as` any element). Used by testimonials and pricing tiers.
+- `Accordion`: APG accordion (h3 + button `aria-expanded`, `region` panels, ArrowUp/Down/Home/End), one open by default, height + opacity ≤250 ms; open row sits inset.
 - `Field`: label above input, hint below, error replaces nothing and explains the fix, wired with `aria-invalid` + `aria-describedby`. `FieldMessages`, `useFieldIds`, `labelClass`, `inputClass` and `insetFocus` are shared by every form control.
 - `Segmented`: native radios; selected option is raised and shows a check icon. Its selection slides with `SlidingIndicator`.
 - `Select`: custom select-only combobox (WAI-ARIA APG pattern: arrow keys, Home, End, Enter, Escape). Neumorphic trigger and popup, no opening animation, 120 ms close fade. Arrow has room from the edge. Native `<select>` is not used.
