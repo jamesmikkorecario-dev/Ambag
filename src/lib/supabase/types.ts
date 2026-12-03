@@ -239,6 +239,64 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"id": string,"p256dh": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"id"?: string,"p256dh": string,"user_id"?: string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"id"?: string,"p256dh"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"reminders": {
+                  Row: {
+                    "created_at": string,"created_by": string,"creditor_member": string,"debtor_member": string,"every_days": number,"group_id": string,"id": string,"last_sent_at": string | null,"next_at": string,"paused": boolean,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string,"creditor_member": string,"debtor_member": string,"every_days": number,"group_id": string,"id"?: string,"last_sent_at"?: string | null,"next_at"?: string,"paused"?: boolean,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"creditor_member"?: string,"debtor_member"?: string,"every_days"?: number,"group_id"?: string,"id"?: string,"last_sent_at"?: string | null,"next_at"?: string,"paused"?: boolean,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reminders_group_id_creditor_member_fkey"
+      columns: ["group_id","creditor_member"]
+isOneToOne: false
+      referencedRelation: "group_members"
+      referencedColumns: ["group_id","id"]
+    },{
+      foreignKeyName: "reminders_group_id_creditor_member_fkey"
+      columns: ["group_id","creditor_member"]
+isOneToOne: false
+      referencedRelation: "member_balances"
+      referencedColumns: ["group_id","member_id"]
+    },{
+      foreignKeyName: "reminders_group_id_debtor_member_fkey"
+      columns: ["group_id","debtor_member"]
+isOneToOne: false
+      referencedRelation: "group_members"
+      referencedColumns: ["group_id","id"]
+    },{
+      foreignKeyName: "reminders_group_id_debtor_member_fkey"
+      columns: ["group_id","debtor_member"]
+isOneToOne: false
+      referencedRelation: "member_balances"
+      referencedColumns: ["group_id","member_id"]
+    },{
+      foreignKeyName: "reminders_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"settlements": {
                   Row: {
                     "amount": number,"created_at": string,"created_by": string,"from_member": string,"group_id": string,"id": string,"method": Database["public"]['Enums']["settlement_method"],"proof_path": string | null,"status": Database["public"]['Enums']["settlement_status"],"to_member": string,"updated_at": string
@@ -321,8 +379,16 @@ isOneToOne: false
 "create_invite":
 { Args: { "p_group": string,"p_member"?: string }; Returns: string
                            },
+"due_reminders":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "amount": number,"creditor_name": string,"debtor_name": string,"every_days": number,"group_id": string,"group_name": string,"id": string,"user_id": string
+            }[]
+                           },
 "has_role":
 { Args: { "p_group": string,"p_roles": (string)[] }; Returns: boolean
+                           },
+"invoke_send_reminders":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "is_member":
 { Args: { "p_group": string }; Returns: boolean
