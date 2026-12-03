@@ -205,7 +205,7 @@ Personality: warm, helpful, and never judgy about debt. Baryada nudges; it never
 
 | Pose | Where it appears |
 |---|---|
-| `wave` | Hero, above the headline (sm and up). Early access copy column (lg and up). |
+| `wave` | Hero below the chips on phones only (the phone fills that role from sm up). Early access copy column (lg and up). |
 | `coin` | Utang copy column (lg and up). |
 | `sleepy` | Utang empty state for "You owe". |
 | `idle` | Utang empty state when nothing is owed to you. Footer (static). |

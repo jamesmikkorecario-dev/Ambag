@@ -26,9 +26,6 @@ export function StoryHero() {
 
   return (
     <div className={`flex flex-col justify-center gap-6 py-8 ${stopMin}`}>
-      <motion.div {...group(0)} className="hidden sm:block">
-        <Mascot pose="wave" size={112} className="pointer-events-none size-[88px] lg:size-28" />
-      </motion.div>
       <motion.h1
         {...group(1)}
         className="text-[clamp(2.75rem,7vw+0.5rem,5rem)] leading-[1.06] font-extrabold tracking-[-0.045em]"
