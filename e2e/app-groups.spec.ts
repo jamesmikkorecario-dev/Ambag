@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { analyzeAxe } from "./axe";
 import { expect, test, type Page } from "@playwright/test";
 import { group, groups, invite, join, members, signIn } from "../src/lib/app-content";
 
@@ -8,7 +8,6 @@ test.skip(process.env.SUPABASE_E2E !== "1", "set SUPABASE_E2E=1 with local Supab
 test.setTimeout(90_000);
 
 const MAILPIT = "http://127.0.0.1:54324/api/v1";
-const WCAG = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 
 async function latestLink(email: string) {
   for (let i = 0; i < 20; i++) {
@@ -32,7 +31,7 @@ async function signInHere(page: Page, email: string) {
 }
 
 async function expectNoAxeViolations(page: Page) {
-  expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+  expect((await analyzeAxe(page)).violations).toEqual([]);
 }
 
 test("create group, add guest, invite; a second user joins", async ({ page, browser, baseURL }, info) => {

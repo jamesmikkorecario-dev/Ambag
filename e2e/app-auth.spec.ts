@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { analyzeAxe } from "./axe";
 import { expect, test } from "@playwright/test";
 import { appNav, groups, profile, signIn } from "../src/lib/app-content";
 
@@ -36,7 +36,7 @@ test("magic link sign-in, app shell, sign out", async ({ page }, info) => {
   await expect(page.getByRole("heading", { level: 1, name: groups.title })).toBeVisible();
   await expect(page.getByRole("link", { name: appNav.groups })).toHaveAttribute("aria-current", "page");
 
-  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  const results = await analyzeAxe(page);
   expect(results.violations).toEqual([]);
 
   await page.getByRole("link", { name: appNav.profile }).click();

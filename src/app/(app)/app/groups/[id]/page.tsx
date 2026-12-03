@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BalanceAmount } from "@/components/app/group-balance";
 import { RealtimeRefresh } from "@/components/app/realtime-refresh";
+import { ExportLinks } from "@/components/app/export-links";
 import { Mascot } from "@/components/brand/mascot";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
@@ -14,7 +15,6 @@ import { group as copy, groups } from "@/lib/app-content";
 import { org } from "@/lib/app-content-org";
 import { settle } from "@/lib/app-content-settle";
 import { formatCentavos } from "@/lib/money/format";
-import { orgDb } from "@/lib/org/db";
 import { requireUser } from "@/lib/supabase/server";
 
 const shortDate = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -56,7 +56,7 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
   const isOrg = group.data.kind === "org";
   const held = new Map<string, "pending" | "rejected">();
   if (isOrg) {
-    const { data } = await orgDb(supabase)
+    const { data } = await supabase
       .from("expenses")
       .select("id, approval_status")
       .eq("group_id", id)
@@ -113,7 +113,6 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
               {org.entry}
             </Link>
           ) : null}
-          {/* ExportLinks slot */}
           <Link href={`/app/groups/${id}/settle`} className={buttonClass("soft", "md")}>
             {settle.entry}
           </Link>
@@ -161,6 +160,11 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
           />
         ))}
       </List>
+
+      {/* Records for treasurers and anyone who wants a copy: secondary, so below the day-to-day content. */}
+      <div className="mt-8 flex flex-wrap gap-3">
+        <ExportLinks groupId={id} />
+      </div>
     </>
   );
 }

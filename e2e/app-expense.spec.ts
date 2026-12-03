@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { analyzeAxe } from "./axe";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { signIn } from "../src/lib/app-content";
@@ -48,7 +48,7 @@ async function setup(page: Page, info: TestInfo) {
   return { groupId: group!.id as string, title: `Lunch ${stamp}`, home: `/app/groups/${group!.id}` };
 }
 
-const axe = (page: Page) => new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+const axe = (page: Page) => analyzeAxe(page);
 
 test("add an equal expense, edit it to exact amounts, delete it", async ({ page }, info) => {
   const { groupId, title, home } = await setup(page, info);

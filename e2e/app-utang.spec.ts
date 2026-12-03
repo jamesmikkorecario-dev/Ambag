@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { analyzeAxe } from "./axe";
 import { createServerClient } from "@supabase/ssr";
 import { expect, test, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
 import { profile, push, reminder, utang } from "../src/lib/app-content";
@@ -12,9 +12,8 @@ test.setTimeout(90_000);
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
-const WCAG = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 
-const axe = async (page: Page) => expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+const axe = async (page: Page) => expect((await analyzeAxe(page)).violations).toEqual([]);
 
 /** Signs a fresh user up with a password. `sb` is that user's API client; `cookies` is the same session for the browser (no magic-link port limits). */
 async function newUser(info: TestInfo, tag: string, name: string) {

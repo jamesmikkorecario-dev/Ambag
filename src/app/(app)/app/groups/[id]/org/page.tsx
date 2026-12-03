@@ -9,7 +9,7 @@ import { OrgDues } from "@/components/app/org-dues";
 import { OrgTabs } from "@/components/app/org-tabs";
 import { RealtimeRefresh } from "@/components/app/realtime-refresh";
 import { org as copy } from "@/lib/app-content-org";
-import { orgDb, type BudgetUsageRow, type DuesPaymentRow, type DuesRow, type PendingExpenseRow } from "@/lib/org/db";
+import { type BudgetUsageRow, type DuesPaymentRow, type DuesRow, type PendingExpenseRow } from "@/lib/org/db";
 import { requireUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: `${copy.title} · Ambag` };
@@ -18,7 +18,7 @@ export default async function OrgPage({ params }: PageProps<"/app/groups/[id]/or
   const { id } = await params;
   if (!z.guid().safeParse(id).success) notFound();
   const { supabase, user } = await requireUser();
-  const db = orgDb(supabase);
+  const db = supabase;
   const [group, members, usage, dues, payments, pending] = await Promise.all([
     db.from("groups").select("name, kind, approval_threshold").eq("id", id).maybeSingle<{ name: string; kind: string; approval_threshold: number | null }>(),
     supabase.from("group_members").select("id, user_id, display_name, role").eq("group_id", id).order("created_at").order("id"),

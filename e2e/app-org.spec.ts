@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { analyzeAxe } from "./axe";
 import { createServerClient } from "@supabase/ssr";
 import { expect, test, type Page } from "@playwright/test";
 import { group as homeCopy } from "../src/lib/app-content";
@@ -28,7 +28,7 @@ async function signUp(name: string, stamp: string) {
 }
 
 const axe = async (page: Page) =>
-  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
+  expect((await analyzeAxe(page)).violations).toEqual([]);
 const noHScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 /** Opens a tab and waits out the panel crossfade, so axe never measures a half-transparent panel. */

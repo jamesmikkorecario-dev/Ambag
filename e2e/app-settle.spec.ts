@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { analyzeAxe } from "./axe";
 import { createServerClient } from "@supabase/ssr";
 import { expect, test, type Browser, type Page, type TestInfo } from "@playwright/test";
 import { settle as copy } from "../src/lib/app-content-settle";
@@ -68,7 +68,7 @@ async function setup(browser: Browser, page: Page, info: TestInfo, withGuest = f
   return { anaPage, benPage: page, groupId, home: `/app/groups/${groupId}`, settleUrl: `/app/groups/${groupId}/settle`, close: () => anaCtx.close() };
 }
 
-const axe = (page: Page) => new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+const axe = (page: Page) => analyzeAxe(page);
 const noHScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 test("Ben pays Ana with proof, Ana confirms, everyone is settled", async ({ browser, page }, info) => {
