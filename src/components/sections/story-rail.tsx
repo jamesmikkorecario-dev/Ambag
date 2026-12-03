@@ -28,7 +28,7 @@ export function StoryRail() {
               {active === c.id && <SlidingIndicator id="rail-indicator" className="rounded-xl hidden sm:block lg:hidden xl:block" />}
               <span
                 aria-hidden
-                className="relative isolate grid size-7 shrink-0 place-items-center font-mono text-xs font-bold text-muted-foreground group-aria-[current=step]:text-accent-solid-foreground sm:size-6"
+                className="relative isolate grid size-7 shrink-0 place-items-center text-xs font-bold text-muted-foreground group-aria-[current=step]:text-accent-solid-foreground sm:size-6"
               >
                 {active === c.id && (
                   <motion.span layoutId="rail-badge" className="absolute inset-0 -z-10 bg-accent" style={{ borderRadius: 8 }} transition={spring} />

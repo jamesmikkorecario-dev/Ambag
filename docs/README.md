@@ -13,7 +13,7 @@ Disclaimer: Ambag is fictional. All names, amounts, receipts, and quotes are moc
 - lucide-react for icons
 - Lenis 1.3.30 for smooth wheel scrolling and in-page anchors (`src/components/smooth-scroll.tsx`)
 - Playwright and @axe-core/playwright for end-to-end and accessibility tests
-- Fonts: Schibsted Grotesk (sans) and IBM Plex Mono (mono), loaded through `next/font`
+- Fonts: Schibsted Grotesk, loaded through `next/font`
 
 ## Getting started
 
@@ -58,7 +58,7 @@ src/
     ui/                     Primitives: button.tsx, field.tsx, segmented.tsx, select.tsx, phone-field.tsx, sliding-indicator.tsx
     sections/               One file per page section
       site-header.tsx       Sticky header, nav, menu, theme toggle, CTA
-      story.tsx             Hero + four scroll chapters + progress rail + callouts
+      story.tsx             Hero + four scroll chapters + progress rail
       story-*.tsx           Story helpers (added as needed)
       org-features.tsx      Feature cards with detail dialogs
       utang-tracker.tsx     Owed/owing tabs, reminders, forgive flow
@@ -66,7 +66,7 @@ src/
       site-footer.tsx       Footer links and note
       reveal.ts             reveal(i): shared fade-up entrance
     phone/                  CSS 3D phone with HTML screens, driven by scroll progress
-      StoryPhone            Client-side device, poses, screens, and depth callouts
+      StoryPhone            Client-side device, poses and screens
   lib/
     content.ts              All copy, demo data, STOPS, formatPeso
     motion.ts               Motion tokens (duration, easeOut, springs, exit)
@@ -99,7 +99,7 @@ Each section lives in its own file and keeps its exported name. The section file
 - Stops are `STOPS = ["overview", "add", "scan", "settle", "utang"]` (`src/lib/content.ts`). Stop `i` sits at progress `i / 4`; between stops progress interpolates linearly, so uneven block heights never misalign the phone.
 - Anchors are measured once and again whenever the story resizes (`ResizeObserver`).
 - `progress` is read through MotionValues (`useTransform`, `useSpring`) by the phone, so scrolling never re-renders React per frame.
-- `stop` is React state. It updates only when the nearest stop changes. The progress rail and the callout cards use it.
+- `stop` is React state. It updates only when the nearest stop changes. The progress rail and the phone screen use it.
 - Below `lg`, `[data-chapter]` gets a `scroll-margin-top` (`--story-canvas-h` + `--story-rail-h` in `globals.css`) so rail links land below the sticky phone.
 - Header nav: "How it works" is active from `#how-it-works` through the end of the story (all chapters and gaps). Clicking a link activates it at once.
 
@@ -110,7 +110,7 @@ native scroll
   -> useScroll (inside StoryProvider) -> chapter anchors -> progress: MotionValue<number>
        -> StoryPhone: useTransform -> useSpring -> phone pose (CSS transform, no React render)
        -> stop (React state)
-            -> active screen (push transition), depth callouts, progress rail (aria-current="step")
+            -> active screen (push transition), progress rail (aria-current="step")
 ```
 
 `StoryPhone` (`src/components/phone/`) is plain HTML and CSS: no WebGL, no canvas, no three.js. The device is a fixed 393×852 design canvas (iPhone 15 ratio) scaled to the stage by the `--phone-scale` CSS variable. Screens are HTML built from `screens` in `src/lib/content.ts`, so text stays crisp at any tilt. The phone root has `data-story-phone` and is `aria-hidden`, because the chapter text carries the same content. The sticky stage keeps the `data-story-canvas` attribute, which the scroll math measures. With reduced motion, the phone holds the hero pose and screens crossfade.

@@ -33,7 +33,6 @@ export const nav = [
 export const cta = { label: "Get early access", href: "#early-access" } as const;
 
 export const hero = {
-  eyebrow: "For barkadas and org events",
   title: "Split the bill, not the barkada.",
   /** Rendered with "not" in accent colour. */
   titleParts: ["Split the bill, ", "not", " the barkada."] as const,
@@ -53,8 +52,8 @@ export type ChapterId = Exclude<StopId, "overview">;
 
 export const storyHeading = {
   id: "how-it-works",
-  title: "From resibo to settled in four steps.",
-  body: "Scroll. The phone follows along.",
+  title: "How Ambag works.",
+  body: "Add the expense, scan the receipt, settle up, and see who still owes.",
 };
 
 export const chapters: ReadonlyArray<{
@@ -69,7 +68,7 @@ export const chapters: ReadonlyArray<{
     id: "add",
     step: 1,
     label: "Add expense",
-    title: "Add it before the bill goes cold.",
+    title: "Add an expense",
     body: "Log who paid and split it your way, even offline.",
     points: ["Equal, by item, or by share", "Multiple payers", "Works offline"],
   },
@@ -77,7 +76,7 @@ export const chapters: ReadonlyArray<{
     id: "scan",
     step: 2,
     label: "Scan receipt",
-    title: "Snap the resibo. Skip the typing.",
+    title: "Scan the receipt",
     body: "Ambag reads every line. You just tap to assign.",
     points: ["Items, quantities, service charge", "About one second", "Fix any line in one tap"],
   },
@@ -85,7 +84,7 @@ export const chapters: ReadonlyArray<{
     id: "settle",
     step: 3,
     label: "Settle up",
-    title: "Fewest transfers. One tap each.",
+    title: "Settle up with GCash or Maya",
     body: "Ambag finds the fewest payments and opens GCash or Maya with the amount ready.",
     points: ["Fewer transfers", "Amount prefilled", "Auto-marked as settled"],
   },
@@ -93,23 +92,12 @@ export const chapters: ReadonlyArray<{
     id: "utang",
     step: 4,
     label: "Utang tracker",
-    title: "Gentle reminders. No bad guys.",
+    title: "Track who still owes",
     body: "See who owes what in every group. Ambag nudges them for you.",
     points: ["Every group, one list", "Friendly reminders", "You set how often"],
   },
 ];
 
-/** Floating notification cards shown beside the phone, keyed by stop. */
-export const callouts: Record<StopId, { title: string; detail: string; tone: "neutral" | "success" | "accent" }[]> = {
-  overview: [
-    { title: "Resibo scanned", detail: "8 items · ₱3,600 · 1.2 s", tone: "accent" },
-    { title: "Rica paid ₱860", detail: "via GCash · just now", tone: "success" },
-  ],
-  add: [{ title: "Expense added", detail: "Samgyup dinner · split 4 ways", tone: "neutral" }],
-  scan: [{ title: "8 items read", detail: "Service charge detected", tone: "accent" }],
-  settle: [{ title: "3 transfers instead of 6", detail: "Everyone settles in one tap", tone: "success" }],
-  utang: [{ title: "Reminder sent to Migs", detail: "“Hi Migs! Paalala lang sa ₱1,240 for Baguio.”", tone: "neutral" }],
-};
 
 /** Phone screen data, one object per stop. The 3D scene draws these; sections never render them. */
 export const screens = {

@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type PointerEvent } from "react";
 import { useStory } from "@/lib/story";
 import { PHONE_H, PHONE_W, PhoneFrame } from "./phone-frame";
 import { PhoneScreens } from "./phone-screens";
@@ -40,9 +40,9 @@ function usePoseChannel(progress: MotionValue<number>, i: number, live: MotionVa
 
 /**
  * CSS 3D phone with real HTML screens. Fills its parent (which must be positioned and clip overflow).
- * `children` render in the same 3D space (depth callouts). Scale comes from `--phone-scale`, set by a ResizeObserver.
+ * Scale comes from `--phone-scale`, set by a ResizeObserver.
  */
-export function StoryPhone({ children }: { children?: ReactNode }) {
+export function StoryPhone() {
   const { progress, stop } = useStory();
   const reduce = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -103,7 +103,6 @@ export function StoryPhone({ children }: { children?: ReactNode }) {
             <PhoneScreens stop={stop} />
           </PhoneFrame>
         </div>
-        {children}
       </motion.div>
     </div>
   );

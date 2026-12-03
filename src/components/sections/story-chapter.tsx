@@ -19,12 +19,11 @@ export function StoryChapter({ chapter }: { chapter: (typeof chapters)[number] }
         className="neu-raised w-full rounded-[28px] p-6 sm:p-8"
       >
         <div className="flex items-center gap-3">
-          <span aria-hidden className="grid size-9 place-items-center rounded-xl bg-accent font-mono text-sm font-bold text-accent-solid-foreground">
+          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-sm font-bold text-accent-solid-foreground">
             {chapter.step}
           </span>
-          <p className="font-mono text-sm font-medium tracking-wide text-accent">{chapter.label}</p>
+          <h3 className="text-xl font-bold tracking-[-0.02em]">{chapter.title}</h3>
         </div>
-        <h3 className="mt-5 text-xl font-bold tracking-[-0.02em]">{chapter.title}</h3>
         <p className="mt-3 max-w-[65ch] text-muted-foreground">{chapter.body}</p>
         <ul className="mt-5 grid gap-3">
           {chapter.points.map((p) => (

@@ -103,7 +103,7 @@ export function EarlyForm() {
       ) : (
         <form noValidate onSubmit={submit}>
           <div className="flex items-baseline justify-between gap-3">
-            <p className="font-mono text-xs font-medium text-muted-foreground tabular-nums">Step {step} of 2</p>
+            <p className="text-xs font-semibold text-muted-foreground tabular-nums">Step {step} of 2</p>
             <p className="text-sm font-semibold">{ea.steps[step - 1]}</p>
           </div>
           <div

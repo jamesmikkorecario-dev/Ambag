@@ -71,7 +71,6 @@
   --color-screen: var(--screen);
   --color-device: var(--device);
   --font-sans: var(--font-schibsted), system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
   --ease-out: var(--ease-out);
 }
 

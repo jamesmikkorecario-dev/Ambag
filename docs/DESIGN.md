@@ -33,7 +33,7 @@ Rules:
 
 ## 3. Typography
 
-- Sans: Schibsted Grotesk (`--font-sans`), weights 400–800. Mono: IBM Plex Mono (`--font-mono`) for small data labels only.
+- Sans: Schibsted Grotesk (`--font-sans`), weights 400–800. One family only: no monospace labels, eyebrow pills, status dots or floating notification cards (they read as template filler). Headings say plainly what the section or step is.
 - Display (h1): `clamp(2.75rem, 7vw + 0.5rem, 5rem)`, weight 800, line-height 0.98, tracking −0.045em.
 - Section title (h2): `clamp(2rem, 4vw + 0.5rem, 3.25rem)`, weight 800, line-height 1.02, tracking −0.035em.
 - Card title (h3): 1.25rem, weight 700, tracking −0.02em.
@@ -48,7 +48,7 @@ Rules:
 | Level | Utility | Shadow | Use |
 |---|---|---|---|
 | Raised | `neu-raised` | 6px, 16px blur | Cards, panels, phone plate, header pill |
-| Raised small | `neu-raised-sm` | 3px, 8px blur | Chips, callouts, standalone small buttons |
+| Raised small | `neu-raised-sm` | 3px, 8px blur | Chips, standalone small buttons |
 | Inset | `neu-inset` | inset 2px, 5px blur | Inputs, tracks, empty states, icon tiles inside panels |
 | Pressable | `neu-pressable` | raised-sm → inset | Standalone soft buttons and toggles: raised at rest, inset when `:active`, `aria-pressed`, `aria-selected`, `aria-current` or containing `:checked` |
 | Ghost | `neu-ghost` | none → inset | Items packed together inside a raised container (nav links, tabs, rail steps, segmented options): flat at rest, inset when active, current or selected |
@@ -161,7 +161,6 @@ Poses: one pose per stop. `useTransform` maps `progress` onto the poses and `use
 
 Screens: built from `screens` in `src/lib/content.ts`. Each stop pushes its screen in like an app: enter +24px with a fade over 220 ms; exit −16px with a fade and blur over 160 ms; rows stagger by 30 ms.
 
-Depth callouts: the callouts for each stop float in the phone's 3D space at `translateZ` 40–70px, giving a 2.5D parallax against the phone as you scroll and tilt.
 
 Performance: only `transform`, `opacity`, and `filter` (on exits) animate. Scroll never causes React renders per frame. The WebGL phone was the main cost on low-end devices: it caused nearly all main-thread long tasks in benchmarking, and its textures blurred when tilted. The CSS phone removes three.js and @react-three/fiber from the bundle.
 
@@ -206,7 +205,7 @@ Personality: warm, helpful, and never judgy about debt. Baryada nudges; it never
 
 | Pose | Where it appears |
 |---|---|
-| `wave` | Hero, beside the eyebrow. Early access copy column (lg and up). |
+| `wave` | Hero, above the headline (sm and up). Early access copy column (lg and up). |
 | `coin` | Utang copy column (lg and up). |
 | `sleepy` | Utang empty state for "You owe". |
 | `idle` | Utang empty state when nothing is owed to you. Footer (static). |

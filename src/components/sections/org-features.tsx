@@ -55,7 +55,7 @@ export function OrgFeatures() {
                   </span>
                   <span className="mt-1 text-[1.25rem] font-bold tracking-[-0.02em]">{f.title}</span>
                   <span className="text-muted-foreground">{f.summary}</span>
-                  <span className="mt-auto pt-2 font-mono text-xs font-medium text-accent">{f.stat}</span>
+                  <span className="mt-auto pt-2 text-sm font-semibold text-accent">{f.stat}</span>
                 </motion.button>
               </motion.li>
             );
@@ -75,7 +75,7 @@ export function OrgFeatures() {
               onClose={close}
             >
               <p>{active.detail}</p>
-              <p className="mt-4 font-mono text-xs font-medium text-accent">{active.stat}</p>
+              <p className="mt-4 text-sm font-semibold text-accent">{active.stat}</p>
             </OrgDialog>
           ) : null}
         </AnimatePresence>
