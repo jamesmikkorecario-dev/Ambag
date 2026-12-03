@@ -55,4 +55,57 @@ join public.group_members m on m.group_id = e.group_id
 where e.id in ('00000000-0000-4000-8000-0000000000e1', '00000000-0000-4000-8000-0000000000e2')
 on conflict do nothing;
 
+-- Org demo: Ana owns, Ben is a member. Approvals on from ₱2,000. Written as postgres, so the
+-- approval trigger keeps the status set here.
+insert into public.groups (id, name, kind, created_by, approval_threshold)
+values ('00000000-0000-4000-8000-0000000000c2', 'PUP CompE Society — Acquaintance Party', 'org',
+        '00000000-0000-4000-8000-0000000000a1', 200000)
+on conflict (id) do nothing;
+
+insert into public.group_members (id, group_id, user_id, display_name, role) values
+  ('00000000-0000-4000-8000-0000000000d4', '00000000-0000-4000-8000-0000000000c2',
+   '00000000-0000-4000-8000-0000000000b2', 'Ben', 'member')
+on conflict (id) do nothing;
+
+insert into public.budgets (id, group_id, category, amount) values
+  ('00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-0000000000c2', 'Food', 500000),
+  ('00000000-0000-4000-8000-0000000000b3', '00000000-0000-4000-8000-0000000000c2', 'Venue', 300000)
+on conflict (id) do nothing;
+
+insert into public.dues (id, group_id, title, amount, due_on, created_by) values
+  ('00000000-0000-4000-8000-0000000000f1', '00000000-0000-4000-8000-0000000000c2',
+   'Acquaintance party contribution', 15000, current_date + 14, '00000000-0000-4000-8000-0000000000a1')
+on conflict (id) do nothing;
+
+insert into public.dues_payments (id, dues_id, member_id, recorded_by)
+select '00000000-0000-4000-8000-0000000000f2', '00000000-0000-4000-8000-0000000000f1', m.id,
+       '00000000-0000-4000-8000-0000000000a1'
+from public.group_members m
+where m.group_id = '00000000-0000-4000-8000-0000000000c2' and m.user_id = '00000000-0000-4000-8000-0000000000a1'
+on conflict do nothing;
+
+-- Ana paid the food and the venue; Ben's prizes are over the threshold and wait for approval.
+insert into public.expenses (id, group_id, title, total, spent_on, split_mode, category, approval_status, created_by) values
+  ('00000000-0000-4000-8000-0000000000e3', '00000000-0000-4000-8000-0000000000c2', 'Pizza and pasta', 120000, current_date - 3, 'equal', 'Food', 'not_needed', '00000000-0000-4000-8000-0000000000a1'),
+  ('00000000-0000-4000-8000-0000000000e4', '00000000-0000-4000-8000-0000000000c2', 'Function hall deposit', 250000, current_date - 2, 'equal', 'Venue', 'not_needed', '00000000-0000-4000-8000-0000000000a1'),
+  ('00000000-0000-4000-8000-0000000000e5', '00000000-0000-4000-8000-0000000000c2', 'Tarpaulin printing', 60000, current_date - 1, 'equal', 'Printing', 'not_needed', '00000000-0000-4000-8000-0000000000b2'),
+  ('00000000-0000-4000-8000-0000000000e6', '00000000-0000-4000-8000-0000000000c2', 'Raffle prizes', 300000, current_date, 'equal', 'Prizes', 'pending', '00000000-0000-4000-8000-0000000000b2')
+on conflict (id) do nothing;
+
+insert into public.expense_payers (expense_id, member_id, amount)
+select e.id, m.id, e.total
+from public.expenses e
+join public.group_members m on m.group_id = e.group_id and m.user_id = e.created_by
+where e.id in ('00000000-0000-4000-8000-0000000000e3', '00000000-0000-4000-8000-0000000000e4',
+               '00000000-0000-4000-8000-0000000000e5', '00000000-0000-4000-8000-0000000000e6')
+on conflict do nothing;
+
+insert into public.expense_shares (expense_id, member_id, amount)
+select e.id, m.id, e.total / 2
+from public.expenses e
+join public.group_members m on m.group_id = e.group_id
+where e.id in ('00000000-0000-4000-8000-0000000000e3', '00000000-0000-4000-8000-0000000000e4',
+               '00000000-0000-4000-8000-0000000000e5', '00000000-0000-4000-8000-0000000000e6')
+on conflict do nothing;
+
 commit;

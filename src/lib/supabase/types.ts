@@ -23,7 +23,79 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "expense_item_members": {
+            "budgets": {
+                  Row: {
+                    "amount": number,"category": string,"group_id": string,"id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"category": string,"group_id": string,"id"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"category"?: string,"group_id"?: string,"id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "budgets_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"dues": {
+                  Row: {
+                    "amount": number,"created_at": string,"created_by": string,"due_on": string | null,"group_id": string,"id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"created_by"?: string,"due_on"?: string | null,"group_id": string,"id"?: string,"title": string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"created_by"?: string,"due_on"?: string | null,"group_id"?: string,"id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dues_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"dues_payments": {
+                  Row: {
+                    "created_at": string,"dues_id": string,"group_id": string,"id": string,"member_id": string,"paid_on": string,"recorded_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"dues_id": string,"group_id": string,"id"?: string,"member_id": string,"paid_on"?: string,"recorded_by"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"dues_id"?: string,"group_id"?: string,"id"?: string,"member_id"?: string,"paid_on"?: string,"recorded_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dues_payments_group_id_dues_id_fkey"
+      columns: ["group_id","dues_id"]
+isOneToOne: false
+      referencedRelation: "dues"
+      referencedColumns: ["group_id","id"]
+    },{
+      foreignKeyName: "dues_payments_group_id_member_id_fkey"
+      columns: ["group_id","member_id"]
+isOneToOne: false
+      referencedRelation: "group_members"
+      referencedColumns: ["group_id","id"]
+    },{
+      foreignKeyName: "dues_payments_group_id_member_id_fkey"
+      columns: ["group_id","member_id"]
+isOneToOne: false
+      referencedRelation: "member_balances"
+      referencedColumns: ["group_id","member_id"]
+    }
+                  ]
+                },"expense_item_members": {
                   Row: {
                     "item_id": string,"member_id": string
                   }
@@ -141,14 +213,14 @@ isOneToOne: false
                   ]
                 },"expenses": {
                   Row: {
-                    "category": string | null,"created_at": string,"created_by": string,"deleted_at": string | null,"group_id": string,"id": string,"receipt_path": string | null,"spent_on": string,"split_mode": Database["public"]['Enums']["split_mode"],"title": string,"total": number,"updated_at": string
+                    "approval_status": Database["public"]['Enums']["approval_status"],"approved_at": string | null,"approved_by": string | null,"category": string | null,"created_at": string,"created_by": string,"deleted_at": string | null,"group_id": string,"id": string,"receipt_path": string | null,"spent_on": string,"split_mode": Database["public"]['Enums']["split_mode"],"title": string,"total": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "category"?: string | null,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"group_id": string,"id"?: string,"receipt_path"?: string | null,"spent_on"?: string,"split_mode"?: Database["public"]['Enums']["split_mode"],"title": string,"total": number,"updated_at"?: string
+                    "approval_status"?: Database["public"]['Enums']["approval_status"],"approved_at"?: string | null,"approved_by"?: string | null,"category"?: string | null,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"group_id": string,"id"?: string,"receipt_path"?: string | null,"spent_on"?: string,"split_mode"?: Database["public"]['Enums']["split_mode"],"title": string,"total": number,"updated_at"?: string
                   }
                   Update: {
-                    "category"?: string | null,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"group_id"?: string,"id"?: string,"receipt_path"?: string | null,"spent_on"?: string,"split_mode"?: Database["public"]['Enums']["split_mode"],"title"?: string,"total"?: number,"updated_at"?: string
+                    "approval_status"?: Database["public"]['Enums']["approval_status"],"approved_at"?: string | null,"approved_by"?: string | null,"category"?: string | null,"created_at"?: string,"created_by"?: string,"deleted_at"?: string | null,"group_id"?: string,"id"?: string,"receipt_path"?: string | null,"spent_on"?: string,"split_mode"?: Database["public"]['Enums']["split_mode"],"title"?: string,"total"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -181,14 +253,14 @@ isOneToOne: false
                   ]
                 },"groups": {
                   Row: {
-                    "created_at": string,"created_by": string,"id": string,"kind": Database["public"]['Enums']["group_kind"],"name": string,"updated_at": string
+                    "approval_threshold": number | null,"created_at": string,"created_by": string,"id": string,"kind": Database["public"]['Enums']["group_kind"],"name": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["group_kind"],"name": string,"updated_at"?: string
+                    "approval_threshold"?: number | null,"created_at"?: string,"created_by"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["group_kind"],"name": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["group_kind"],"name"?: string,"updated_at"?: string
+                    "approval_threshold"?: number | null,"created_at"?: string,"created_by"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["group_kind"],"name"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -344,7 +416,15 @@ isOneToOne: false
                 }
           }
           Views: {
-            "member_balances": {
+            "budget_usage": {
+                  Row: {
+                    "budget": number | null,"category": string | null,"group_id": string | null,"spent": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"member_balances": {
                   Row: {
                     "balance": number | null,"group_id": string,"member_id": string
                   }
@@ -402,15 +482,21 @@ isOneToOne: false
 "remove_member":
 { Args: { "p_member": string }; Returns: undefined
                            },
+"review_expense":
+{ Args: { "p_approve": boolean,"p_expense": string }; Returns: Database["public"]['Enums']["approval_status"]
+                           },
 "save_expense":
 { Args: { "p": Json }; Returns: string
+                           },
+"set_approval_threshold":
+{ Args: { "p_amount": number,"p_group": string }; Returns: undefined
                            },
 "shares_group_with":
 { Args: { "p_user": string }; Returns: boolean
                            }
           }
           Enums: {
-            "group_kind": "barkada"|"org","member_role": "owner"|"treasurer"|"officer"|"member","settlement_method": "gcash"|"maya"|"cash","settlement_status": "pending"|"confirmed"|"rejected","split_mode": "equal"|"item"|"share"|"exact"
+            "approval_status": "not_needed"|"pending"|"approved"|"rejected","group_kind": "barkada"|"org","member_role": "owner"|"treasurer"|"officer"|"member","settlement_method": "gcash"|"maya"|"cash","settlement_status": "pending"|"confirmed"|"rejected","split_mode": "equal"|"item"|"share"|"exact"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -530,7 +616,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "group_kind": ["barkada", "org"],"member_role": ["owner", "treasurer", "officer", "member"],"settlement_method": ["gcash", "maya", "cash"],"settlement_status": ["pending", "confirmed", "rejected"],"split_mode": ["equal", "item", "share", "exact"]
+            "approval_status": ["not_needed", "pending", "approved", "rejected"],"group_kind": ["barkada", "org"],"member_role": ["owner", "treasurer", "officer", "member"],"settlement_method": ["gcash", "maya", "cash"],"settlement_status": ["pending", "confirmed", "rejected"],"split_mode": ["equal", "item", "share", "exact"]
           }
         }
 } as const
