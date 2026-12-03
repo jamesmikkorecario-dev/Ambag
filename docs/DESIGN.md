@@ -217,3 +217,26 @@ Rules:
 - Sized about 240–260px in copy columns, centred in the free space beside the text.
 - Ambient loops are transform and opacity only, and run only under `prefers-reduced-motion: no-preference`.
 - Pass `animated={false}` for a static mascot.
+
+## 12. App mode
+
+The signed-in app (`/app`, see `docs/APP_PLAN.md`) uses the same brand as the landing page in a calmer, flatter form. The landing page sells in one scroll; the app is a tool opened daily, so it must scan fast.
+
+Visual spec: the phone screens in `src/components/phone/phone-screens.tsx` (Baguio trip, New expense, Scan receipt, Settle up, Utang tracker). The app should look like what the landing page promised.
+
+Same as the landing page:
+- Tokens: palette, light and dark themes, radii, Schibsted Grotesk, `formatPeso`.
+- Primitives from `src/components/ui`: `Button`, `IconButton`, `Field`, `PhoneField`, `Select`, `Segmented`, `Tabs`, `Avatar`, `EmptyState`, `Card`, `Accordion`.
+- Copy rules: plain, direct, no template tells (§3).
+- Baryada, only in empty states, success and onboarding (`sleepy`, `idle`, `cheer`, `wave`).
+
+Different in the app:
+- **Elevation:**
+  - `neu-raised` only for the main card of a screen (group summary, balance) and primary actions.
+  - List rows are flat, separated by straight hairline dividers inset to the text.
+  - Inset wells only for inputs and selected states.
+- **Density:** headings around `text-xl`–`text-2xl`, not the landing page's display sizes. Rows at least 56px tall, controls at least 44px.
+- **Money:** amounts use `tabular-nums` and are right-aligned in lists. Owed to you uses `text-success` and you owe uses `text-accent`, and each also has a sign or label (never colour alone).
+- **Navigation:** bottom tab bar on phones (Groups, Utang, Add, Profile). On lg, a left rail. No sticky marketing header.
+- **Motion:** feedback only, ≤200 ms: press scale, tab and segment slide (`SlidingIndicator`), list add/remove fade. No Lenis, no scroll-driven effects, no ambient mascot loops on working screens.
+- **States:** every list has an `EmptyState`, every async action has a pending and an error state, and every offline-only limit is explained inline.
