@@ -7,7 +7,7 @@ import { EarlyForm } from "./early-form";
 
 export function EarlyAccess() {
   return (
-    <div className="px-3 pb-6 sm:px-6 lg:px-8">
+    <div className="cv [--cv-h:795px] sm:[--cv-h:785px] md:[--cv-h:840px] lg:[--cv-h:685px] px-3 pb-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[72rem] rounded-[2.5rem] bg-[color-mix(in_oklab,var(--accent)_6%,var(--background))] shadow-[var(--neu-inset)]">
         <Section
           id="early-access"

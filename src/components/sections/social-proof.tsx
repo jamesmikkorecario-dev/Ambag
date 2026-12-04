@@ -10,7 +10,7 @@ import { reveal } from "@/lib/motion";
 
 export function SocialProof() {
   return (
-    <Section id={proof.id} title={proof.title} headingClassName="max-w-[22ch]">
+    <Section id={proof.id} title={proof.title} headingClassName="max-w-[22ch]" className="cv [--cv-h:1107px] sm:[--cv-h:1140px] md:[--cv-h:980px] lg:[--cv-h:625px]">
       <motion.div {...reveal(2)} className="neu-inset grid gap-8 rounded-[28px] p-6 sm:p-8 md:grid-cols-[auto_1fr] md:items-center md:gap-12">
         <dl className="flex flex-col-reverse gap-3">
           <dt className="text-[0.9375rem] text-muted-foreground">{proof.stat.label}</dt>

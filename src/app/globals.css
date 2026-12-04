@@ -242,3 +242,17 @@ html.lenis, html.lenis body { height: auto; }
 .lenis-smooth { scroll-behavior: auto !important; }
 .lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis-stopped { overflow: hidden; }
+
+/* ---------- Load performance ---------- */
+
+/* Hero entrance (src/components/sections/story-hero.tsx): CSS so the server-rendered LCP text paints without hydration. `--i` staggers by 60 ms. Reduced motion = fade only. */
+@keyframes hero-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes hero-fade { from { opacity: 0; } }
+.hero-rise { animation: hero-rise var(--dur-slow) var(--ease-out) backwards; animation-delay: calc(var(--i) * 60ms); }
+@media (prefers-reduced-motion: reduce) { .hero-rise { animation-name: hero-fade; } }
+
+/*
+ * Sections below the story skip layout and paint until they near the viewport. `--cv-h` is the measured height per
+ * breakpoint (placeholder only: `auto` keeps the real height once rendered). Never on a section with popups or a fixed overlay (paint containment clips them).
+ */
+.cv { content-visibility: auto; contain-intrinsic-block-size: auto var(--cv-h); }

@@ -10,7 +10,7 @@ import { reveal } from "@/lib/motion";
 
 export function Pricing() {
   return (
-    <Section id={pricing.id} title={pricing.title} body={pricing.body}>
+    <Section id={pricing.id} title={pricing.title} body={pricing.body} className="cv [--cv-h:1008px] sm:[--cv-h:1040px] md:[--cv-h:600px] lg:[--cv-h:610px]">
       <ul className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
         {pricing.tiers.map((tier, i) => (
           <motion.li key={tier.id} {...reveal(i)} className="flex">

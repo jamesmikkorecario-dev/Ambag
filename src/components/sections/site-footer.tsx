@@ -9,7 +9,7 @@ import { reveal } from "@/lib/motion";
 
 export function SiteFooter() {
   return (
-    <footer className="mx-auto max-w-6xl px-3 pt-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
+    <footer className="cv [--cv-h:421px] sm:[--cv-h:435px] md:[--cv-h:280px] lg:[--cv-h:205px] mx-auto max-w-6xl px-3 pt-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
       <div className="neu-raised flex flex-col gap-6 rounded-[1.75rem] p-5 sm:p-8">
         <motion.div {...reveal()} className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <a href="#" className="flex min-h-11 items-center gap-2.5 text-lg font-extrabold tracking-tight">
