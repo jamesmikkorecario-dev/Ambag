@@ -103,7 +103,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
       <p className="mb-6 text-muted-foreground">{copy.inGroup(group.name)}</p>
       {receipt}
       <ExpenseForm initial={{ ...input, category }} members={members} backHref={back} note={approximated ? copy.shareNote : undefined} isOrg={kind?.kind === "org"} />
-      <ExpenseDelete groupId={id} expenseId={e.id} amount={total} backHref={back} />
+      <ExpenseDelete groupId={id} expenseId={e.id} title={e.title} amount={total} backHref={back} />
     </>
   );
 }

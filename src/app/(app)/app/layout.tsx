@@ -1,4 +1,4 @@
-import type { Viewport } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AppNav } from "@/components/app/app-nav";
@@ -12,6 +12,7 @@ import { supabaseEnv } from "@/lib/supabase/client";
 
 // Dynamic: every page reads the user's cookies. Without it a no-env build would prerender these routes.
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 // Lets the tab bar pad for the home-indicator inset.
 export const viewport: Viewport = { viewportFit: "cover" };
 

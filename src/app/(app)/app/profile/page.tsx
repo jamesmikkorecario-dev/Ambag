@@ -3,10 +3,9 @@ import { ProfileForm } from "@/components/app/profile-form";
 import { ProfilePaymentForm } from "@/components/app/profile-payment-form";
 import { ProfileQr } from "@/components/app/profile-qr";
 import { PushToggle } from "@/components/app/push-toggle";
-import { Button } from "@/components/ui/button";
+import { SignOutForm } from "@/components/app/session-cleanup";
 import { profile as copy, push } from "@/lib/app-content";
 import { requireUser } from "@/lib/supabase/server";
-import { signOut } from "../actions";
 
 export const metadata: Metadata = { title: `${copy.title} · Ambag` };
 
@@ -51,11 +50,7 @@ export default async function ProfilePage() {
         <PushToggle userId={user.id} />
       </section>
 
-      <form action={signOut} className="mt-10 border-t border-dashed border-border pt-6">
-        <Button type="submit" variant="soft">
-          {copy.signOut}
-        </Button>
-      </form>
+      <SignOutForm label={copy.signOut} />
     </>
   );
 }

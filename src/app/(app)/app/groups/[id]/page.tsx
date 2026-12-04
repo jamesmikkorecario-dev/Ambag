@@ -98,6 +98,15 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
             </p>
           ) : null}
         </div>
+        {members.data.length === 1 ? (
+          <div className="neu-inset rounded-2xl p-4">
+            <p className="font-semibold">{copy.inviteTitle}</p>
+            <p className="mt-1 mb-3 text-sm text-muted-foreground">{copy.inviteBody}</p>
+            <Link href={`/app/groups/${id}/members`} className={buttonClass("primary", "sm")}>
+              {copy.inviteAction}
+            </Link>
+          </div>
+        ) : null}
         <div className="flex flex-wrap items-center justify-end gap-3">
           {isOrg ? (
             <Link href={`/app/groups/${id}/org`} className={buttonClass("soft", "md")}>

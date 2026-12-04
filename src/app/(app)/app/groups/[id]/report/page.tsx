@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { exportCopy } from "@/lib/app-content-export";
+import { shortDay } from "@/lib/org/amounts";
 import { loadExport, memberSummary, paidByNames } from "@/lib/export/load";
 import { formatCentavos } from "@/lib/money/format";
 import { requireUser } from "@/lib/supabase/server";
@@ -46,7 +47,7 @@ export default async function ReportPage({ params }: PageProps<"/app/groups/[id]
   const total = data.expenses.reduce((s, e) => s + e.total, 0);
   const settled = data.settlements.reduce((s, t) => s + t.amount, 0);
   const days = data.expenses.map((e) => e.spent_on); // ordered by date already
-  const period = days.length ? copy.period(days[0], days[days.length - 1]) : copy.noExpenses;
+  const period = days.length ? copy.period(shortDay(days[0]), shortDay(days[days.length - 1])) : copy.noExpenses;
 
   const spentBy = new Map<string, number>();
   for (const e of data.expenses) spentBy.set(e.category ?? exportCopy.csv.uncategorized, (spentBy.get(e.category ?? exportCopy.csv.uncategorized) ?? 0) + e.total);
@@ -68,7 +69,7 @@ export default async function ReportPage({ params }: PageProps<"/app/groups/[id]
         <p className="text-lg font-semibold">{data.group.name}</p>
         <p className="text-sm text-muted-foreground">{period}</p>
         <p className="text-sm text-muted-foreground">
-          {copy.generated(new Date().toISOString().slice(0, 10))} · {copy.brand}
+          {copy.generated(shortDay(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" })))} · {copy.brand}
         </p>
       </header>
 
@@ -121,7 +122,7 @@ export default async function ReportPage({ params }: PageProps<"/app/groups/[id]
           <tbody>
             {data.expenses.map((e) => (
               <tr key={e.id}>
-                <td className={`${td} whitespace-nowrap`}>{e.spent_on}</td>
+                <td className={`${td} whitespace-nowrap`}>{shortDay(e.spent_on)}</td>
                 <td className={td}>{e.title}</td>
                 <td className={td}>{paidByNames(e, data.members)}</td>
                 <td className={`${td} ${num}`}>{formatCentavos(e.total)}</td>

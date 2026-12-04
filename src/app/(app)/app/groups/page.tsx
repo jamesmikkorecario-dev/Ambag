@@ -36,7 +36,12 @@ export default async function GroupsPage() {
           {copy.loadError}
         </p>
       ) : rows.length === 0 ? (
-        <EmptyState title={copy.emptyTitle} body={copy.emptyBody} art={<Mascot pose="idle" size={96} />} />
+        <>
+          <EmptyState title={copy.emptyTitle} body={copy.emptyBody} art={<Mascot pose="idle" size={96} />} />
+          <Link href="/app/groups/new" className={buttonClass("primary", "md", "mt-4 w-full sm:w-auto")}>
+            {copy.emptyAction}
+          </Link>
+        </>
       ) : (
         <List label={copy.title}>
           {rows.map((g) => (

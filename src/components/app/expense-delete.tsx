@@ -6,8 +6,8 @@ import { deleteExpense } from "@/app/(app)/app/groups/[id]/expenses/actions";
 import { Button } from "@/components/ui/button";
 import { expense as copy, expenseErrors } from "@/lib/app-content-expense";
 
-/** Destructive zone below a dashed divider: one button, then a confirm step that names the amount. */
-export function ExpenseDelete({ groupId, expenseId, amount, backHref }: { groupId: string; expenseId: string; amount: string; backHref: string }) {
+/** Destructive zone below a dashed divider: one button, then a confirm step that names the expense and its amount. */
+export function ExpenseDelete({ groupId, expenseId, title, amount, backHref }: { groupId: string; expenseId: string; title: string; amount: string; backHref: string }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +34,9 @@ export function ExpenseDelete({ groupId, expenseId, amount, backHref }: { groupI
           <h2 ref={heading} tabIndex={-1} className="text-xl font-bold tracking-[-0.02em]">
             {copy.deleteConfirm(amount)}
           </h2>
-          <p className="text-muted-foreground">{copy.deleteBody}</p>
+          <p className="text-muted-foreground">
+            {copy.deleteWhich(title)} {copy.deleteBody}
+          </p>
           {error ? (
             <p role="alert" className="text-danger">
               {error}

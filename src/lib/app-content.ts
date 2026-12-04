@@ -13,6 +13,13 @@ export const notConfigured = {
   body: "This deployment has no backend yet, so sign-in and groups are switched off. The landing page works as usual.",
 };
 
+export const notFound = {
+  title: "We couldn’t find that page",
+  body: "The link may be old or mistyped, or the group isn’t one you’re in.",
+  home: "Go to Ambag",
+  app: "Open your groups",
+};
+
 export const signIn = {
   title: "Sign in to Ambag",
   lede: "Use your email and a password. New here? Create an account in a few seconds.",
@@ -26,7 +33,7 @@ export const signIn = {
   emailPlaceholder: "you@example.com",
   emailInvalid: "Enter a valid email, like juan@example.com.",
   passwordLabel: "Password",
-  passwordHint: "At least 8 characters.",
+  passwordHint: "At least 8 characters. There’s no password reset yet, so keep it somewhere safe.",
   passwordInvalid: "Use at least 8 characters.",
   signInSubmit: "Sign in",
   signUpSubmit: "Create account",
@@ -52,7 +59,8 @@ export const signIn = {
 export const groups = {
   title: "Groups",
   emptyTitle: "No groups yet",
-  emptyBody: "Groups you create or join show up here.",
+  emptyBody: "Create a group for your trip, dinner or org, then share the invite link with your friends. Got an invite link? Open it to join.",
+  emptyAction: "Create your first group",
   kind: { barkada: "Barkada", org: "Org" },
   loadError: "Couldn’t load your groups. Refresh to try again.",
   newGroup: "New group",
@@ -85,6 +93,9 @@ export const group = {
   paidByAndOthers: (name: string, others: number) => `Paid by ${name} and ${others} ${others === 1 ? "other" : "others"}`,
   peopleTitle: "Balances",
   manageMembers: "Members",
+  inviteTitle: "Invite your barkada",
+  inviteBody: "It’s just you here so far. Share an invite link so friends can join and split with you.",
+  inviteAction: "Invite people",
   you: "you",
   loadError: "Couldn’t load this group. Refresh to try again.",
 };
@@ -137,7 +148,7 @@ export const invite = {
 
 export const join = {
   title: "Join this group?",
-  body: "You were invited to share expenses in a group. You’ll see its balances and expenses once you join.",
+  body: "You were invited to share expenses in a group. You’ll see its balances and expenses once you join. If the link has expired, we’ll tell you right after you tap Join.",
   submit: "Join group",
   joining: "Joining…",
   back: "Not now",

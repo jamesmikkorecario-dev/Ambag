@@ -1,6 +1,6 @@
 // Ambag service worker: offline caching for the signed-in app, plus reminder pushes.
 // Bump VERSION to drop every cache on the next activate.
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL = `ambag-shell-${VERSION}`; // precached: the offline page and icons
 const PAGES = `ambag-pages-${VERSION}`; // pages and data you opened under /app, network-first
 const STATIC = `ambag-static-${VERSION}`; // /_next/static/*, content-hashed so cache-first is safe
@@ -53,6 +53,10 @@ async function cacheFirst(event, name, max) {
   return res;
 }
 
+// A CSV export is a whole group's data, so never keep it. Cache-Control can't be the rule: Next marks every
+// dynamic page "private, no-store", which would switch offline pages off; sign-out clears this cache instead.
+const cacheable = (res, path) => res.ok && !res.redirected && !path.endsWith("/export.csv");
+
 // Network first so signed-in data is never older than it has to be; the cache only answers when the network can't.
 async function networkFirst(event) {
   const { request } = event;
@@ -60,7 +64,7 @@ async function networkFirst(event) {
   try {
     const res = await fetch(request);
     // Never keep a redirect (e.g. to sign-in) under the page's own URL.
-    if (res.ok && !res.redirected) event.waitUntil(cache.put(request, res.clone()).then(() => trim(cache, MAX_PAGES)));
+    if (cacheable(res, new URL(request.url).pathname)) event.waitUntil(cache.put(request, res.clone()).then(() => trim(cache, MAX_PAGES)));
     return res;
   } catch (err) {
     const hit = await cache.match(request);

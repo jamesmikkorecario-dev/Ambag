@@ -10,7 +10,7 @@ export const scan = {
   previewAlt: "The receipt photo you picked",
   cancel: "Cancel",
   reviewTitle: "Check what we found",
-  reviewHint: "You can fix any line after you use them.",
+  reviewHint: "You can fix any line after you tap “Use these items”.",
   itemsLegend: "Items",
   service: "Service charge",
   tax: "Tax",

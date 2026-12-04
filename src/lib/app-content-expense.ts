@@ -50,6 +50,7 @@ export const expense = {
   saving: "Saving…",
   deleteZone: "Delete expense",
   deleteConfirm: (amount: string) => `Delete ${amount} expense?`,
+  deleteWhich: (title: string) => `“${title}” will be removed.`,
   deleteBody: "It disappears from the group and balances. This can’t be undone from the app.",
   deleteYes: "Delete expense",
   deleteNo: "Keep it",
