@@ -17,5 +17,12 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   const { data } = await (await createClient()).auth.getUser();
   if (data.user) redirect(target);
   // Email links need an email service (SMTP). Off unless configured, so the live site offers password sign-in only.
-  return <SignInForm next={target} linkFailed={error === "link"} emailLinks={process.env.NEXT_PUBLIC_EMAIL_LINK_SIGN_IN === "1"} />;
+  return (
+    <SignInForm
+      next={target}
+      linkFailed={error === "link"}
+      emailLinks={process.env.NEXT_PUBLIC_EMAIL_LINK_SIGN_IN === "1"}
+      google={process.env.NEXT_PUBLIC_GOOGLE_SIGN_IN === "1"}
+    />
+  );
 }

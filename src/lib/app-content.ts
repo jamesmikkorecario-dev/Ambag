@@ -32,6 +32,8 @@ export const signIn = {
   signingIn: "Signing in…",
   toSignUp: "New to Ambag? Create an account",
   toSignIn: "Already have an account? Sign in",
+  google: "Continue with Google",
+  or: "or",
   useLink: "Email me a sign-in link instead",
   usePassword: "Use a password instead",
   wrongPassword: "That email and password don’t match. Check both and try again.",
