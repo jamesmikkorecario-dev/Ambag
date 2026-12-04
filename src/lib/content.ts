@@ -354,11 +354,77 @@ export const earlyAccess = {
 
 export const footer = {
   links: [...nav, cta],
-  /** Placeholder legal links: this is a mockup, so they go nowhere on purpose. */
   legal: [
-    { label: "Privacy", href: "#" },
-    { label: "Terms", href: "#" },
+    { label: "Privacy", href: "/privacy" },
+    { label: "Terms", href: "/terms" },
   ],
   source: { label: "View the code on GitHub", href: "https://github.com/jamesmikkorecario-dev/Ambag" },
   note: site.disclaimer,
+};
+
+/** Privacy and Terms pages. Plain language; Ambag is a student portfolio project run by one person. */
+export const legal = {
+  updated: "December 5, 2026",
+  contact: "recariojamesmikko@gmail.com",
+  back: "Back to Ambag",
+  updatedLabel: "Last updated",
+  contactTitle: "Contact",
+  privacy: {
+    title: "Privacy",
+    lede: "Ambag is a student portfolio project. This page says what it stores, who can see it, and how to remove it.",
+    sections: [
+      {
+        heading: "What Ambag stores",
+        body: [
+          "Your account: your name, email and, if you use one, a password. Passwords are stored hashed by our auth provider; nobody can read them.",
+          "If you sign in with Google, Ambag receives your name and email address from Google. Nothing else from your Google account.",
+          "What you add: groups, members, expenses, receipt photos, settle-up records, reminders, dues and budgets.",
+          "Optional payment details you choose to add: GCash or Maya numbers and a QR code image.",
+          "If you turn on reminders, a push subscription for your browser so it can show notifications.",
+        ],
+      },
+      {
+        heading: "Who can see it",
+        body: [
+          "Only members of a group can see that group’s expenses, receipts and balances. Your payment details are visible only to people who share a group with you.",
+          "Ambag doesn’t show ads, doesn’t sell data and doesn’t share it with anyone except the services that run the app: Supabase (database, sign-in and file storage, in Singapore) and Vercel (website hosting).",
+        ],
+      },
+      {
+        heading: "Money",
+        body: ["Ambag never holds, sends or receives money. Payments happen in GCash, Maya or cash, outside Ambag. Ambag only keeps the record you enter."],
+      },
+      {
+        heading: "Deleting your data",
+        body: [
+          "Email the address below from your account’s email and your account and personal data will be deleted within 7 days. Expenses you shared in a group stay with that group so other members’ balances still add up, but your name is removed from them.",
+        ],
+      },
+    ],
+  },
+  terms: {
+    title: "Terms",
+    lede: "Ambag is a free student portfolio project, offered as is. By using it you agree to these terms.",
+    sections: [
+      {
+        heading: "What Ambag is",
+        body: [
+          "A tool to track shared expenses and who owes whom. It doesn’t move money and isn’t a bank, wallet or payment service. Amounts are only as accurate as what you and your group enter.",
+        ],
+      },
+      {
+        heading: "Using it fairly",
+        body: [
+          "Don’t use Ambag to harass anyone, to store anything illegal, or to try to access groups you’re not a member of.",
+          "Accounts that break these rules may be removed.",
+        ],
+      },
+      {
+        heading: "No guarantees",
+        body: [
+          "Ambag may change, have downtime or shut down. Keep your own copy of anything important (groups can export a CSV and a printable report).",
+        ],
+      },
+    ],
+  },
 };
