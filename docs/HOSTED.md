@@ -17,12 +17,12 @@ Secrets live only in the git-ignored `supabase/hosted/` folder: `db.env` (databa
 - **Auth:** email + password sign-in and sign-up, with email confirmation off (`mailer_autoconfirm`) and a minimum password length of 8. Email-link sign-in is hidden in the app unless `NEXT_PUBLIC_EMAIL_LINK_SIGN_IN=1` (set locally, not on Vercel). Site URL `https://ambag-ph.vercel.app`. Redirects allowed: `https://ambag-ph.vercel.app/**`, `https://ambag-omega.vercel.app/**`, `http://localhost:3000/**`.
 - **Edge function:** `send-reminders` deployed with `verify_jwt` off (it checks the service role key itself). Secrets: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `APP_URL`. This is a separate VAPID pair from local development.
 - **Google sign-in:** Google Cloud project `ambag-516716`, OAuth client "Ambag web" (published, basic scopes only: no verification needed). Redirect URI `https://pjwfoirqgabisexlgfey.supabase.co/auth/v1/callback`. The client secret lives only in Supabase; to rotate it, add a secret in Google Cloud and PATCH `external_google_secret`. The button shows when `NEXT_PUBLIC_GOOGLE_SIGN_IN=1`.
+- **Scheduled reminders:** Vault secrets `project_url` and `service_role_key` are set (the latter is the project’s `sb_secret_` key: hosted edge functions receive that key as `SUPABASE_SERVICE_ROLE_KEY`, so the legacy JWT is rejected with 401). The cron job runs every 15 minutes; a manual run returned `200 {"sent":0}` on 2026-12-05.
 - **Vercel (Production):** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `NEXT_PUBLIC_GOOGLE_SIGN_IN=1`.
 
 ## Not done yet
 
 1. **Email (SMTP).** The built-in Supabase mailer only delivers to members of the Supabase organisation, about 2 emails an hour. Password sign-in works without it. Once SMTP works, set `NEXT_PUBLIC_EMAIL_LINK_SIGN_IN=1` in Vercel to bring back email links, and add a forgot-password flow. To set it up: put `SMTP_USER` and `SMTP_PASS` (a Gmail app password from a dedicated account) in `supabase/hosted/smtp.env`, then configure the auth SMTP settings through the Management API.
-2. **Scheduled reminders.** The cron job does nothing until the Vault has the secrets `project_url` (`https://pjwfoirqgabisexlgfey.supabase.co`) and `service_role_key`. Reading the secret key needs the owner's approval (`api-keys --reveal` is guarded). "Remind" by share sheet works without it.
 
 ## Common commands
 
