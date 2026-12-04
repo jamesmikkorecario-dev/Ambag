@@ -160,3 +160,14 @@ Each release is deployed and usable by friends. Each one ends with lint, typeche
 - Phone-number sign-in.
 - AI receipt parsing.
 - Multi-language UI (the copy stays English with Filipino terms, as on the landing page).
+
+## 10. Landing page update (after the app)
+
+The app is feature-complete (R0–R4). The landing page still reads as a waitlist mockup; update it so it points people into the real app. Decisions marked **(owner)** are James’s to make first.
+
+1. **Header and calls to action:** "Get early access" becomes "Open Ambag" (→ `/app`, which shows sign-in when signed out), plus a small "Sign in" link in the header.
+2. **Early-access form:** replace the waitlist form (it stores nothing) with a short "Start splitting" section that links to sign-up, Google included.
+3. **Mockup wording:** remove the "design mockup, not a real product" disclaimer and the "Mockup pricing" note. **(owner)** Pricing: keep the ₱149 org tier as a concept, or show "Free while in beta".
+4. **Social proof:** the testimonials and figures ("12 PUP orgs", "₱1.2M split in beta") are invented. **(owner)** Replace them with honest copy, real quotes from friends who tried it, or remove the section until there are real numbers.
+5. **FAQ:** align answers with what shipped (offline = add/edit expenses only; reminders on iPhone need the Home Screen app; receipt scan needs a connection; no "forgot password" until email sending works).
+6. **Way back:** add a link from the app (Profile or sign-in page) to the landing page.
