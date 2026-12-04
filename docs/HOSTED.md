@@ -20,7 +20,7 @@ Secrets live only in the git-ignored `supabase/hosted/` folder: `db.env` (databa
 
 ## Not done yet
 
-1. **Email (SMTP).** The built-in Supabase mailer only delivers to members of the Supabase organisation, about 2 emails an hour. Until Gmail SMTP is set up, only the owner's own email can sign in. To set it up: put `SMTP_USER` and `SMTP_PASS` (a Gmail app password from a dedicated account) in `supabase/hosted/smtp.env`, then configure the auth SMTP settings through the Management API.
+1. **Email (SMTP).** The built-in Supabase mailer only delivers to members of the Supabase organisation, about 2 emails an hour. Password sign-in works without it. Once SMTP works, set `NEXT_PUBLIC_EMAIL_LINK_SIGN_IN=1` in Vercel to bring back email links, and add a forgot-password flow. To set it up: put `SMTP_USER` and `SMTP_PASS` (a Gmail app password from a dedicated account) in `supabase/hosted/smtp.env`, then configure the auth SMTP settings through the Management API.
 2. **Scheduled reminders.** The cron job does nothing until the Vault has the secrets `project_url` (`https://pjwfoirqgabisexlgfey.supabase.co`) and `service_role_key`. Reading the secret key needs the owner's approval (`api-keys --reveal` is guarded). "Remind" by share sheet works without it.
 3. **Google sign-in.** This needs an OAuth client in Google Cloud.
 
