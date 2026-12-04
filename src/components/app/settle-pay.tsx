@@ -13,7 +13,7 @@ import { createClient } from "@/lib/supabase/client";
 import { GroupConfirmAction } from "./group-confirm-action";
 
 const MAX_PROOF_BYTES = 5 * 1024 * 1024;
-const PROOF_EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
+const PROOF_EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
 type Method = keyof typeof copy.methods;
 
