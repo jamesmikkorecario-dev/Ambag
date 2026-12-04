@@ -5,6 +5,7 @@ export const appNav = {
   groups: "Groups",
   utang: "Utang",
   profile: "Profile",
+  loading: "Loading…",
 };
 
 export const notConfigured = {

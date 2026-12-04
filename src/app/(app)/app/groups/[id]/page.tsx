@@ -35,7 +35,7 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
     supabase.from("member_balances").select("member_id, balance").eq("group_id", id),
     supabase
       .from("expenses")
-      .select("id, title, total, spent_on, expense_payers(member_id, amount)")
+      .select("id, title, total, spent_on, approval_status, expense_payers(member_id, amount)")
       .eq("group_id", id)
       .is("deleted_at", null)
       .order("spent_on", { ascending: false })
@@ -52,19 +52,10 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
     );
   }
 
-  // Org groups only: expenses that are not counted yet (waiting for approval, or rejected). Not in the generated types.
   const isOrg = group.data.kind === "org";
+  // Org expenses not counted yet (waiting for approval, or rejected); barkada expenses are always 'not_needed'.
   const held = new Map<string, "pending" | "rejected">();
-  if (isOrg) {
-    const { data } = await supabase
-      .from("expenses")
-      .select("id, approval_status")
-      .eq("group_id", id)
-      .in("approval_status", ["pending", "rejected"])
-      .is("deleted_at", null)
-      .returns<{ id: string; approval_status: "pending" | "rejected" }[]>();
-    for (const r of data ?? []) held.set(r.id, r.approval_status);
-  }
+  for (const e of expenses.data) if (e.approval_status === "pending" || e.approval_status === "rejected") held.set(e.id, e.approval_status);
 
   const balanceOf = new Map(balances.data.map((b) => [b.member_id, b.balance]));
   const nameOf = new Map(members.data.map((m) => [m.id, m.display_name]));

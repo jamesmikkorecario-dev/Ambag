@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -21,10 +22,15 @@ export async function createClient() {
   });
 }
 
-/** Verified user (asks the auth server, unlike getSession) or a redirect to sign-in. */
-export async function requireUser() {
+/**
+ * Verified user or a redirect to sign-in. `getClaims` checks the JWT signature locally against the project's
+ * published keys (no round trip to the auth server per request); RLS re-checks the same JWT in Postgres.
+ * `cache` makes the page and its `generateMetadata` share one check per request.
+ */
+export const requireUser = cache(async () => {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) redirect("/sign-in");
-  return { supabase, user: data.user };
-}
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) redirect("/sign-in");
+  return { supabase, user: { id: claims.sub, email: claims.email ?? null } };
+});

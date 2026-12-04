@@ -175,6 +175,8 @@ test("profile: payment numbers, QR upload, push toggle", async ({ page, context 
   await page.getByRole("button", { name: profile.payment.save }).click();
   await expect(page.getByText(profile.payment.saved)).toBeVisible();
   await page.reload();
+  // The page now streams behind a loading skeleton; setting a file before hydration would skip the onChange handler.
+  await page.waitForLoadState("networkidle");
   await expect(gcash).toHaveValue("09171234567");
   await expect(maya).toHaveValue("09181234567");
 
