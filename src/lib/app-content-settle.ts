@@ -36,7 +36,7 @@ export const settle = {
   methodLegend: "How did you pay?",
   methods: { gcash: "GCash", maya: "Maya", cash: "Cash" },
   proofLabel: "Proof of payment (optional)",
-  proofHint: "A screenshot of the receipt. JPG, PNG, WebP or HEIC, up to 5 MB.",
+  proofHint: "A screenshot of the receipt. JPG, PNG or WebP, up to 5 MB.",
   paid: (amount: string) => `I paid ${amount}`,
   paidNote: (name: string) => `This tells ${name} you paid. Nothing is sent from here.`,
   sending: "Sending…",
@@ -57,7 +57,7 @@ export const settle = {
   emptyBody: "Nobody owes anybody in this group. New expenses show up here.",
   loadError: "Couldn’t load settle up. Refresh to try again.",
   errors: {
-    proofInvalid: "Choose a JPG, PNG, WebP or HEIC image up to 5 MB.",
+    proofInvalid: "Choose a JPG, PNG or WebP image up to 5 MB.",
     upload: "Couldn’t upload the proof. Check your connection and try again.",
     notAllowed: "You can’t do that in this group.",
     stale: "The balances just changed. Refresh to see what’s owed now.",
