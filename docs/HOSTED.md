@@ -14,7 +14,7 @@ Secrets live only in the git-ignored `supabase/hosted/` folder: `db.env` (databa
 ## Configured
 
 - **Database:** all migrations in `supabase/migrations/` applied with `supabase db push`. No seed: the local demo users must not exist in production. RLS is on for all 15 public tables, the `receipts` and `qr` buckets are private, and the `send-reminders` cron job exists.
-- **Auth:** email sign-in. Site URL `https://ambag-ph.vercel.app`. Redirects allowed: `https://ambag-ph.vercel.app/**`, `https://ambag-omega.vercel.app/**`, `http://localhost:3000/**`.
+- **Auth:** email + password sign-in and sign-up, with email confirmation off (`mailer_autoconfirm`) and a minimum password length of 8. Email-link sign-in is hidden in the app unless `NEXT_PUBLIC_EMAIL_LINK_SIGN_IN=1` (set locally, not on Vercel). Site URL `https://ambag-ph.vercel.app`. Redirects allowed: `https://ambag-ph.vercel.app/**`, `https://ambag-omega.vercel.app/**`, `http://localhost:3000/**`.
 - **Edge function:** `send-reminders` deployed with `verify_jwt` off (it checks the service role key itself). Secrets: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `APP_URL`. This is a separate VAPID pair from local development.
 - **Vercel (Production):** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`.
 

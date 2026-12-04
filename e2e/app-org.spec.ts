@@ -39,7 +39,7 @@ async function openTab(page: Page, name: string) {
 
 test("approvals, budgets and dues in an org group", async ({ browser, page }, info) => {
   test.setTimeout(150_000);
-  const stamp = `${Date.now()}-${info.project.name}`;
+  const stamp = `${Date.now()}-${info.project.name}-${info.parallelIndex}`;
   const ana = await signUp("Ana", stamp);
   const ben = await signUp("Ben", stamp);
 

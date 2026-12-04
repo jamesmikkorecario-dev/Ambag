@@ -58,7 +58,7 @@ async function receiptPng(page: Page) {
 }
 
 async function setup(page: Page, info: TestInfo) {
-  const stamp = `${Date.now()}-${info.project.name}`;
+  const stamp = `${Date.now()}-${info.project.name}-${info.parallelIndex}`;
   const ana = await signUp("Ana", stamp);
   const { data: group, error } = await ana.sb.from("groups").insert({ name: `Trip ${stamp}` }).select("id").single();
   expect(error).toBeNull();

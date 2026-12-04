@@ -24,6 +24,7 @@ async function latestLink(email: string) {
 
 /** Requests a magic link on the sign-in page the browser is on, then opens it. */
 async function signInHere(page: Page, email: string) {
+  await page.getByRole("button", { name: signIn.useLink }).click();
   await page.getByLabel(signIn.emailLabel).fill(email);
   await page.getByRole("button", { name: signIn.submit }).click();
   await expect(page.getByRole("heading", { name: signIn.sentTitle })).toBeVisible({ timeout: 30_000 });
@@ -35,7 +36,7 @@ async function expectNoAxeViolations(page: Page) {
 }
 
 test("create group, add guest, invite; a second user joins", async ({ page, browser, baseURL }, info) => {
-  const stamp = `${Date.now()}-${info.project.name}`;
+  const stamp = `${Date.now()}-${info.project.name}-${info.parallelIndex}`;
   const nameA = `e2e-groups-a-${stamp}`;
   const nameB = `e2e-groups-b-${stamp}`;
   const groupName = `Baguio ${stamp}`;

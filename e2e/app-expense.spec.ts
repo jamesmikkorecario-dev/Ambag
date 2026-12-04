@@ -27,7 +27,7 @@ async function latestLink(email: string) {
 
 /** A fresh user who owns a group with two guests, signed in through the real magic-link flow. Isolated per test and project. */
 async function setup(page: Page, info: TestInfo) {
-  const stamp = `${Date.now()}-${info.project.name}`;
+  const stamp = `${Date.now()}-${info.project.name}-${info.parallelIndex}`;
   const email = `e2e-exp-${stamp}@example.com`;
   const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
   const { error: upError } = await sb.auth.signUp({ email, password: "password123" });
@@ -40,6 +40,7 @@ async function setup(page: Page, info: TestInfo) {
   expect(guestError).toBeNull();
 
   await page.goto("/app");
+  await page.getByRole("button", { name: signIn.useLink }).click();
   await page.getByLabel(signIn.emailLabel).fill(email);
   await page.getByRole("button", { name: signIn.submit }).click();
   await expect(page.getByRole("heading", { name: signIn.sentTitle })).toBeVisible({ timeout: 30_000 });

@@ -16,11 +16,6 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   const target = safeNext(typeof next === "string" ? next : undefined);
   const { data } = await (await createClient()).auth.getUser();
   if (data.user) redirect(target);
-  return (
-    <>
-      <h1 className="text-2xl font-bold tracking-[-0.02em]">{signIn.title}</h1>
-      <p className="mt-2 mb-6 max-w-[46ch] text-muted-foreground">{signIn.lede}</p>
-      <SignInForm next={target} linkFailed={error === "link"} />
-    </>
-  );
+  // Email links need an email service (SMTP). Off unless configured, so the live site offers password sign-in only.
+  return <SignInForm next={target} linkFailed={error === "link"} emailLinks={process.env.NEXT_PUBLIC_EMAIL_LINK_SIGN_IN === "1"} />;
 }

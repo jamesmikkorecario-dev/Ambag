@@ -29,7 +29,7 @@ async function newUser(info: TestInfo, tag: string, name: string) {
     },
   });
   const { data, error } = await sb.auth.signUp({
-    email: `e2e-utang-${tag}-${Date.now()}-${info.project.name}@example.com`,
+    email: `e2e-utang-${tag}-${Date.now()}-${info.project.name}-${info.parallelIndex}@example.com`,
     password: "password123",
     options: { data: { full_name: name } },
   });
@@ -41,7 +41,7 @@ type User = Awaited<ReturnType<typeof newUser>>;
 
 /** Ana paid ₱1,860 for Ana, Migs (has Ambag) and Carlo (guest): each owes her ₱620. */
 async function seed(info: TestInfo) {
-  const stamp = `${Date.now()}-${info.project.name}`;
+  const stamp = `${Date.now()}-${info.project.name}-${info.parallelIndex}`;
   const ana = await newUser(info, "a", "Ana");
   const migs = await newUser(info, "b", "Migs");
   const groupName = `Baguio ${stamp}`;

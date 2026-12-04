@@ -10,7 +10,7 @@ const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "sb_pub
 const copy = exportCopy.report;
 
 test("CSV export and printable report", async ({ page }, info) => {
-  const stamp = `${Date.now()}-${info.project.name}`;
+  const stamp = `${Date.now()}-${info.project.name}-${info.parallelIndex}`;
   const jar = new Map<string, string>();
   const sb = createServerClient(SUPABASE_URL, SUPABASE_KEY, {
     cookies: {

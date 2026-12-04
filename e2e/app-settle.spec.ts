@@ -30,7 +30,7 @@ async function signUp(name: string, stamp: string) {
 
 /** Ana owns a group and paid ₱300 split equally with Ben (a joined member) or Carlo (a guest). Returns pages signed in as Ana and, for Ben, Ben. */
 async function setup(browser: Browser, page: Page, info: TestInfo, withGuest = false) {
-  const stamp = `${Date.now()}-${info.project.name}-${withGuest ? "g" : "m"}`;
+  const stamp = `${Date.now()}-${info.project.name}-${info.parallelIndex}-${withGuest ? "g" : "m"}`;
   const ana = await signUp("Ana", stamp);
   const { data: group, error } = await ana.sb.from("groups").insert({ name: `Trip ${stamp}` }).select("id").single();
   expect(error).toBeNull();

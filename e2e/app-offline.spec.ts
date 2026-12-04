@@ -35,7 +35,7 @@ test("manifest is served with installable icons", async ({ request }) => {
 });
 
 test("an expense added offline is queued, survives a reload, and syncs when the connection returns", async ({ browser }, info) => {
-  const stamp = `${Date.now()}-${info.project.name}`;
+  const stamp = `${Date.now()}-${info.project.name}-${info.parallelIndex}`;
   const ana = await signUp(stamp);
   const name = `Trip ${stamp}`;
   const { data: group, error } = await ana.sb.from("groups").insert({ name }).select("id").single();

@@ -21,11 +21,12 @@ async function latestLink(email: string) {
 }
 
 test("magic link sign-in, app shell, sign out", async ({ page }, info) => {
-  const email = `e2e-${Date.now()}-${info.project.name}@example.com`;
+  const email = `e2e-${Date.now()}-${info.project.name}-${info.parallelIndex}@example.com`;
 
   await page.goto("/app");
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fapp$/);
 
+  await page.getByRole("button", { name: signIn.useLink }).click();
   await page.getByLabel(signIn.emailLabel).fill(email);
   await page.getByRole("button", { name: signIn.submit }).click();
   // The auth server sends the email (SMTP to Mailpit) before answering; under a full parallel run that can exceed 10 s.
