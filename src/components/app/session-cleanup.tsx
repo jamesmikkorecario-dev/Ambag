@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { signOut } from "@/app/(app)/app/actions";
 import { Button } from "@/components/ui/button";
@@ -69,22 +70,27 @@ export function SignOutForm({ label }: { label: string }) {
     if (n > 0) setUnsynced(n);
     else go();
   }
-  return unsynced > 0 ? (
-    <div role="alert" className="flex flex-col gap-3 rounded-[20px] bg-accent-soft p-4">
-      <p className="font-semibold">{profile.signOutUnsynced(unsynced)}</p>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="danger" size="sm" disabled={pending} onClick={go}>
-          {profile.signOutAnyway}
-        </Button>
-        <Button variant="soft" size="sm" disabled={pending} onClick={() => setUnsynced(0)}>
-          {profile.cancel}
-        </Button>
-      </div>
+  return (
+    <div className="relative">
+      <Button variant="soft" size="sm" disabled={pending} aria-expanded={unsynced > 0} onClick={ask}>
+        <LogOut aria-hidden />
+        {label}
+      </Button>
+      {/* Header action: the confirm drops below the button instead of pushing the header apart. */}
+      {unsynced > 0 ? (
+        <div role="alert" className="absolute top-full right-0 z-30 mt-2 flex w-72 max-w-[calc(100vw-2.5rem)] flex-col gap-3 rounded-[20px] border border-border bg-accent-soft p-4 shadow-[0_6px_20px_var(--shade)]">
+          <p className="font-semibold">{profile.signOutUnsynced(unsynced)}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="danger" size="sm" disabled={pending} onClick={go}>
+              {profile.signOutAnyway}
+            </Button>
+            <Button variant="soft" size="sm" disabled={pending} onClick={() => setUnsynced(0)}>
+              {profile.cancel}
+            </Button>
+          </div>
+        </div>
+      ) : null}
     </div>
-  ) : (
-    <Button variant="soft" disabled={pending} onClick={ask}>
-      {label}
-    </Button>
   );
 }
 

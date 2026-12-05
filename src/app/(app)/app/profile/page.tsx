@@ -26,7 +26,7 @@ export default async function ProfilePage() {
   const name = data?.display_name || user.email || "";
   return (
     <div className="space-y-6">
-      <PageHeader title={copy.title} subtitle={name === user.email ? name : `${name} · ${user.email}`} />
+      <PageHeader title={copy.title} subtitle={name === user.email ? name : `${name} · ${user.email}`} action={<SignOutForm label={copy.signOut} />} />
 
       <Card as="section" aria-labelledby="account-heading" className="p-5 sm:p-6">
         <h2 id="account-heading" className={heading}>
@@ -59,15 +59,13 @@ export default async function ProfilePage() {
         <PushToggle userId={user.id} />
       </Card>
 
-      <nav aria-label={copy.aboutLabel} className="flex flex-wrap gap-x-1 text-sm">
+      <nav aria-label={copy.aboutLabel} className="flex flex-wrap justify-center gap-x-1 text-sm">
         {copy.aboutLinks.map((l) => (
           <Link key={l.href} href={l.href} className="flex min-h-11 items-center rounded-lg px-2 font-medium text-muted-foreground underline-offset-4 hover:text-accent hover:underline">
             {l.label}
           </Link>
         ))}
       </nav>
-
-      <SignOutForm label={copy.signOut} />
     </div>
   );
 }
