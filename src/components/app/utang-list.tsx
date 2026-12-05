@@ -37,7 +37,7 @@ function Row({ row, owed }: { row: UtangRow; owed: boolean }) {
   return (
     <li>
       <div className="flex min-h-14 items-center gap-3 py-2">
-        <Avatar name={row.personName} />
+        <Avatar name={row.personName} size="sm" />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold">{row.personName}</span>
           <span className="block truncate text-sm text-muted-foreground">{row.groupName}</span>
@@ -55,7 +55,7 @@ function Row({ row, owed }: { row: UtangRow; owed: boolean }) {
       {owed ? (
         <UtangOwedActions row={row} />
       ) : (
-        <div className="pb-3 pl-14">
+        <div className="pb-3 pl-12">
           <Link
             href={`/app/groups/${row.groupId}/settle`}
             aria-label={copy.payLabel(row.personName, formatCentavos(row.amount))}
@@ -79,7 +79,8 @@ export function UtangList({ owed, owe }: { owed: UtangRow[]; owe: UtangRow[] }) 
         <EmptyState
           title={tab === 0 ? copy.owedEmptyTitle : copy.oweEmptyTitle}
           body={tab === 0 ? copy.owedEmptyBody : copy.oweEmptyBody}
-          art={<Mascot pose={tab === 0 ? "idle" : "sleepy"} size={96} />}
+          art={<Mascot pose={tab === 0 ? "idle" : "sleepy"} size={72} />}
+          className="py-6!"
         />
       ) : (
         <List label={copy.tabs[tab]}>

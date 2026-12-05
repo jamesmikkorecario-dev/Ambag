@@ -29,17 +29,17 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       </header>
       {configured ? (
         <>
-          {/* Bottom tab bar on phones; on lg a separated rail (own `bg-panel` layer) with logo, nav and theme toggle. */}
+          {/* Floating bottom tab bar on phones; on lg a separated rail (own `bg-panel` layer) with logo, nav and theme toggle. */}
           <div
             data-app-chrome
-            className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-panel pb-[env(safe-area-inset-bottom)] lg:sticky lg:inset-x-auto lg:top-3 lg:bottom-auto lg:flex lg:h-[calc(100dvh-1.5rem)] lg:w-60 lg:shrink-0 lg:flex-col lg:rounded-[28px] lg:border lg:p-4"
+            className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-20 rounded-[24px] border border-border bg-panel p-1.5 shadow-[0_6px_20px_var(--shade)] sm:inset-x-6 lg:sticky lg:inset-x-auto lg:top-3 lg:bottom-auto lg:flex lg:h-[calc(100dvh-1.5rem)] lg:w-60 lg:shrink-0 lg:flex-col lg:rounded-[28px] lg:p-4 lg:shadow-none"
           >
             <Link href="/app/groups" aria-label="Ambag" className="mb-4 hidden min-h-12 items-center px-3 lg:inline-flex">
               <Logo size={32} />
             </Link>
             <AppNav />
           </div>
-          <main className="min-w-0 flex-1 px-4 pt-2 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
+          <main className="min-w-0 flex-1 px-4 pt-2 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
             <div className="mx-auto w-full max-w-3xl">
               <div data-app-chrome>
                 <OfflineStatus />

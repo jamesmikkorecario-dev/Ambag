@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { removeMember, setMemberRole } from "@/app/(app)/app/groups/actions";
+import { leaveGroup, removeMember, setMemberRole } from "@/app/(app)/app/groups/actions";
 import { Avatar } from "@/components/ui/avatar";
 import { Select } from "@/components/ui/select";
 import { members as copy } from "@/lib/app-content";
@@ -57,6 +57,15 @@ export function GroupMemberRow({
         </span>
         {editRole ? (
           <Select label={copy.roleLabel(member.display_name)} hideLabel value={role} onChange={changeRole} options={roleOptions} className="w-32 sm:w-40" />
+        ) : null}
+        {isSelf ? (
+          <GroupConfirmAction
+            label={copy.leave}
+            ariaLabel={copy.leaveLabel}
+            prompt={copy.leaveConfirm}
+            confirmLabel={copy.leaveConfirmAction}
+            action={() => leaveGroup(groupId)}
+          />
         ) : null}
         {remove ? (
           <GroupConfirmAction

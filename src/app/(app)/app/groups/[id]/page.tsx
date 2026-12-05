@@ -1,8 +1,9 @@
-import { ChevronLeft, Plus, Users } from "lucide-react";
+import { Plus, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BalanceAmount } from "@/components/app/group-balance";
+import { PageHeader } from "@/components/app/page-header";
 import { RealtimeRefresh } from "@/components/app/realtime-refresh";
 import { ExportLinks } from "@/components/app/export-links";
 import { Mascot } from "@/components/brand/mascot";
@@ -79,22 +80,17 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
   return (
     <div className="space-y-6">
       <RealtimeRefresh groupId={id} />
-      <div>
-        <Link href="/app/groups" className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
-          <ChevronLeft aria-hidden className="size-4" />
-          {copy.back}
-        </Link>
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="truncate text-2xl font-extrabold tracking-tight">{group.data.name}</h1>
-            <p className="text-sm text-muted-foreground">{groups.kind[group.data.kind]}</p>
-          </div>
+      <PageHeader
+        back={{ href: "/app/groups", label: copy.back }}
+        title={group.data.name}
+        subtitle={groups.kind[group.data.kind]}
+        action={
           <Link href={`/app/groups/${id}/members`} className={buttonClass("soft", "sm")}>
             <Users aria-hidden />
             {copy.manageMembers}
           </Link>
-        </div>
-      </div>
+        }
+      />
 
       <section className="space-y-4">
         <div className={`rounded-[28px] p-5 sm:p-6 ${tint}`}>
@@ -137,10 +133,10 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
         </div>
       </section>
 
-      <section>
+      <section className="space-y-2">
         <h2 className="text-lg font-bold">{copy.expensesTitle}</h2>
         {expenses.data.length === 0 ? (
-          <EmptyState title={copy.expensesEmptyTitle} body={copy.expensesEmptyBody} art={<Mascot pose="sleepy" size={72} />} className="mt-3 py-6!" />
+          <EmptyState title={copy.expensesEmptyTitle} body={copy.expensesEmptyBody} art={<Mascot pose="sleepy" size={72} />} className="py-6!" />
         ) : (
           <List label={copy.expensesTitle}>
             {expenses.data.map((e) => {
@@ -165,7 +161,7 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
         )}
       </section>
 
-      <section>
+      <section className="space-y-2">
         <h2 className="text-lg font-bold">{copy.peopleTitle}</h2>
         <List label={copy.peopleTitle}>
           {members.data.map((m) => (

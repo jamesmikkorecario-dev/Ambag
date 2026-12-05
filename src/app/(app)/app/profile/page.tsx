@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/app/page-header";
 import { ProfileForm } from "@/components/app/profile-form";
 import { ProfilePaymentForm } from "@/components/app/profile-payment-form";
 import { ProfileQr } from "@/components/app/profile-qr";
 import { PushToggle } from "@/components/app/push-toggle";
-import { Avatar } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
 import { SignOutForm } from "@/components/app/session-cleanup";
 import { profile as copy, push } from "@/lib/app-content";
@@ -24,15 +24,8 @@ export default async function ProfilePage() {
   const qrUrl = qrPath ? ((await supabase.storage.from("qr").createSignedUrl(qrPath, 600)).data?.signedUrl ?? null) : null;
   const name = data?.display_name || user.email || "";
   return (
-    <div className="space-y-8">
-      <header className="flex items-center gap-4">
-        <Avatar name={name} className="size-16! rounded-2xl! text-xl" />
-        <div className="min-w-0">
-          <h1 className="truncate text-2xl font-extrabold tracking-tight">{copy.title}</h1>
-          <p className="truncate font-semibold">{name}</p>
-          <p className="truncate text-sm text-muted-foreground">{user.email}</p>
-        </div>
-      </header>
+    <div className="space-y-6">
+      <PageHeader title={copy.title} subtitle={name === user.email ? name : `${name} · ${user.email}`} />
 
       <Card as="section" aria-labelledby="account-heading" className="p-5 sm:p-6">
         <h2 id="account-heading" className={heading}>

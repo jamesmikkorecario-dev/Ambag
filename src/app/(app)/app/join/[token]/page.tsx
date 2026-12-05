@@ -10,8 +10,8 @@ export default async function JoinPage({ params }: PageProps<"/app/join/[token]"
   return (
     <>
       <Mascot pose="wave" size={96} />
-      <h1 className="mt-2 text-2xl font-bold tracking-[-0.02em]">{copy.title}</h1>
-      <p className="mt-2 mb-6 max-w-[46ch] text-muted-foreground">{copy.body}</p>
+      <h1 className="mt-2 text-2xl font-extrabold tracking-tight">{copy.title}</h1>
+      <p className="mt-1 mb-6 max-w-[46ch] text-sm text-muted-foreground">{copy.body}</p>
       <InviteJoinForm token={token} />
     </>
   );

@@ -30,7 +30,7 @@ export function GroupConfirmAction({
 
   if (!open) {
     return (
-      <Button ref={trigger} variant={variant} size="sm" aria-label={ariaLabel} className={variant === "soft" ? "text-danger!" : ""} onClick={() => setOpen(true)}>
+      <Button ref={trigger} variant={variant} size="sm" aria-label={ariaLabel} className={variant === "soft" ? "min-w-21 text-danger!" : "min-w-21"} onClick={() => setOpen(true)}>
         {label}
       </Button>
     );

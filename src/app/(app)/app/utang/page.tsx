@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BalanceTiles } from "@/components/app/balance-tiles";
+import { PageHeader } from "@/components/app/page-header";
 import { UtangList, type UtangRow } from "@/components/app/utang-list";
 import { utang as copy } from "@/lib/app-content";
 import { loadPlans } from "@/lib/settle/plan";
@@ -43,12 +44,12 @@ export default async function UtangPage() {
     }
   } catch {
     return (
-      <>
-        <h1 className="mb-4 text-2xl font-extrabold tracking-tight">{copy.title}</h1>
+      <div className="space-y-6">
+        <PageHeader title={copy.title} subtitle={copy.lede} />
         <p role="alert" className="text-danger">
           {copy.loadError}
         </p>
-      </>
+      </div>
     );
   }
   const sum = (rows: UtangRow[]) => rows.reduce((s, r) => s + r.amount, 0);
@@ -56,7 +57,7 @@ export default async function UtangPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold tracking-tight">{copy.title}</h1>
+      <PageHeader title={copy.title} subtitle={copy.lede} />
       <BalanceTiles owed={sum(owed)} owe={sum(owe)} owedLabel={copy.friendsOweYou} oweLabel={copy.youOweTotal} />
       <UtangList owed={owed.sort(byAmount)} owe={owe.sort(byAmount)} />
     </div>
