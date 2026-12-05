@@ -4,7 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Field, FieldMessages, inputClass } from "@/components/ui/field";
+import { Field, FieldMessages, inputClass, moneyProps } from "@/components/ui/field";
 import { List, ListRow } from "@/components/ui/list";
 import { Segmented } from "@/components/ui/segmented";
 import { expense as copy } from "@/lib/app-content-expense";
@@ -105,6 +105,7 @@ export function ExpenseSplit({ input, set, members, shares, errors }: Props) {
                       onChange={(v) => set({ shares: { ...input.shares, [m.id]: v } })}
                       lessLabel={copy.shareFewer(m.name)}
                       moreLabel={copy.shareMore(m.name)}
+                      valueLabel={copy.shareInput(m.name)}
                     />
                   </li>
                 );
@@ -144,13 +145,11 @@ function ExactRows({ input, set, members, errors }: Omit<Props, "shares">) {
               <Avatar name={m.name} size="sm" />
               <span className="min-w-0 flex-1 truncate font-semibold">{memberLabel(m)}</span>
               <input
-                inputMode="decimal"
-                autoComplete="off"
                 placeholder={copy.amountPlaceholder}
                 aria-label={copy.exactAmountLabel(m.name)}
                 aria-invalid={errors[`exact.${m.id}`] ? true : undefined}
                 value={input.exact[m.id] ?? ""}
-                onChange={(e) => set({ exact: { ...input.exact, [m.id]: e.target.value } })}
+                {...moneyProps((e) => set({ exact: { ...input.exact, [m.id]: e.target.value } }))}
                 className={`${inputClass} w-32! text-right`}
               />
             </li>
@@ -184,12 +183,12 @@ function ItemRows({ input, set, members, errors, ids }: Omit<Props, "shares"> & 
                 onChange={(e) => setItem(i, { label: e.target.value })}
                 error={errors[`item.${i}.label`]}
                 autoComplete="off"
+                maxLength={200}
               />
               <div className="grid grid-cols-[1fr_auto] items-start gap-3">
                 <Field
                   label={copy.itemPrice}
-                  inputMode="decimal"
-                  autoComplete="off"
+                  money
                   placeholder={copy.amountPlaceholder}
                   value={it.amount}
                   onChange={(e) => setItem(i, { amount: e.target.value })}
@@ -198,7 +197,7 @@ function ItemRows({ input, set, members, errors, ids }: Omit<Props, "shares"> & 
                 <div>
                   <p className={legend}>{copy.itemQty}</p>
                   <div className="mt-2 min-h-12">
-                    <ExpenseStepper value={it.qty} min={1} onChange={(v) => setItem(i, { qty: v })} lessLabel={`${copy.itemQtyFewer}: ${copy.itemLabel(i + 1)}`} moreLabel={`${copy.itemQtyMore}: ${copy.itemLabel(i + 1)}`} />
+                    <ExpenseStepper value={it.qty} min={1} max={999} onChange={(v) => setItem(i, { qty: v })} lessLabel={`${copy.itemQtyFewer}: ${copy.itemLabel(i + 1)}`} moreLabel={`${copy.itemQtyMore}: ${copy.itemLabel(i + 1)}`} valueLabel={`${copy.itemQty}: ${copy.itemLabel(i + 1)}`} />
                   </div>
                 </div>
               </div>
@@ -230,8 +229,8 @@ function ItemRows({ input, set, members, errors, ids }: Omit<Props, "shares"> & 
         </Button>
       </Invalid>
       <div className="grid grid-cols-2 items-start gap-3">
-        <Field label={copy.serviceLabel} inputMode="decimal" autoComplete="off" placeholder={copy.amountPlaceholder} value={input.service} onChange={(e) => set({ service: e.target.value })} error={errors.service} />
-        <Field label={copy.taxLabel} inputMode="decimal" autoComplete="off" placeholder={copy.amountPlaceholder} value={input.tax} onChange={(e) => set({ tax: e.target.value })} error={errors.tax} />
+        <Field label={copy.serviceLabel} money placeholder={copy.amountPlaceholder} value={input.service} onChange={(e) => set({ service: e.target.value })} error={errors.service} />
+        <Field label={copy.taxLabel} money placeholder={copy.amountPlaceholder} value={input.tax} onChange={(e) => set({ tax: e.target.value })} error={errors.tax} />
       </div>
       <p className="-mt-2 text-sm text-muted-foreground">{copy.extraHint}</p>
     </div>

@@ -21,15 +21,16 @@ export function ProfileForm({ displayName }: { displayName: string }) {
         hint={profile.nameHint}
         defaultValue={displayName}
         autoComplete="name"
+        maxLength={60}
         error={state.invalid ? profile.nameInvalid : undefined}
       />
-      <div className="flex items-center gap-3">
-        <Button type="submit" size="sm" disabled={pending}>
-          {pending ? profile.saving : profile.save}
-        </Button>
+      <div className="flex items-center justify-between gap-3">
         <p role="status" className={`text-sm ${state.error ? "text-danger" : "text-muted-foreground"}`}>
           {state.error ? profile.saveError : state.saved ? profile.saved : null}
         </p>
+        <Button type="submit" disabled={pending}>
+          {pending ? profile.saving : profile.save}
+        </Button>
       </div>
     </form>
   );

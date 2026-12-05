@@ -36,6 +36,7 @@ export function GroupGuestForm({ groupId }: { groupId: string }) {
         label={copy.guestNameLabel}
         hint={copy.addGuestHint}
         autoComplete="off"
+        maxLength={60}
         error={failed?.fieldErrors?.name}
         className="min-w-0 flex-1"
       />

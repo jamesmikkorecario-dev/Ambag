@@ -46,13 +46,13 @@ export function ProfilePaymentForm({ gcash, maya }: { gcash: string; maya: strin
     <form action={action} noValidate className="flex flex-col gap-4">
       {field("gcash", copy.gcashLabel)}
       {field("maya", copy.mayaLabel)}
-      <div className="flex items-center gap-3">
-        <Button type="submit" size="sm" disabled={pending}>
-          {pending ? copy.saving : copy.save}
-        </Button>
+      <div className="flex items-center justify-between gap-3">
         <p role="status" className={`text-sm ${state.error ? "text-danger" : "text-muted-foreground"}`}>
           {state.error ? copy.error : state.saved ? copy.saved : null}
         </p>
+        <Button type="submit" disabled={pending}>
+          {pending ? copy.saving : copy.save}
+        </Button>
       </div>
     </form>
   );

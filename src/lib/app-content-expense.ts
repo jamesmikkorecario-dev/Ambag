@@ -25,6 +25,7 @@ export const expense = {
   shareLegend: "Shares per person",
   shareFewer: (name: string) => `Fewer shares for ${name}`,
   shareMore: (name: string) => `More shares for ${name}`,
+  shareInput: (name: string) => `Shares for ${name}`,
   shareCount: (n: number) => (n === 1 ? "1 share" : `${n} shares`),
   exactLegend: "What each person owes",
   exactAmountLabel: (name: string) => `${name} owes`,

@@ -39,7 +39,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
   // Short-lived signed URL: the bucket is private and the page re-signs on every visit.
   const receiptUrl = e.receipt_path ? ((await supabase.storage.from("receipts").createSignedUrl(e.receipt_path, 600)).data?.signedUrl ?? null) : null;
   const receipt = receiptUrl ? (
-    <section aria-labelledby="receipt-heading" className="my-6">
+    <section aria-labelledby="receipt-heading" >
       <h2 id="receipt-heading" className="text-sm font-semibold">
         {scan.receiptHeading}
       </h2>
@@ -99,10 +99,21 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
   const category = ORG_CATEGORIES.find((c) => c === e.category);
   return (
     <>
-      <h1 className="text-2xl font-extrabold tracking-tight">{copy.editTitle}</h1>
-      <p className="mb-6 text-muted-foreground">{copy.inGroup(group.name)}</p>
-      {receipt}
-      <ExpenseForm initial={{ ...input, category }} members={members} backHref={back} note={approximated ? copy.shareNote : undefined} isOrg={kind?.kind === "org"} />
+      <ExpenseForm
+        initial={{ ...input, category }}
+        members={members}
+        backHref={back}
+        note={approximated ? copy.shareNote : undefined}
+        isOrg={kind?.kind === "org"}
+        header={
+          <>
+            <h1 className="text-2xl font-extrabold tracking-tight">{copy.editTitle}</h1>
+            <p className="text-muted-foreground">{copy.inGroup(group.name)}</p>
+          </>
+        }
+      >
+        {receipt}
+      </ExpenseForm>
       <ExpenseDelete groupId={id} expenseId={e.id} title={e.title} amount={total} backHref={back} />
     </>
   );

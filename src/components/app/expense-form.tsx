@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { saveExpense } from "@/app/(app)/app/groups/[id]/expenses/actions";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonClass, Button } from "@/components/ui/button";
-import { Field, inputClass } from "@/components/ui/field";
+import { Field, inputClass, moneyProps } from "@/components/ui/field";
 import { List } from "@/components/ui/list";
 import { Select } from "@/components/ui/select";
 import { expense as copy, expenseErrors } from "@/lib/app-content-expense";
@@ -21,7 +21,25 @@ import { ExpenseScanButton } from "./expense-scan";
 import { ExpenseSplit, Invalid, memberLabel, type MemberRow } from "./expense-split";
 
 /** Add/edit expense form. State is the raw input; the preview and validation run the same builder the server runs. */
-export function ExpenseForm({ initial, members, backHref, note, isOrg = false }: { initial: ExpenseInput; members: MemberRow[]; backHref: string; note?: string; isOrg?: boolean }) {
+export function ExpenseForm({
+  initial,
+  members,
+  backHref,
+  note,
+  isOrg = false,
+  header,
+  children,
+}: {
+  initial: ExpenseInput;
+  members: MemberRow[];
+  backHref: string;
+  note?: string;
+  isOrg?: boolean;
+  /** Page title block; "Scan receipt" sits at its right. */
+  header: ReactNode;
+  /** Shown between the header and the first field. */
+  children?: ReactNode;
+}) {
   const online = useOnline();
   const router = useRouter();
   const [input, setInput] = useState(initial);
@@ -78,14 +96,17 @@ export function ExpenseForm({ initial, members, backHref, note, isOrg = false }:
 
   return (
     <form ref={form} onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
-      {note ? <p className="neu-inset rounded-2xl px-4 py-3 text-sm">{note}</p> : null}
       <ExpenseScanButton
         groupId={input.groupId}
         expenseId={newId}
         members={members}
         disabled={!online}
         onScanned={(p) => set({ ...p, title: input.title || p.title })}
-      />
+      >
+        {header}
+      </ExpenseScanButton>
+      {children}
+      {note ? <p className="neu-inset rounded-2xl px-4 py-3 text-sm">{note}</p> : null}
       <Field
         label={copy.titleLabel}
         placeholder={copy.titlePlaceholder}
@@ -98,8 +119,7 @@ export function ExpenseForm({ initial, members, backHref, note, isOrg = false }:
       />
       <Field
         label={copy.amountLabel}
-        inputMode="decimal"
-        autoComplete="off"
+        money
         placeholder={copy.amountPlaceholder}
         value={itemMode ? formatCentavos(built.total ?? 0) : input.amount}
         onChange={(e) => set({ amount: e.target.value })}
@@ -131,13 +151,11 @@ export function ExpenseForm({ initial, members, backHref, note, isOrg = false }:
                       <Avatar name={m.name} size="sm" />
                       <span className="min-w-0 flex-1 truncate font-semibold">{memberLabel(m)}</span>
                       <input
-                        inputMode="decimal"
-                        autoComplete="off"
                         placeholder={copy.amountPlaceholder}
                         aria-label={copy.payerAmountLabel(m.name)}
                         aria-invalid={errors[`payer.${m.id}`] ? true : undefined}
                         value={p?.amount ?? ""}
-                        onChange={(e) => setPayerAmount(m.id, e.target.value)}
+                        {...moneyProps((e) => setPayerAmount(m.id, e.target.value))}
                         className={`${inputClass} w-32! text-right`}
                       />
                     </li>

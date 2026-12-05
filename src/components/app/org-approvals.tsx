@@ -100,8 +100,7 @@ function ThresholdForm({ groupId, threshold }: { groupId: string; threshold: num
         ref={input}
         label={copy.approvals.thresholdLabel}
         hint={`${copy.approvals.thresholdHint} ${copy.approvals.thresholdOff}`}
-        inputMode="decimal"
-        autoComplete="off"
+        money
         placeholder="1,000"
         value={amount}
         onChange={(e) => setAmount(e.target.value)}

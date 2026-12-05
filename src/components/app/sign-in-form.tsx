@@ -149,13 +149,14 @@ export function SignInForm({ next, linkFailed, emailLinks, google }: { next: str
           </p>
         )}
         {mode === "signup" && (
-          <Field name="name" autoComplete="name" label={copy.nameLabel} placeholder={copy.namePlaceholder} error={errors.name} />
+          <Field name="name" autoComplete="name" maxLength={60} label={copy.nameLabel} placeholder={copy.namePlaceholder} error={errors.name} />
         )}
-        <Field name="email" type="email" autoComplete="email" label={copy.emailLabel} placeholder={copy.emailPlaceholder} error={errors.email} />
+        <Field name="email" type="email" autoComplete="email" maxLength={254} label={copy.emailLabel} placeholder={copy.emailPlaceholder} error={errors.email} />
         {mode !== "link" && (
           <Field
             name="password"
             type="password"
+            maxLength={72}
             autoComplete={mode === "signup" ? "new-password" : "current-password"}
             label={copy.passwordLabel}
             hint={mode === "signup" ? copy.passwordHint : undefined}

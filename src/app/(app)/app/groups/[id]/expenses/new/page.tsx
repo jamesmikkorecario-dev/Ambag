@@ -14,10 +14,17 @@ export default async function NewExpensePage({ params }: { params: Promise<{ id:
   const { supabase, group, members, me } = await loadGroup(id);
   const { data: kind } = await supabase.from("groups").select("kind").eq("id", id).single();
   return (
-    <>
-      <h1 className="text-2xl font-extrabold tracking-tight">{copy.newTitle}</h1>
-      <p className="mb-6 text-muted-foreground">{copy.inGroup(group.name)}</p>
-      <ExpenseForm initial={blankInput(id, members.map((m) => m.id), me.id, today())} members={members} backHref={`/app/groups/${id}`} isOrg={kind?.kind === "org"} />
-    </>
+    <ExpenseForm
+      initial={blankInput(id, members.map((m) => m.id), me.id, today())}
+      members={members}
+      backHref={`/app/groups/${id}`}
+      isOrg={kind?.kind === "org"}
+      header={
+        <>
+          <h1 className="text-2xl font-extrabold tracking-tight">{copy.newTitle}</h1>
+          <p className="text-muted-foreground">{copy.inGroup(group.name)}</p>
+        </>
+      }
+    />
   );
 }

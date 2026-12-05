@@ -149,7 +149,7 @@ function DuesForm({ groupId }: { groupId: string }) {
         </p>
       ) : null}
       <Field label={copy.dues.titleLabel} placeholder={copy.dues.titlePlaceholder} autoComplete="off" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} error={failed?.fieldErrors?.title} />
-      <Field label={copy.dues.amountLabel} inputMode="decimal" autoComplete="off" placeholder="500" value={amount} onChange={(e) => setAmount(e.target.value)} error={failed?.fieldErrors?.amount} />
+      <Field label={copy.dues.amountLabel} money placeholder="500" value={amount} onChange={(e) => setAmount(e.target.value)} error={failed?.fieldErrors?.amount} />
       <Field label={copy.dues.dateLabel} type="date" value={dueOn} onChange={(e) => setDueOn(e.target.value)} error={failed?.fieldErrors?.dueOn} />
       <Button type="submit" disabled={pending} className="self-end">
         {pending ? copy.saving : copy.dues.create}

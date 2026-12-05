@@ -112,8 +112,7 @@ export function OrgBudgets({ groupId, rows, canEdit }: { groupId: string; rows: 
           <Field
             ref={amountInput}
             label={copy.budgets.amountLabel}
-            inputMode="decimal"
-            autoComplete="off"
+            money
             placeholder={copy.budgets.amountPlaceholder}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}

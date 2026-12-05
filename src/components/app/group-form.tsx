@@ -29,7 +29,7 @@ export function GroupForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
       {failed && !failed.fieldErrors ? (
         <p role="alert" className="text-sm text-danger">
           {failed.error}
@@ -41,6 +41,7 @@ export function GroupForm() {
         label={copy.form.nameLabel}
         placeholder={copy.form.namePlaceholder}
         autoComplete="off"
+        maxLength={60}
         error={failed?.fieldErrors?.name}
       />
       <Segmented

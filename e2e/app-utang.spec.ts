@@ -171,7 +171,8 @@ test("profile: payment numbers, QR upload, push toggle", async ({ page, context 
   await expect(page.getByText(profile.payment.invalid)).toBeVisible();
   await expect(gcash).toBeFocused();
   await expect(gcash).toHaveValue("12345");
-  await expect(maya).toHaveValue("09181234567");
+  // The field normalises a typed 11-digit number to its 10 national digits.
+  await expect(maya).toHaveValue("918 123 4567");
 
   await gcash.fill("+63 917 123 4567");
   await page.getByRole("button", { name: profile.payment.save }).click();

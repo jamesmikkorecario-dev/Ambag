@@ -1,6 +1,7 @@
 "use client";
 
 import type { Ref } from "react";
+import { sanitizePhone } from "@/lib/input-filter";
 import { earlyAccess } from "@/lib/content";
 import { FieldMessages, inputClass, labelClass, useFieldIds } from "./field";
 import { Select, type SelectOption } from "./select";
@@ -84,7 +85,7 @@ export function PhoneField({
           inputMode="tel"
           placeholder={placeholder}
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => onChange(sanitizePhone(e.target.value))}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={`${inputClass} min-w-0`}

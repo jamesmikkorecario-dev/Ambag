@@ -1,5 +1,6 @@
 import { CircleAlert } from "lucide-react";
-import { useId, type ComponentProps } from "react";
+import { useId, type ChangeEvent, type ComponentProps } from "react";
+import { sanitizeMoney } from "@/lib/input-filter";
 
 /**
  * Inset focus ring: sits inside the control so parents with overflow never clip it.
@@ -12,6 +13,19 @@ export const inputClass = `neu-inset block min-h-12 w-full rounded-2xl px-4 text
 
 /** Shared label look for Field, PhoneField and Select. */
 export const labelClass = "block text-sm font-semibold";
+
+/**
+ * Props that make an input a peso field: decimal keypad and a filter on every keystroke and paste.
+ * The filtered text is written back to the event target, so handlers reading `e.target.value` only ever see clean text.
+ */
+export const moneyProps = (onChange?: (e: ChangeEvent<HTMLInputElement>) => void) => ({
+  inputMode: "decimal" as const,
+  autoComplete: "off",
+  onChange(e: ChangeEvent<HTMLInputElement>) {
+    if (e.target.value !== sanitizeMoney(e.target.value)) e.target.value = sanitizeMoney(e.target.value);
+    onChange?.(e);
+  },
+});
 
 /** Ids and aria-describedby for a control with an optional hint and error (error read first). */
 export function useFieldIds(hint?: string, error?: string) {
@@ -43,15 +57,16 @@ export function FieldMessages({ errorId, error, hintId, hint }: { errorId?: stri
 /**
  * Text input with the label above, an optional hint, and an error that explains the fix.
  * Error wiring: aria-invalid + aria-describedby (hint and error ids). Paste is never blocked.
- * Pass `ref` to move focus to the first invalid field on submit.
+ * Pass `ref` to move focus to the first invalid field on submit. `money` makes it a peso field (see `moneyProps`).
  */
 export function Field({
   label,
   hint,
   error,
   className = "",
+  money,
   ...input
-}: Omit<ComponentProps<"input">, "id"> & { label: string; hint?: string; error?: string }) {
+}: Omit<ComponentProps<"input">, "id"> & { label: string; hint?: string; error?: string; money?: boolean }) {
   const { id, hintId, errorId, describedBy } = useFieldIds(hint, error);
   return (
     <div className={className}>
@@ -64,6 +79,7 @@ export function Field({
         aria-describedby={describedBy}
         className={`${inputClass} mt-2`}
         {...input}
+        {...(money ? moneyProps(input.onChange) : {})}
       />
       <FieldMessages errorId={errorId} error={error} hintId={hintId} hint={hint} />
     </div>

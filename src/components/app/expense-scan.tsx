@@ -1,7 +1,7 @@
 "use client";
 
 import { Camera, TriangleAlert } from "lucide-react";
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { List, ListRow } from "@/components/ui/list";
 import { scan as copy } from "@/lib/app-content-scan";
@@ -38,6 +38,7 @@ function toPatch(r: ParsedReceipt, memberIds: string[], path: string): Partial<E
 /**
  * "Scan receipt": pick or shoot a photo, read it on the phone (see `@/lib/receipt-ocr`), review the lines,
  * then hand the form a patch. The photo is uploaded when the user accepts, so `receiptPath` is already in Storage.
+ * Renders the page `heading` with the button as its header action; the review panel opens below.
  */
 export function ExpenseScanButton({
   groupId,
@@ -45,12 +46,14 @@ export function ExpenseScanButton({
   members,
   disabled,
   onScanned,
+  children,
 }: {
   groupId: string;
   expenseId: string;
   members: readonly { id: string }[];
   disabled?: boolean;
   onScanned: (patch: Partial<ExpenseInput>) => void;
+  children: ReactNode;
 }) {
   const [state, setState] = useState<Step>({ step: "idle" });
   const [preview, setPreview] = useState<string>();
@@ -116,14 +119,15 @@ export function ExpenseScanButton({
   return (
     <div className="flex flex-col gap-3">
       <input ref={file} type="file" accept="image/*" capture="environment" hidden onChange={onPick} />
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">{children}</div>
+        <Button ref={button} variant="soft" size="sm" className="shrink-0" disabled={disabled || state.step !== "idle"} onClick={() => file.current?.click()}>
+          <Camera aria-hidden />
+          {copy.button}
+        </Button>
+      </div>
       {state.step === "idle" ? (
-        <>
-          <Button ref={button} variant="soft" className="self-start" disabled={disabled} onClick={() => file.current?.click()}>
-            <Camera aria-hidden />
-            {copy.button}
-          </Button>
-          {disabled ? <p className="text-sm text-muted-foreground">{copy.offlineNote}</p> : null}
-        </>
+        disabled ? <p className="text-sm text-muted-foreground">{copy.offlineNote}</p> : null
       ) : (
         <section aria-labelledby="scan-title" className="neu-inset flex flex-col gap-4 rounded-2xl p-4">
           <h2 id="scan-title" ref={heading} tabIndex={-1} className="text-lg font-bold tracking-[-0.02em] outline-none">

@@ -70,7 +70,7 @@ export function ProfileQr({ userId, path, url }: { userId: string; path: string 
           {busy === "upload" ? copy.uploading : path ? copy.replace : copy.upload}
         </Button>
         {path ? (
-          <Button variant="soft" disabled={!!busy} className="text-danger" onClick={remove}>
+          <Button variant="soft" disabled={!!busy} className="text-danger!" onClick={remove}>
             {busy === "remove" ? copy.removing : copy.remove}
           </Button>
         ) : null}
