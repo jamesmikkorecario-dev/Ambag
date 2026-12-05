@@ -58,7 +58,7 @@ export default async function ReportPage({ params }: PageProps<"/app/groups/[id]
       <style>{printCss}</style>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link href={`/app/groups/${id}`} className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
-          <ChevronLeft aria-hidden className="size-4" />
+          <ChevronLeft aria-hidden className="size-4 translate-y-px" />
           {copy.back}
         </Link>
         <PrintButton label={copy.print} />
