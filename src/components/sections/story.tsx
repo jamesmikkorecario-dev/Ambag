@@ -15,7 +15,8 @@ export function Story() {
         data-story-canvas
         className="sticky top-(--header-h) z-20 order-first -mx-5 flex flex-col gap-2 bg-background px-5 pt-2 pb-3 sm:-mx-6 sm:px-6 lg:order-none lg:col-start-2 lg:row-start-1 lg:mx-0 lg:h-[calc(100svh-var(--header-h))] lg:self-start lg:px-0 lg:pb-6 [@media(max-height:500px)]:static [@media(max-height:500px)]:h-[70svh]"
       >
-        <div className="neu-inset relative h-(--story-canvas-h) overflow-hidden rounded-3xl lg:h-auto lg:min-h-0 lg:flex-1 lg:rounded-[40px] [@media(max-height:500px)]:h-auto [@media(max-height:500px)]:min-h-0 [@media(max-height:500px)]:flex-1">
+        {/* Same warm tint as the Start card, so the dark phone body stands off it in dark mode. */}
+        <div className="neu-inset relative h-(--story-canvas-h) overflow-hidden rounded-3xl bg-[color-mix(in_oklab,var(--accent)_6%,var(--background))]! lg:h-auto lg:min-h-0 lg:flex-1 lg:rounded-[40px] [@media(max-height:500px)]:h-auto [@media(max-height:500px)]:min-h-0 [@media(max-height:500px)]:flex-1">
           <StoryPhone />
         </div>
         <StoryRail />
