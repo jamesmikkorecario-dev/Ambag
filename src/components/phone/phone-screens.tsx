@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Check, ChevronDown, ChevronLeft, HandCoins, Plus, UserRound, UsersRound, Users } from "lucide-react";
+import { Camera, Check, ChevronDown, HandCoins, Plus, UserRound, UsersRound, Users } from "lucide-react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
 import type { ReactNode } from "react";
 import { BalanceAmount } from "@/components/app/group-balance";
@@ -9,6 +9,7 @@ import { buttonClass } from "@/components/ui/button";
 import { List, ListRow } from "@/components/ui/list";
 import { formatPesoCents, screens } from "@/lib/content";
 import { easeOut } from "@/lib/motion";
+import { backLinkInner } from "@/components/app/page-header";
 
 // App-like push: the new screen slides in from the right, the old one drifts left and blurs out.
 const push: Variants = {
@@ -36,10 +37,7 @@ function Row({ className = "", children }: { className?: string; children: React
 }
 
 const Back = ({ children }: { children: ReactNode }) => (
-  <p className="-ml-2 inline-flex min-h-11 items-center gap-1 px-2 text-sm font-semibold text-muted-foreground">
-    <ChevronLeft aria-hidden className="size-4 translate-y-px" />
-    {children}
-  </p>
+  <p className="-ml-2 inline-flex min-h-11 items-center px-2 text-sm font-semibold text-muted-foreground">{backLinkInner(children)}</p>
 );
 
 /** PageHeader: optional back link, title, secondary line, one action on the right. */

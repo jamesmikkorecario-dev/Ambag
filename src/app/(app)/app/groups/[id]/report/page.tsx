@@ -1,6 +1,4 @@
-import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { exportCopy } from "@/lib/app-content-export";
@@ -9,6 +7,7 @@ import { loadExport, memberSummary, paidByNames } from "@/lib/export/load";
 import { formatCentavos } from "@/lib/money/format";
 import { requireUser } from "@/lib/supabase/server";
 import { PrintButton } from "./print-button";
+import { BackLink } from "@/components/app/page-header";
 
 const copy = exportCopy.report;
 export const metadata: Metadata = { title: `${copy.title} · Ambag` };
@@ -57,10 +56,7 @@ export default async function ReportPage({ params }: PageProps<"/app/groups/[id]
     <div className="report">
       <style>{printCss}</style>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href={`/app/groups/${id}`} className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
-          <ChevronLeft aria-hidden className="size-4 translate-y-px" />
-          {copy.back}
-        </Link>
+        <BackLink href={`/app/groups/${id}`}>{copy.back}</BackLink>
         <PrintButton label={copy.print} />
       </div>
 

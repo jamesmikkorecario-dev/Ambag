@@ -1,7 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { GroupConfirmAction } from "@/components/app/group-confirm-action";
@@ -18,6 +16,7 @@ import { loadPlans, type PendingSettlement, type PlanMember, type PlanTransfer }
 import { requireUser } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/types";
 import { recordPayment, resolvePayment } from "./actions";
+import { BackLink } from "@/components/app/page-header";
 
 const SIGNED_URL_SECONDS = 600;
 
@@ -71,10 +70,7 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
   return (
     <>
       <RealtimeRefresh groupId={id} />
-      <Link href={`/app/groups/${id}`} className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
-        <ChevronLeft aria-hidden className="size-4 translate-y-px" />
-        {copy.back}
-      </Link>
+      <BackLink href={`/app/groups/${id}`}>{copy.back}</BackLink>
       <h1 className="mt-1 mb-1 text-2xl font-extrabold tracking-tight">{copy.title}</h1>
       <p className="mb-4 text-sm text-muted-foreground">{plan.groupName}</p>
 
