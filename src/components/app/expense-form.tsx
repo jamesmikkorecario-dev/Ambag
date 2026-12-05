@@ -197,7 +197,8 @@ export function ExpenseForm({
         </p>
       ) : null}
 
-      <div className="sticky bottom-[calc(57px+env(safe-area-inset-bottom))] z-10 -mx-4 flex items-center justify-between gap-3 border-t border-border bg-background px-4 py-3 sm:-mx-6 sm:px-6 lg:bottom-0">
+      {/* Phones: sits right on top of the floating tab bar (0.5rem inset + 62px bar = 4.375rem); the extra bottom padding keeps the buttons clear of it. */}
+      <div className="sticky bottom-[calc(4.375rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-6 sm:-mx-6 sm:px-6 lg:bottom-0 lg:pb-3">
         <Link href={backHref} className={buttonClass("soft")}>
           {copy.cancel}
         </Link>
