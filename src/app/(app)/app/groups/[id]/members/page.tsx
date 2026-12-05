@@ -25,7 +25,7 @@ export default async function MembersPage({ params }: PageProps<"/app/groups/[id
     <div className="space-y-6">
       <PageHeader back={{ href: `/app/groups/${id}`, label: copy.back }} title={copy.title} subtitle={groupCopy.memberCount(members.data!.length)} />
       <List label={copy.listLabel}>
-        {members.data!.map((m) => (
+        {[me, ...members.data!.filter((m) => m.id !== me.id)].map((m) => (
           <GroupMemberRow key={m.id} groupId={id} member={m} isSelf={m.id === me.id} viewerRole={role} />
         ))}
       </List>
