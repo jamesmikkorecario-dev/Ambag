@@ -8,7 +8,6 @@ import { Mascot } from "@/components/brand/mascot";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { List, ListRow } from "@/components/ui/list";
 import { groups as copy } from "@/lib/app-content";
 import { requireUser } from "@/lib/supabase/server";
 
@@ -56,18 +55,23 @@ export default async function GroupsPage() {
       ) : (
         <>
           <BalanceTiles owed={owed} owe={owe} owedLabel={copy.balance.owedTotal} oweLabel={copy.balance.oweTotal} />
-          <List label={copy.title}>
+          {/* Each group is its own pressable card: raised at rest, sinks when pressed (DESIGN §4 neu-pressable). */}
+          <ul aria-label={copy.title} className="flex flex-col gap-3">
             {rows.map((g) => (
-              <ListRow
-                key={g.id}
-                href={`/app/groups/${g.id}`}
-                leading={<Avatar name={g.name} size="sm" />}
-                title={g.name}
-                subtitle={copy.kind[g.kind]}
-                trailing={<BalanceAmount cents={g.balance} label={copy.balance[g.balance > 0 ? "owed" : g.balance < 0 ? "owe" : "even"]} />}
-              />
+              <li key={g.id}>
+                <Link href={`/app/groups/${g.id}`} className="neu-pressable flex min-h-[72px] items-center gap-3 rounded-[20px] px-4 py-3">
+                  <Avatar name={g.name} size="sm" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{g.name}</span>
+                    <span className="block truncate text-sm text-muted-foreground">{copy.kind[g.kind]}</span>
+                  </span>
+                  <span className="shrink-0 text-right">
+                    <BalanceAmount cents={g.balance} label={copy.balance[g.balance > 0 ? "owed" : g.balance < 0 ? "owe" : "even"]} />
+                  </span>
+                </Link>
+              </li>
             ))}
-          </List>
+          </ul>
         </>
       )}
     </div>
