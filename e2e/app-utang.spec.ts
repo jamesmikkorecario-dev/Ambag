@@ -89,7 +89,7 @@ test("utang: owed to you, remind, schedule; the debtor sees what they owe", asyn
   await page.goto("/app/utang");
   await expect(page.getByRole("heading", { level: 1, name: utang.title })).toBeVisible();
   await expect(page.getByText(`+${formatCentavos(124000)}`).first()).toBeVisible();
-  await expect(page.getByText(`−${formatCentavos(0)}`)).toBeVisible();
+  await expect(page.getByText(formatCentavos(0), { exact: true })).toBeVisible();
   const migsRow = row(page, "Migs");
   await expect(migsRow).toContainText(groupName);
   await expect(migsRow).toContainText(`+${amount}`);
