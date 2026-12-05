@@ -17,27 +17,40 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function AppLayout({ children }: { children: ReactNode }) {
+  const configured = supabaseEnv();
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header data-app-chrome className="flex items-center justify-between px-4 pt-[env(safe-area-inset-top)] sm:px-6">
-        <Link href="/app/groups" aria-label="Ambag" className="inline-flex min-h-14 items-center">
+    <div className={`flex min-h-dvh flex-col ${configured ? "lg:flex-row lg:gap-2 lg:p-3" : ""}`}>
+      {/* One theme toggle in the DOM (a second one broke hydration of the offline page). On lg the bar leaves the flow and the toggle floats over the bottom of the nav rail, which has its own logo. */}
+      <header data-app-chrome className={`flex items-center justify-between px-4 pt-[env(safe-area-inset-top)] sm:px-6 ${configured ? "lg:fixed lg:bottom-7 lg:left-7 lg:z-30 lg:p-0" : ""}`}>
+        <Link href="/app/groups" aria-label="Ambag" className={`inline-flex min-h-14 items-center ${configured ? "lg:hidden" : ""}`}>
           <Logo size={28} />
         </Link>
         <ThemeToggle />
       </header>
-      {supabaseEnv() ? (
-        <div className="flex flex-1 flex-col lg:flex-row">
-          <AppNav />
-          <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-2 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 lg:pb-10">
-            <div data-app-chrome>
-              <OfflineStatus />
-              <OfflineQueuedRows />
+      {configured ? (
+        <>
+          {/* Bottom tab bar on phones; on lg a separated rail (own `bg-panel` layer) with logo, nav and theme toggle. */}
+          <div
+            data-app-chrome
+            className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-panel pb-[env(safe-area-inset-bottom)] lg:sticky lg:inset-x-auto lg:top-3 lg:bottom-auto lg:flex lg:h-[calc(100dvh-1.5rem)] lg:w-60 lg:shrink-0 lg:flex-col lg:rounded-[28px] lg:border lg:p-4"
+          >
+            <Link href="/app/groups" aria-label="Ambag" className="mb-4 hidden min-h-12 items-center px-3 lg:inline-flex">
+              <Logo size={32} />
+            </Link>
+            <AppNav />
+          </div>
+          <main className="min-w-0 flex-1 px-4 pt-2 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
+            <div className="mx-auto w-full max-w-3xl">
+              <div data-app-chrome>
+                <OfflineStatus />
+                <OfflineQueuedRows />
+              </div>
+              {children}
             </div>
-            {children}
           </main>
-        </div>
+        </>
       ) : (
-        <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10">
+        <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10">
           <EmptyState {...notConfigured} />
         </main>
       )}

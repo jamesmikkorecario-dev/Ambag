@@ -64,6 +64,8 @@ export const groups = {
   kind: { barkada: "Barkada", org: "Org" },
   loadError: "Couldn’t load your groups. Refresh to try again.",
   newGroup: "New group",
+  greeting: (name: string) => `Kumusta, ${name}`,
+  listLede: "Here is where you stand across your groups.",
   balance: { owed: "you get back", owe: "you owe", even: "settled up" },
   form: {
     title: "New group",

@@ -15,7 +15,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         </span>
         <ThemeToggle />
       </header>
-      <main className="mx-auto w-full max-w-md flex-1 px-4 py-10">{children}</main>
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-10">{children}</main>
     </div>
   );
 }

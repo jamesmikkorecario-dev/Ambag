@@ -237,6 +237,7 @@ Different in the app:
   - Inset wells only for inputs and selected states.
 - **Density:** headings around `text-xl`–`text-2xl`, not the landing page's display sizes. Rows at least 56px tall, controls at least 44px.
 - **Money:** amounts are right-aligned in lists. No `tabular-nums` (Schibsted’s tabular figures space commas and periods like a monospace font). Owed to you uses `text-success` and you owe uses `text-accent`, and each also has a sign or label (never colour alone).
-- **Navigation:** bottom tab bar on phones (Groups, Utang, Add, Profile). On lg, a left rail. No sticky marketing header.
+- **Navigation:** bottom tab bar on phones (Groups, Utang, Add, Profile). On lg, a separated left rail: its own `bg-panel` surface inset from the viewport (`rounded-[28px]`, sticky, holds the logo, the nav with `SlidingIndicator` and the theme toggle). Page content is centred in the remaining width (`max-w-3xl`, `lg:px-10`). Below lg, a thin top bar (logo, theme toggle) and a `bg-panel` tab bar. No sticky marketing header.
+- **Tints:** `bg-panel` is the second neutral layer (nav rail, grouped list rows). `bg-accent-soft` and `bg-success-soft` mark summary tiles and highlights. Tinted surfaces are flat (no neu shadow); text on them stays `foreground`, `muted-foreground`, `accent` or `success`.
 - **Motion:** feedback only, ≤200 ms: press scale, tab and segment slide (`SlidingIndicator`), list add/remove fade. No Lenis, no scroll-driven effects, no ambient mascot loops on working screens.
 - **States:** every list has an `EmptyState`, every async action has a pending and an error state, and every offline-only limit is explained inline.

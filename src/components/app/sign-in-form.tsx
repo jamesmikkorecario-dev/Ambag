@@ -5,6 +5,7 @@ import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { z } from "zod";
 import { Mascot } from "@/components/brand/mascot";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { signIn as copy } from "@/lib/app-content";
 import { createClient } from "@/lib/supabase/client";
@@ -124,8 +125,9 @@ export function SignInForm({ next, linkFailed, emailLinks, google }: { next: str
   const linkButton = "min-h-11 self-start text-sm font-semibold underline underline-offset-4 hover:text-accent";
 
   return (
-    <>
-      <h1 className="text-2xl font-bold tracking-[-0.02em]">{title}</h1>
+    <Card className="sm:p-8">
+      <Mascot pose="wave" size={72} />
+      <h1 className="mt-3 text-2xl font-extrabold tracking-tight">{title}</h1>
       <p className="mt-2 mb-6 max-w-[46ch] text-muted-foreground">{lede}</p>
       {google && mode !== "link" && (
         <>
@@ -176,7 +178,7 @@ export function SignInForm({ next, linkFailed, emailLinks, google }: { next: str
           )}
         </div>
       </form>
-    </>
+    </Card>
   );
 }
 
