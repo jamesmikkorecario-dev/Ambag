@@ -26,6 +26,11 @@
   --danger-solid-foreground: light-dark(#ffffff, #1f1610);
   --screen: light-dark(#f7f1ea, #1f1914);
   --device: light-dark(#2a1f17, #120e0b);
+  /* App-mode contrast layers. --panel: the separated nav rail. Tints: summary tiles and highlighted rows;
+     text on them stays foreground, accent or success (each >= 4.5:1 on its tint). */
+  --panel: light-dark(#ebe0d4, #221b16);
+  --accent-soft: light-dark(#f7dcc8, #45291b);
+  --success-soft: light-dark(#d9eadb, #1f3527);
 
   /*
    * Neumorphic light sources: top-left highlight, bottom-right shade.
@@ -70,6 +75,9 @@
   --color-danger: var(--danger);
   --color-screen: var(--screen);
   --color-device: var(--device);
+  --color-panel: var(--panel);
+  --color-accent-soft: var(--accent-soft);
+  --color-success-soft: var(--success-soft);
   --font-sans: var(--font-schibsted), system-ui, sans-serif;
   --ease-out: var(--ease-out);
 }
