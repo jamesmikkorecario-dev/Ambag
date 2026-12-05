@@ -23,9 +23,9 @@ const schema = {
  * Password sign-in and sign-up (works without an email service), plus the magic-link flow when email sending is
  * configured (`emailLinks`). Errors name the fix; the first invalid field gets focus.
  */
-export function SignInForm({ next, linkFailed, emailLinks, google }: { next: string; linkFailed: boolean; emailLinks: boolean; google: boolean }) {
+export function SignInForm({ next, startInSignUp, linkFailed, emailLinks, google }: { next: string; startInSignUp: boolean; linkFailed: boolean; emailLinks: boolean; google: boolean }) {
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>("signin");
+  const [mode, setMode] = useState<Mode>(startInSignUp ? "signup" : "signin");
   const [errors, setErrors] = useState<Errors>(linkFailed ? { form: copy.linkError } : {});
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string>();

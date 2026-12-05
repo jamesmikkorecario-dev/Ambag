@@ -165,9 +165,9 @@ Each release is deployed and usable by friends. Each one ends with lint, typeche
 
 The app is feature-complete (R0–R4). The landing page still reads as a waitlist mockup; update it so it points people into the real app. Timing **(decided 2026-12-05):** do this once the app is done (after the friends test and its fixes), not before.
 
-1. **Header and calls to action:** "Get early access" becomes "Open Ambag" (→ `/app`, which shows sign-in when signed out), plus a small "Sign in" link in the header.
-2. **Early-access form:** replace the waitlist form (it stores nothing) with a short "Start splitting" section that links to sign-up, Google included.
-3. **Mockup wording:** remove the "design mockup, not a real product" disclaimer and the "Mockup pricing" note. Pricing **(decided 2026-12-05):** show Ambag as free while in beta; drop the ₱149 org tier for now.
-4. **Social proof:** the testimonials and figures ("12 PUP orgs", "₱1.2M split in beta") are invented. **(decided 2026-12-05):** replace with honest copy (e.g. "Built for PUP orgs and barkadas"), no invented numbers or quotes.
-5. **FAQ:** align answers with what shipped (offline = add/edit expenses only; reminders on iPhone need the Home Screen app; receipt scan needs a connection; no "forgot password" until email sending works).
-6. **Way back:** add a link from the app (Profile or sign-in page) to the landing page.
+1. **Header and calls to action:** "Get early access" becomes "Open Ambag" (→ `/app`, which shows sign-in when signed out), plus a small "Sign in" link in the header. Done: header shows "Open Ambag" (→ `/app`) and "Sign in" (→ `/sign-in`; in the menu below 640px); hero and pricing say "Start splitting".
+2. **Early-access form:** replace the waitlist form (it stores nothing) with a short "Start splitting" section that links to sign-up, Google included. Done: replaced by the "Start splitting" section (`/sign-in?mode=signup`); the form component is gone.
+3. **Mockup wording:** remove the "design mockup, not a real product" disclaimer and the "Mockup pricing" note. Pricing **(decided 2026-12-05):** show Ambag as free while in beta; drop the ₱149 org tier for now. Done: footer is the trademark line, metadata fixed, pricing is one free-in-beta plan.
+4. **Social proof:** the testimonials and figures ("12 PUP orgs", "₱1.2M split in beta") are invented. **(decided 2026-12-05):** replace with honest copy (e.g. "Built for PUP orgs and barkadas"), no invented numbers or quotes. Done: section removed; "Built for PUP orgs and barkadas" lives in the orgs and final sections.
+5. **FAQ:** align answers with what shipped (offline = add/edit expenses only; reminders on iPhone need the Home Screen app; receipt scan needs a connection; no "forgot password" until email sending works). Done, plus the feature and story copy now matches the app (QR and number settle-up, receiver confirms, offline scope, reminders, dues, report); the forgive demo is gone.
+6. **Way back:** add a link from the app (Profile or sign-in page) to the landing page. Done: "Back to Ambag" on the sign-in page, and About / Privacy / Terms links on Profile.

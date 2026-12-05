@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHeader } from "@/components/app/page-header";
 import { ProfileForm } from "@/components/app/profile-form";
 import { ProfilePaymentForm } from "@/components/app/profile-payment-form";
@@ -57,6 +58,14 @@ export default async function ProfilePage() {
         </h2>
         <PushToggle userId={user.id} />
       </Card>
+
+      <nav aria-label={copy.aboutLabel} className="flex flex-wrap gap-x-1 text-sm">
+        {copy.aboutLinks.map((l) => (
+          <Link key={l.href} href={l.href} className="flex min-h-11 items-center rounded-lg px-2 font-medium text-muted-foreground underline-offset-4 hover:text-accent hover:underline">
+            {l.label}
+          </Link>
+        ))}
+      </nav>
 
       <SignOutForm label={copy.signOut} />
     </div>

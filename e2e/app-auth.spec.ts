@@ -1,6 +1,7 @@
 import { analyzeAxe } from "./axe";
 import { expect, test } from "./fixtures";
 import { appNav, groups, profile, signIn } from "../src/lib/app-content";
+import { legal, signUpHref } from "../src/lib/content";
 
 // Needs local Supabase (`npx supabase start`) with Mailpit on :54324, and the app built with its env vars.
 test.skip(process.env.SUPABASE_E2E !== "1", "set SUPABASE_E2E=1 with local Supabase running");
@@ -19,6 +20,13 @@ async function latestLink(email: string) {
   }
   throw new Error("no magic link in Mailpit");
 }
+
+test("landing's sign-up link opens sign-up mode, and the page links back to the landing page", async ({ page }) => {
+  await page.goto(signUpHref);
+  await expect(page.getByRole("heading", { level: 1, name: signIn.signupTitle })).toBeVisible();
+  await page.getByRole("link", { name: legal.back }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
 
 test("magic link sign-in, app shell, sign out", async ({ page }, info) => {
   const email = `e2e-${Date.now()}-${info.project.name}-${info.parallelIndex}@example.com`;
@@ -41,6 +49,7 @@ test("magic link sign-in, app shell, sign out", async ({ page }, info) => {
   expect(results.violations).toEqual([]);
 
   await page.getByRole("link", { name: appNav.profile }).click();
+  for (const l of profile.aboutLinks) await expect(page.getByRole("navigation", { name: profile.aboutLabel }).getByRole("link", { name: l.label })).toHaveAttribute("href", l.href);
   await page.getByRole("button", { name: profile.signOut }).click();
   await expect(page).toHaveURL(/\/sign-in$/);
 });

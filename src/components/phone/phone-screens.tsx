@@ -228,9 +228,13 @@ function Settle() {
           </Row>
         ))}
       </div>
-      <div className="mt-6">
-        <Segmented options={s.methods} active={s.activeMethod} />
-      </div>
+      <Row className={`${card} mt-5 min-h-16 justify-between py-3`}>
+        <div className="min-w-0">
+          <p className="text-[13px] text-muted-foreground">{s.payTitle} · {s.numberLabel}</p>
+          <p className="text-[16px] font-bold">{s.number}</p>
+        </div>
+        <span className="rounded-xl bg-screen px-3.5 py-2 text-[13px] font-semibold">{s.copy}</span>
+      </Row>
       <Action>{s.action}</Action>
     </>
   );

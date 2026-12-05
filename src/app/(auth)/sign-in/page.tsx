@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: { absolute: signIn.title } };
 
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   if (!supabaseEnv()) return <EmptyState {...notConfigured} />;
-  const { next, error } = await searchParams;
+  const { next, error, mode } = await searchParams;
   const target = safeNext(typeof next === "string" ? next : undefined);
   const { data } = await (await createClient()).auth.getClaims();
   if (data?.claims) redirect(target);
@@ -23,6 +23,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
       <SignedOutCleanup />
       <SignInForm
         next={target}
+        startInSignUp={mode === "signup"}
         linkFailed={error === "link"}
         emailLinks={process.env.NEXT_PUBLIC_EMAIL_LINK_SIGN_IN === "1"}
         google={process.env.NEXT_PUBLIC_GOOGLE_SIGN_IN === "1"}

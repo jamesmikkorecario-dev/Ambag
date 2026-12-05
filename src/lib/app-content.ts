@@ -215,6 +215,12 @@ export const profile = {
   saved: "Saved.",
   saveError: "Couldn’t save. Try again.",
   signOut: "Sign out",
+  aboutLabel: "About Ambag",
+  aboutLinks: [
+    { label: "About Ambag", href: "/" },
+    { label: "Privacy", href: "/privacy" },
+    { label: "Terms", href: "/terms" },
+  ],
   signOutUnsynced: (n: number) => `You have ${n} unsynced ${n === 1 ? "expense" : "expenses"} on this device. Signing out deletes ${n === 1 ? "it" : "them"}.`,
   signOutAnyway: "Sign out anyway",
   cancel: "Cancel",

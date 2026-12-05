@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { cta, earlyAccess, faq, hero, orgs, pricing, proof, storyHeading, utang } from "../src/lib/content";
+import { cta, faq, hero, orgs, pricing, signInLink, signUpHref, start, storyHeading, utang } from "../src/lib/content";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 
@@ -22,23 +22,33 @@ test("renders hero, phone and every section heading", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: hero.title })).toBeVisible();
   await expect(page.locator("[data-story-canvas] [data-story-phone]")).toBeVisible();
-  for (const title of [storyHeading.title, proof.title, orgs.title, utang.title, pricing.title, faq.title, earlyAccess.title]) {
+  for (const title of [storyHeading.title, orgs.title, utang.title, pricing.title, faq.title, start.title]) {
     await expect(page.getByRole("heading", { level: 2, name: title })).toBeAttached();
   }
 });
 
-test("header CTA jumps to early access below the sticky header", async ({ page }) => {
+test("header links into the app: Open Ambag and Sign in", async ({ page }) => {
   await page.goto("/");
-  const link = page.locator("header").getByRole("link", { name: cta.label, exact: true });
-  await expect(link).toBeVisible();
-  await expect(link).toHaveAttribute("href", cta.href);
-  await link.click();
-  const heading = page.getByRole("heading", { level: 2, name: earlyAccess.title });
-  await expect(heading).toBeInViewport();
-  const headerH = await page.locator("header").evaluate((el) => el.getBoundingClientRect().height);
-  await expect
-    .poll(async () => (await heading.boundingBox())!.y, { message: "heading settles below header" })
-    .toBeGreaterThanOrEqual(headerH - 1);
+  const header = page.locator("header");
+  await expect(header.getByRole("link", { name: cta.label, exact: true })).toHaveAttribute("href", "/app");
+  // Below sm "Sign in" lives in the menu.
+  if (!(await header.getByRole("link", { name: signInLink.label, exact: true }).isVisible())) await header.getByRole("button", { name: "Open menu" }).click();
+  await expect(header.getByRole("link", { name: signInLink.label, exact: true })).toHaveAttribute("href", "/sign-in");
+});
+
+test("hero, pricing and the final section lead into the app", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("main").getByRole("link", { name: hero.primary.label, exact: true }).first()).toHaveAttribute("href", "/app");
+  await expect(page.locator("#pricing").getByRole("link", { name: pricing.plan.cta.label })).toHaveAttribute("href", "/app");
+  const s = page.locator(`#${start.id}`);
+  await expect(s.getByRole("link", { name: start.primary.label })).toHaveAttribute("href", signUpHref);
+  await expect(s.getByRole("link", { name: start.secondary.label })).toHaveAttribute("href", "/sign-in");
+});
+
+test("copy is honest: no mockup, waitlist, invented numbers or removed features", async ({ page }) => {
+  await page.goto("/");
+  const text = await page.locator("body").innerText();
+  expect(text).not.toMatch(/mockup|waitlist|early access|forgive|prefilled|₱149|most popular|forever/i);
 });
 
 for (const theme of ["light", "dark"]) {

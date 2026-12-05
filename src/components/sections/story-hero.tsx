@@ -8,8 +8,8 @@ import { stopMin } from "./story-layout";
 const tile = "grid size-7 shrink-0 place-items-center rounded-lg [&_svg]:size-4";
 const badges = [
   <span key="g" aria-hidden className={`${tile} bg-accent text-accent-solid-foreground`}><Wallet /></span>,
-  <span key="m" aria-hidden className={`${tile} bg-success text-background`}><Smartphone /></span>,
   <span key="r" aria-hidden className={`${tile} bg-foreground text-background`}><Receipt /></span>,
+  <span key="m" aria-hidden className={`${tile} bg-success text-background`}><Smartphone /></span>,
 ];
 
 // One-time staggered entrance in small groups (`hero-rise`, globals.css). CSS rather than motion so the server-rendered h1 paints without waiting for hydration.

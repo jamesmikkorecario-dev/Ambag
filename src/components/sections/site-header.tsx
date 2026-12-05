@@ -9,9 +9,10 @@ import { useScrollLock } from "@/components/smooth-scroll";
 import { ButtonLink } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { SlidingIndicator } from "@/components/ui/sliding-indicator";
-import { cta, nav, site } from "@/lib/content";
+import { cta, nav, signInLink, site } from "@/lib/content";
 import { easeOut } from "@/lib/motion";
 
+const menuLink = "neu-item relative isolate flex min-h-12 items-center whitespace-nowrap rounded-[0.875rem] px-4 font-semibold hover:text-accent aria-[current=location]:text-accent";
 const linkClass = "neu-item relative isolate flex min-h-11 items-center whitespace-nowrap rounded-[0.875rem] px-3.5 text-sm font-semibold hover:text-accent aria-[current=location]:text-accent";
 
 /** Which nav section holds the read line. "How it works" spans its heading through the whole story. */
@@ -142,6 +143,9 @@ export function SiteHeader() {
             >
               {open ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
             </IconButton>
+            <a href={signInLink.href} className={`${linkClass} max-sm:hidden`}>
+              {signInLink.label}
+            </a>
             <ButtonLink href={cta.href} size="sm" className="min-h-11! rounded-[0.875rem]! px-3! text-[13px]! min-[420px]:px-4! min-[420px]:text-sm!">
               {cta.label}
             </ButtonLink>
@@ -159,7 +163,11 @@ export function SiteHeader() {
               exit={{ opacity: 0, filter: "blur(4px)", transition: { duration: 0.15, ease: easeOut } }}
               className="neu-raised absolute inset-x-0 top-[calc(100%-0.5rem)] flex flex-col gap-1 rounded-[1.375rem] p-2 lg:hidden"
             >
-              {links("neu-item relative isolate flex min-h-12 items-center whitespace-nowrap rounded-[0.875rem] px-4 font-semibold hover:text-accent aria-[current=location]:text-accent", "nav-indicator-mobile", close)}
+              {links(menuLink, "nav-indicator-mobile", close)}
+              {/* Below sm the header row has no room for it. */}
+              <a href={signInLink.href} className={`${menuLink} sm:hidden`}>
+                {signInLink.label}
+              </a>
             </motion.nav>
           )}
         </AnimatePresence>

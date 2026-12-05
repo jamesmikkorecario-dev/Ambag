@@ -1,4 +1,4 @@
-// Copy deck and demo data. Ambag is a fictional product; names, amounts and quotes are mock data.
+// Copy deck and demo data. The copy describes the real app at /app; the names and amounts in the phone and utang demos are sample data.
 // GCash and Maya appear as text only (no logos). Sentence case everywhere; address the reader as "you".
 // e2e tests assert on these exact strings: change them here and in e2e/ together.
 
@@ -13,7 +13,9 @@ export const formatPesoCents = (n: number) => pesoCents.format(n);
 export const site = {
   name: "Ambag",
   tagline: "Group expense splitter for barkadas and org events",
-  disclaimer: "Ambag is a design mockup, not a real product. GCash and Maya are trademarks of their owners.",
+  trademark: "GCash and Maya are trademarks of their owners. Ambag doesn't hold or move money.",
+  /** Caption under the phone: its names and amounts are made up. */
+  sampleData: "Sample data",
 };
 
 /** Brand mascot: a clay alkansya. Name = barya (coins) + barkada. Decorative art uses aria-hidden; `label` is for the rare meaningful use. */
@@ -30,19 +32,23 @@ export const nav = [
   { label: "FAQ", href: "#faq" },
 ] as const;
 
-export const cta = { label: "Get early access", href: "#early-access" } as const;
+/** Header and footer: into the app (/app shows the sign-in page when signed out). */
+export const cta = { label: "Open Ambag", href: "/app" } as const;
+export const signInLink = { label: "Sign in", href: "/sign-in" } as const;
+/** Sign-up mode of the sign-in page. */
+export const signUpHref = "/sign-in?mode=signup";
 
 export const hero = {
   title: "Split the bill, not the barkada.",
   /** Rendered with "not" in accent colour. */
   titleParts: ["Split the bill, ", "not", " the barkada."] as const,
-  body: "Track who paid, scan the resibo, and settle up with GCash or Maya. No awkward chats.",
-  primary: cta,
+  body: "Track who paid, scan the resibo, and settle up by GCash or Maya. No awkward chats.",
+  primary: { label: "Start splitting", href: "/app" },
   secondary: { label: "See how it works", href: "#how-it-works" },
   chipsLabel: "Built in",
-  chips: ["GCash settle-up", "Maya settle-up", "Receipt scan"] as const,
+  chips: ["QR Ph settle-up", "Receipt scan", "Offline expenses"] as const,
   /** Mobile (below sm) labels for the same chips, so all three fit on one row. */
-  chipsShort: ["GCash", "Maya", "Receipt scan"] as const,
+  chipsShort: ["QR Ph", "Receipt scan", "Offline"] as const,
 };
 
 /** Story stops: 0 = hero overview screen, 1..4 = chapters. The phone shows `screen` at each stop. */
@@ -69,37 +75,37 @@ export const chapters: ReadonlyArray<{
     step: 1,
     label: "Add expense",
     title: "Add an expense",
-    body: "Log who paid and split it your way, even offline.",
-    points: ["Equal, by item, or by share", "Multiple payers", "Works offline"],
+    body: "Log who paid and split it your way. No signal? Add it anyway and it syncs later.",
+    points: ["Equal, by item, by share or exact", "Multiple payers", "Add and edit expenses offline"],
   },
   {
     id: "scan",
     step: 2,
     label: "Scan receipt",
     title: "Scan the receipt",
-    body: "Ambag reads every line. You just tap to assign.",
-    points: ["Items, quantities, service charge", "About one second", "Fix any line in one tap"],
+    body: "Ambag reads the receipt on your phone. Check the items, fix any line, then assign.",
+    points: ["Items, service charge and tax", "Reads on your phone", "Fix any line before you save"],
   },
   {
     id: "settle",
     step: 3,
     label: "Settle up",
     title: "Settle up with GCash or Maya",
-    body: "Ambag finds the fewest payments and opens GCash or Maya with the amount ready.",
-    points: ["Fewer transfers", "Amount prefilled", "Auto-marked as settled"],
+    body: "Ambag finds the fewest payments, then shows the receiver's QR and number. You send it in GCash or Maya.",
+    points: ["Fewer transfers", "QR and number, with a Copy button", "Receiver confirms in one tap"],
   },
   {
     id: "utang",
     step: 4,
     label: "Utang tracker",
     title: "Track who still owes",
-    body: "See who owes what in every group. Ambag nudges them for you.",
-    points: ["Every group, one list", "Friendly reminders", "You set how often"],
+    body: "See who owes what in every group, and send a friendly reminder in one tap.",
+    points: ["Every group, one list", "One-tap reminder message", "Scheduled push if they use Ambag"],
   },
 ];
 
 
-/** Phone screen data, one object per stop. The 3D scene draws these; sections never render them. */
+/** Phone screen data, one object per stop. The phone draws these; sections never render them. */
 export const screens = {
   overview: {
     back: "Groups",
@@ -113,7 +119,7 @@ export const screens = {
       { name: "Andeng", note: "You owe", amount: -320, tone: "accent" },
       { name: "Jollibee run", note: "Split 4 ways · scanned", amount: 1096, tone: "neutral" },
     ],
-    action: "Settle up with GCash",
+    action: "Settle up",
   },
   add: {
     back: "Baguio trip",
@@ -121,7 +127,7 @@ export const screens = {
     expense: "Samgyup dinner",
     amount: 3600,
     paidBy: "You",
-    splitModes: ["Equally", "By item", "By share"],
+    splitModes: ["Equal", "Items", "Shares"],
     activeSplit: 0,
     shares: [
       { name: "You", amount: 900 },
@@ -134,7 +140,7 @@ export const screens = {
   scan: {
     back: "New expense",
     title: "Scan receipt",
-    status: "8 items read · 1.2 s",
+    status: "Check what we found",
     lines: [
       { item: "Samgyup set A", qty: 1, amount: 1899 },
       { item: "Unli rice", qty: 4, amount: 260 },
@@ -144,67 +150,69 @@ export const screens = {
       { item: "Service charge", qty: 1, amount: 327 },
     ],
     total: 3600,
-    action: "Assign items",
+    action: "Use these items",
   },
   settle: {
     back: "Baguio trip",
     title: "Settle up",
-    note: "3 transfers settle everyone",
+    note: "3 payments settle everyone",
     transfers: [
       { from: "Migs", to: "You", amount: 1240 },
       { from: "You", to: "Andeng", amount: 320 },
       { from: "Rica", to: "Andeng", amount: 540 },
     ],
-    methods: ["GCash", "Maya"],
-    activeMethod: 1,
-    action: "Pay ₱320 with Maya",
+    payTitle: "Pay Andeng",
+    numberLabel: "Maya number",
+    number: "0917 123 4567",
+    copy: "Copy",
+    action: "I paid ₱320",
   },
   utang: {
     back: "Home",
-    title: "Utang tracker",
+    title: "Utang",
     tabs: ["Owed to you", "You owe"],
     rows: [
       { name: "Migs", group: "Baguio trip", days: 5, amount: 1240 },
       { name: "Kat", group: "Org acquaintance party", days: 2, amount: 450 },
       { name: "Paolo", group: "Thesis printing", days: 9, amount: 180 },
     ],
-    reminder: "“Hi Migs! Paalala lang sa ₱1,240 for Baguio.”",
-    action: "Send reminder to Migs",
+    reminder: "“Hi Migs! Paalala lang sa ₱1,240.00 for Baguio trip.”",
+    action: "Remind Migs",
   },
 } as const;
 
 export const orgs = {
   id: "for-orgs",
-  title: "Built for org events too.",
-  body: "Same tools for treasurers, plus the paperwork.",
+  title: "Built for PUP orgs, too.",
+  body: "Treasurer tools for student org events, plus the paperwork.",
   features: [
     {
       id: "budgets",
       title: "Event budgets",
       summary: "See what's left as expenses come in.",
-      detail: "Set a budget per category. Officers get a heads-up before anything runs over.",
+      detail: "Set a budget per category. See what's spent against each limit, and what's over.",
       stat: "Per-category limits",
     },
     {
       id: "dues",
       title: "Collect dues",
-      summary: "One request. See who's paid.",
-      detail: "Each member gets their amount with a GCash or Maya link. Payments tick off on their own.",
-      stat: "One link per member",
+      summary: "Add the amount, tick off who's paid.",
+      detail: "Add a dues amount, like a monthly fee, then tick off who has paid.",
+      stat: "Tick-off checklist",
     },
     {
       id: "export",
       title: "Treasurer export",
-      summary: "Liquidation report in one click.",
-      detail: "Every expense, receipt and payment as CSV or PDF. No more screenshot hunting.",
-      stat: "CSV and PDF",
+      summary: "Liquidation report without the screenshot hunt.",
+      detail: "Download every expense as CSV, or open a printable report you can save as PDF. Expenses still waiting for approval aren't in the report.",
+      stat: "CSV and printable report",
     },
     {
       id: "roles",
       title: "Roles and approvals",
       summary: "Officers approve big expenses.",
-      detail: "Set roles and a limit. Bigger expenses wait for an officer's OK.",
-      stat: "Approval limits",
+      detail: "Set roles and an amount. Expenses from members at or above it wait for an officer's OK.",
+      stat: "Approval amount",
     },
   ],
 } as const;
@@ -212,89 +220,45 @@ export const orgs = {
 export const utang = {
   id: "utang-tracker",
   title: "Your utang tracker.",
-  body: "Who owes what, with reminders you control. Try the demo.",
-  tabs: ["Owed to you", "You owe", "Settled"] as const,
+  body: "Who owes what across every group, with a one-tap reminder. Try it with sample data.",
+  tabs: ["Owed to you", "You owe"] as const,
   owedToYou: [
     { id: "migs", name: "Migs", group: "Baguio trip", days: 5, amount: 1240 },
     { id: "kat", name: "Kat", group: "Org acquaintance party", days: 2, amount: 450 },
     { id: "paolo", name: "Paolo", group: "Thesis printing", days: 9, amount: 180, remindedToday: true },
   ],
-  youOwe: [] as { id: string; name: string; group: string; days: number; amount: number }[],
-  settled: [
-    { id: "rica", name: "Rica", group: "Baguio trip", amount: 860, via: "GCash" },
-    { id: "andeng", name: "Andeng", group: "Jollibee run", amount: 274, via: "Maya" },
-  ],
   empty: {
-    owedToYou: {
-      title: "No one owes you right now.",
-      body: "Pay for the group and everyone's share lands here.",
-    },
     youOwe: {
-      title: "Nothing you owe. Nice.",
-      body: "Expenses you're part of show up here, ready to pay.",
+      title: "You're all paid up.",
+      body: "Nothing to pay anyone in your groups.",
     },
   },
-  forgiveHeading: "Forgive an utang",
-  forgiveSelectLabel: "Who to forgive",
-  remindLabel: (name: string) => `Send reminder to ${name}`,
-  remindedNote: (name: string) => `You reminded ${name} today. Next reminder tomorrow.`,
-  sentStatus: (name: string) => `Reminder sent to ${name}.`,
-  /** Button label once a reminder went out today (button is aria-disabled, note explains when the next one is allowed). */
-  sentLabel: (name: string) => `Reminder sent to ${name}`,
-  forgive: {
-    label: (name: string) => `Forgive ${name}'s utang`,
-    confirm: (amount: string) => `Forgive ${amount}`,
-    warning: (name: string, amount: string) => `Removes the ${amount} ${name} owes you. Can't be undone.`,
-    cancel: "Cancel",
-    done: (name: string) => `${name}'s utang was forgiven.`,
-  },
+  remindLabel: (name: string) => `Remind ${name}`,
+  remindedNote: (name: string) => `You reminded ${name} today.`,
+  sentStatus: (name: string) => `Reminder shared with ${name}.`,
+  /** Button label once a reminder went out (button is aria-disabled, note explains why). */
+  sentLabel: (name: string) => `Reminded ${name}`,
 };
-
-/** Social proof. All names, orgs and quotes are fictional mock data (the page is labelled a mockup). */
-export const proof = {
-  id: "loved-by",
-  title: "Barkadas already split with Ambag.",
-  stat: { value: "12", label: "PUP orgs on the waitlist" },
-  stats: [
-    { value: "₱1.2M", label: "split in beta" },
-    { value: "4,800", label: "reminders sent" },
-    { value: "2 min", label: "average settle-up" },
-  ],
-  testimonials: [
-    { quote: "Our Baguio trip settled in one evening. Nobody had to chase anyone.", name: "Rica D.", role: "Barkada treasurer, 4 trips" },
-    { quote: "Liquidation used to take a week of screenshots. Now it's one export.", name: "Paolo M.", role: "Treasurer, PUP CompE Society" },
-    { quote: "The reminders are so polite my friends actually thank me.", name: "Andeng S.", role: "Always pays first" },
-  ],
-} as const;
 
 export const pricing = {
   id: "pricing",
-  title: "Free for barkadas.",
-  body: "Orgs pay a little for the paperwork tools.",
-  tiers: [
-    {
-      id: "barkada",
-      name: "Barkada",
-      price: "₱0",
-      period: "forever",
-      blurb: "For trips, dinners and dorm bills.",
-      features: ["Unlimited groups and expenses", "Receipt scan", "GCash and Maya settle-up", "Utang tracker and reminders"],
-      cta: { label: "Get early access", href: "#early-access" },
-      featured: false,
-    },
-    {
-      id: "org",
-      name: "Org",
-      price: "₱149",
-      period: "per month",
-      blurb: "For student orgs and events.",
-      features: ["Everything in Barkada", "Event budgets and dues", "Treasurer export (CSV, PDF)", "Roles and approvals"],
-      cta: { label: "Get early access for your org", href: "#early-access" },
-      featured: true,
-      badge: "Most popular",
-    },
-  ],
-  note: "Mockup pricing. No payment is collected.",
+  title: "Free while Ambag is in beta.",
+  body: "One plan with everything in it, org tools included.",
+  plan: {
+    name: "Ambag",
+    price: "₱0",
+    period: "while in beta",
+    blurb: "For trips, dinners, dorm bills and org events.",
+    features: [
+      "Groups and expenses for every barkada",
+      "Receipt scan",
+      "QR and number settle-up for GCash and Maya",
+      "Utang tracker and reminders",
+      "Org tools: budgets, dues and approvals",
+      "CSV and printable report",
+    ],
+    cta: { label: "Start splitting", href: "/app" },
+  },
 } as const;
 
 export const faq = {
@@ -302,54 +266,23 @@ export const faq = {
   title: "Questions, answered.",
   body: "The things people ask before they trust an app with money.",
   items: [
-    { q: "Does Ambag hold my money?", a: "No. Payments go straight between GCash or Maya accounts. Ambag only keeps the record." },
-    { q: "Does everyone need the app?", a: "No. Friends without Ambag get a link with their share and a GCash or Maya button." },
-    { q: "What if someone never pays?", a: "Ambag sends polite reminders on your schedule. You can also forgive an utang and move on." },
-    { q: "Can we split unevenly?", a: "Yes. Split equally, by item from the receipt, or by custom shares." },
-    { q: "Is it free?", a: "Free for barkadas. Orgs pay ₱149 a month for budgets, dues and exports." },
+    { q: "Does Ambag hold my money?", a: "No. You pay each other in GCash or Maya, outside Ambag. It shows the receiver's QR and number, and keeps the record." },
+    { q: "Does everyone need the app?", a: "No. Add friends without Ambag as guests. The owner records their payments, and they can join later with an invite link." },
+    { q: "What if someone never pays?", a: "Send a friendly reminder in one tap. If they use Ambag, you can also schedule a push reminder. On iPhone they need to add Ambag to the Home Screen first." },
+    { q: "Does it work offline?", a: "You can add and edit expenses offline, and they sync when you're back online. Settling up, invites and receipt scan need a connection. The first scan also downloads a few MB of reading data." },
+    { q: "Can we split unevenly?", a: "Yes. Split equally, by item from the receipt, by shares, or by exact amounts." },
+    { q: "Is it free?", a: "Yes. Ambag is free while it's in beta." },
+    { q: "Can I reset my password?", a: "Not yet. Pick a password you'll remember, or continue with Google." },
     { q: "Is my data private?", a: "Only people in a group see its expenses. Receipt photos stay in that group." },
   ],
 } as const;
 
-export const earlyAccess = {
-  id: "early-access",
+export const start = {
+  id: "start-splitting",
   title: "Split your next bill with Ambag.",
-  body: "Get early access. Barkadas and student orgs first. Takes 30 seconds.",
-  steps: ["About you", "Your group"] as const,
-  fields: {
-    name: { label: "Your name", hint: "First name is fine.", error: "Enter your name so we know who to welcome." },
-    mobile: {
-      label: "Mobile number",
-      hint: "We'll text your invite here.",
-      placeholder: "917 123 4567",
-      error: "Enter the 10 digits after +63, starting with 9 — for example 917 123 4567.",
-      countryLabel: "Country code",
-      /** Ambag launches in the Philippines first; other countries show disabled with this reason. */
-      countryLocked: "Ambag is in the Philippines only for now.",
-      countries: [
-        { code: "PH", name: "Philippines", dial: "+63" },
-        { code: "SG", name: "Singapore", dial: "+65" },
-        { code: "US", name: "United States", dial: "+1" },
-        { code: "AE", name: "United Arab Emirates", dial: "+971" },
-      ],
-    },
-    groupType: { label: "Group type", options: ["Barkada", "Student org", "Office"] as const },
-    groupSize: {
-      label: "Group size",
-      hint: "How many people usually split?",
-      error: "Enter a group size from 2 to 500.",
-    },
-    wallet: { label: "Wallet you use most", options: ["GCash", "Maya", "Both"] as const },
-  },
-  continue: "Continue",
-  back: "Back",
-  submit: "Join the waitlist",
-  submitting: "Joining…",
-  success: {
-    title: "You're on the list.",
-    body: (name: string) => `Salamat, ${name}! We'll text you when your spot opens.`,
-    again: "Add another group",
-  },
+  body: "Built for PUP orgs and barkadas. Create a free account with your email, or continue with Google.",
+  primary: { label: "Create a free account", href: signUpHref },
+  secondary: { label: "I already have an account", href: signInLink.href },
 };
 
 export const footer = {
@@ -359,7 +292,7 @@ export const footer = {
     { label: "Terms", href: "/terms" },
   ],
   source: { label: "View the code on GitHub", href: "https://github.com/jamesmikkorecario-dev/Ambag" },
-  note: site.disclaimer,
+  note: site.trademark,
 };
 
 /** Privacy and Terms pages. Plain language; Ambag is a student portfolio project run by one person. */
@@ -378,7 +311,7 @@ export const legal = {
         body: [
           "Your account: your name, email and, if you use one, a password. Passwords are stored hashed by our auth provider; nobody can read them.",
           "If you sign in with Google, Ambag receives your name and email address from Google. Nothing else from your Google account.",
-          "What you add: groups, members, expenses, receipt photos, settle-up records, reminders, dues and budgets.",
+          "What you add: groups, members (including guests you add by name), expenses, receipt photos, payment proof images, settle-up records, reminders, dues and budgets.",
           "Optional payment details you choose to add: GCash or Maya numbers and a QR code image.",
           "If you turn on reminders, a push subscription for your browser so it can show notifications.",
         ],

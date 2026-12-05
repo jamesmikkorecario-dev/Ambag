@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { earlyAccess, faq, formatPeso, orgs, pricing, utang } from "../src/lib/content";
+import { faq, orgs, pricing, utang } from "../src/lib/content";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -52,8 +52,6 @@ test.describe("utang tracker", () => {
     await expect(second).toHaveAttribute("aria-selected", "true");
     await expect(section(page).getByRole("tabpanel")).toContainText(utang.empty.youOwe.title);
     await expect(section(page).getByRole("tabpanel")).toContainText(utang.empty.youOwe.body);
-    await tabs(page).getByRole("tab", { name: utang.tabs[2] }).click();
-    await expect(section(page).getByRole("tabpanel")).toContainText("Rica");
     await first.click();
     await expect(section(page).getByRole("tabpanel")).toContainText("Migs");
   });
@@ -91,30 +89,6 @@ test.describe("utang tracker", () => {
     const migsNote = await sent.getAttribute("aria-describedby");
     await expect(s.locator(`#${migsNote}`)).toHaveText(utang.remindedNote("Migs"));
   });
-
-  test("forgive flow", async ({ page }) => {
-    const s = section(page);
-    await expect(s.getByRole("heading", { name: utang.forgiveHeading })).toBeAttached();
-    const select = s.getByRole("combobox", { name: utang.forgiveSelectLabel });
-    await select.scrollIntoViewIfNeeded();
-    await select.click();
-    await page.getByRole("option", { name: /^Kat/ }).click();
-    const kat = utang.owedToYou[1];
-    const amount = formatPeso(kat.amount);
-    const forgive = s.getByRole("button", { name: utang.forgive.label("Kat") });
-    await expect(forgive).toBeVisible();
-    await forgive.click();
-    await expect(s.getByText(utang.forgive.warning("Kat", amount))).toBeVisible();
-    await s.getByRole("button", { name: utang.forgive.cancel }).click();
-    await expect(s.getByText(utang.forgive.warning("Kat", amount))).toBeHidden();
-    await expect(forgive).toBeFocused();
-
-    await forgive.click();
-    await s.getByRole("button", { name: utang.forgive.confirm(amount) }).click();
-    await expect(s.getByRole("status").filter({ hasText: utang.forgive.done("Kat") })).toBeAttached();
-    await expect(select).toBeFocused();
-    await expect(s.getByRole("button", { name: utang.remindLabel("Kat") })).toHaveCount(0);
-  });
 });
 
 test.describe("faq", () => {
@@ -144,88 +118,13 @@ test.describe("faq", () => {
 });
 
 test.describe("pricing", () => {
-  test("two tiers link to early access; featured tier is badged", async ({ page }) => {
+  test("one free plan that opens the app", async ({ page }) => {
+    const { plan } = pricing;
     const cards = page.locator("#pricing article");
-    await expect(cards).toHaveCount(pricing.tiers.length);
-    for (const [i, t] of pricing.tiers.entries()) {
-      const card = cards.nth(i);
-      await expect(card.getByRole("heading", { level: 3, name: t.name })).toBeAttached();
-      await expect(card.getByRole("link", { name: t.cta.label })).toHaveAttribute("href", "#early-access");
-    }
-    await expect(cards.nth(1).getByText(pricing.tiers[1].badge)).toBeAttached();
-  });
-});
-
-test.describe("early access form", () => {
-  const f = earlyAccess.fields;
-  const form = (page: import("@playwright/test").Page) => page.locator("#early-access");
-
-  test("step 1 validation", async ({ page }) => {
-    const s = form(page);
-    const name = s.getByLabel(f.name.label);
-    await name.scrollIntoViewIfNeeded();
-    await s.getByRole("button", { name: earlyAccess.continue }).click();
-    await expect(s.getByText(f.name.error)).toBeVisible();
-    await expect(s.getByText(f.mobile.error)).toBeVisible();
-    await expect(name).toHaveAttribute("aria-invalid", "true");
-    await expect(name).toBeFocused();
-
-    await name.fill("Ana");
-    await s.getByRole("textbox", { name: f.mobile.label }).fill("0917 123");
-    await s.getByRole("button", { name: earlyAccess.continue }).click();
-    await expect(s.getByText(f.mobile.error)).toBeVisible();
-    await expect(s.getByText(f.name.error)).toHaveCount(0);
-    await expect(s.getByRole("textbox", { name: f.mobile.label })).toBeFocused();
-  });
-
-  test("country picker is PH-locked", async ({ page }) => {
-    const s = form(page);
-    const country = s.getByRole("combobox", { name: f.mobile.countryLabel });
-    await country.scrollIntoViewIfNeeded();
-    await expect(country).toContainText("+63");
-    await country.click();
-    await expect(s.getByRole("option", { name: /Singapore/ })).toHaveAttribute("aria-disabled", "true");
-    await page.keyboard.press("Escape");
-    await expect(country).toHaveAttribute("aria-expanded", "false");
-  });
-
-  test("full flow with +63 number, Back keeps values, size validation, success", async ({ page }) => {
-    const s = form(page);
-    await s.getByLabel(f.name.label).scrollIntoViewIfNeeded();
-    await expect(s.getByText("Step 1 of 2")).toBeVisible();
-    const bar1 = s.getByRole("progressbar");
-    await expect(bar1).toHaveAttribute("aria-valuemin", "0");
-    await expect(bar1).toHaveAttribute("aria-valuetext", "Step 1 of 2");
-    await s.getByLabel(f.name.label).fill("Ana");
-    await expect(s.getByRole("combobox", { name: f.mobile.countryLabel })).toContainText("+63");
-    await s.getByRole("textbox", { name: f.mobile.label }).fill("+63 917 123 4567");
-    await s.getByRole("button", { name: earlyAccess.continue }).click();
-
-    await expect(s.getByText("Step 2 of 2")).toBeVisible();
-    const bar = s.getByRole("progressbar");
-    await expect(bar).toHaveAttribute("aria-valuenow", "2");
-    await expect(bar).toHaveAttribute("aria-valuemax", "2");
-
-    await s.getByRole("button", { name: earlyAccess.back }).click();
-    await expect(s.getByLabel(f.name.label)).toHaveValue("Ana");
-    await s.getByRole("button", { name: earlyAccess.continue }).click();
-
-    const size = s.getByLabel(f.groupSize.label);
-    await size.fill("1");
-    await s.getByRole("button", { name: earlyAccess.submit }).click();
-    await expect(s.getByText(f.groupSize.error)).toBeVisible();
-    await expect(size).toBeFocused();
-
-    await s.getByRole("radio", { name: f.groupType.options[1] }).check({ force: true });
-    await size.fill("12");
-    await s.getByRole("radio", { name: f.wallet.options[0] }).check({ force: true });
-    await s.getByRole("button", { name: earlyAccess.submit }).click();
-    const title = s.getByRole("heading", { name: earlyAccess.success.title });
-    await expect(title).toBeVisible();
-    await expect(title).toBeFocused();
-    await expect(s.getByRole("status")).toContainText(earlyAccess.success.body("Ana"));
-    await s.getByRole("button", { name: earlyAccess.success.again }).click();
-    await expect(s.getByLabel(f.name.label)).toBeFocused();
-    await expect(s.getByLabel(f.name.label)).toHaveValue("");
+    await expect(cards).toHaveCount(1);
+    await expect(cards.getByRole("heading", { level: 3, name: plan.name })).toBeAttached();
+    await expect(cards.getByText(plan.price)).toBeVisible();
+    await expect(cards.getByRole("listitem")).toHaveCount(plan.features.length);
+    await expect(cards.getByRole("link", { name: plan.cta.label })).toHaveAttribute("href", plan.cta.href);
   });
 });

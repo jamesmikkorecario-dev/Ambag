@@ -2,11 +2,18 @@
 
 import type { Ref } from "react";
 import { sanitizePhone } from "@/lib/input-filter";
-import { earlyAccess } from "@/lib/content";
 import { FieldMessages, inputClass, labelClass, useFieldIds } from "./field";
 import { Select, type SelectOption } from "./select";
 
-const { countries, countryLabel, countryLocked } = earlyAccess.fields.mobile;
+const countryLabel = "Country code";
+/** Ambag is in the Philippines only for now; other countries show disabled with this reason. */
+const countryLocked = "Ambag is in the Philippines only for now.";
+const countries = [
+  { code: "PH", name: "Philippines", dial: "+63" },
+  { code: "SG", name: "Singapore", dial: "+65" },
+  { code: "US", name: "United States", dial: "+1" },
+  { code: "AE", name: "United Arab Emirates", dial: "+971" },
+];
 
 function PhFlag() {
   return (

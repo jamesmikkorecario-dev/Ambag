@@ -1,12 +1,12 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { cta, hero } from "../src/lib/content";
+import { cta, hero, signInLink } from "../src/lib/content";
 
 const sizes = [
   [320, 640], [360, 740], [375, 812], [414, 896], [768, 1024], [1024, 768],
   [1280, 800], [1440, 900], [1920, 1080], [2560, 1440], [844, 390],
 ] as const;
-const sections = ["how-it-works", "for-orgs", "utang-tracker", "early-access"];
+const sections = ["how-it-works", "for-orgs", "utang-tracker", "start-splitting"];
 
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
@@ -27,6 +27,8 @@ for (const [w, h] of sizes) {
       await expect(cta_).toBeVisible();
       const min = touch ? 44 : 24;
       const targets = [cta_, page.locator("header").getByRole("button", { name: "Toggle dark theme" })];
+      const signIn = page.locator("header").getByRole("link", { name: signInLink.label, exact: true });
+      if (await signIn.isVisible()) targets.push(signIn);
       const menu = page.locator("header").getByRole("button", { name: /menu/i });
       if (await menu.count()) targets.push(menu);
       for (const t of targets) {
