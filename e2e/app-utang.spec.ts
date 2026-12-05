@@ -1,6 +1,7 @@
 import { analyzeAxe } from "./axe";
 import { createServerClient } from "@supabase/ssr";
-import { expect, test, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
+import type { BrowserContext, Page, TestInfo } from "@playwright/test";
+import { expect, prepare, test } from "./fixtures";
 import { profile, push, reminder, utang } from "../src/lib/app-content";
 import { formatCentavos } from "../src/lib/money/format";
 import { reminderText } from "../src/lib/reminder";
@@ -79,7 +80,6 @@ async function open(context: BrowserContext, user: User) {
 test("utang: owed to you, remind, schedule; the debtor sees what they owe", async ({ page, context, browser, baseURL }, info) => {
   const { ana, migs, groupId, groupName, members } = await seed(info);
   await context.addCookies(ana.cookies);
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.addInitScript(() => {
     const shared: string[] = [];
     Object.assign(window, { shared });
@@ -133,6 +133,7 @@ test("utang: owed to you, remind, schedule; the debtor sees what they owe", asyn
   // Migs: Ana is under "You owe" with a Pay link to the settle screen; a pending payment shows a badge on both sides.
   expect((await migs.sb.from("settlements").insert({ group_id: groupId, from_member: members.m, to_member: members.a, amount: 62000, method: "cash", created_by: migs.id })).error).toBeNull();
   const migsContext = await browser.newContext({ baseURL });
+  await prepare(migsContext);
   const migsPage = await open(migsContext, migs);
   await migsPage.goto("/app/utang");
   await migsPage.getByRole("tab", { name: utang.tabs[1] }).click();

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { z } from "zod";
 import { Mascot } from "@/components/brand/mascot";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,8 @@ export function SignInForm({ next, linkFailed, emailLinks, google }: { next: str
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string>();
   const form = useRef<HTMLFormElement>(null);
+  // Until React hydrates, a click would submit the form natively as a GET and put the password in the URL.
+  const hydrated = useSyncExternalStore(noop, () => true, () => false);
 
   async function withGoogle() {
     setBusy(true);
@@ -127,7 +129,7 @@ export function SignInForm({ next, linkFailed, emailLinks, google }: { next: str
       <p className="mt-2 mb-6 max-w-[46ch] text-muted-foreground">{lede}</p>
       {google && mode !== "link" && (
         <>
-          <Button type="button" variant="soft" disabled={busy} onClick={withGoogle} className="w-full">
+          <Button type="button" variant="soft" disabled={busy || !hydrated} onClick={withGoogle} className="w-full">
             <GoogleMark />
             {copy.google}
           </Button>
@@ -138,7 +140,7 @@ export function SignInForm({ next, linkFailed, emailLinks, google }: { next: str
           </p>
         </>
       )}
-      <form ref={form} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <form ref={form} method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         {errors.form && (
           <p role="alert" className="text-sm text-danger">
             {errors.form}
@@ -158,7 +160,7 @@ export function SignInForm({ next, linkFailed, emailLinks, google }: { next: str
             error={errors.password}
           />
         )}
-        <Button type="submit" disabled={busy} className="self-end">
+        <Button type="submit" disabled={busy || !hydrated} className="self-end">
           {submit}
         </Button>
         <div className="mt-2 flex flex-col gap-1 border-t border-dashed border-border pt-4">
@@ -177,6 +179,8 @@ export function SignInForm({ next, linkFailed, emailLinks, google }: { next: str
     </>
   );
 }
+
+const noop = () => () => {};
 
 /** Google's "G" mark, which Google's branding guidelines require on Google sign-in buttons. */
 function GoogleMark() {

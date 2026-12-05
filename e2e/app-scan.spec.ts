@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import type { Page, TestInfo } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { expense as copy } from "../src/lib/app-content-expense";
 import { scan } from "../src/lib/app-content-scan";
 

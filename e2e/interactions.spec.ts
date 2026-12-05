@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { earlyAccess, faq, formatPeso, orgs, pricing, utang } from "../src/lib/content";
 
 test.beforeEach(async ({ page }) => {

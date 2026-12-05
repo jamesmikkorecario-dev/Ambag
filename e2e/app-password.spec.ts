@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { appNav, groups, profile, signIn } from "../src/lib/app-content";
 import { analyzeAxe } from "./axe";
 

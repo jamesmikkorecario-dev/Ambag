@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 import { chapters, hero, nav, storyHeading } from "../src/lib/content";
 
@@ -55,7 +55,8 @@ test.describe("header nav active state", () => {
     await page.goto("/");
     await link(page, nav[0].label).click();
     await expect(link(page, nav[0].label)).toHaveAttribute("aria-current", "location", { timeout: 1000 });
-    // Let the click's smooth (Lenis) scroll finish so it doesn't override the programmatic scrolls below.
+    // Let the click's smooth (Lenis) scroll start and finish so it doesn't override the programmatic scrolls below (it starts a frame or two late).
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
     await expect
       .poll(async () => {
         const a = await page.evaluate(() => scrollY);

@@ -1,5 +1,5 @@
 import { analyzeAxe } from "./axe";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { appNav, groups, profile, signIn } from "../src/lib/app-content";
 
 // Needs local Supabase (`npx supabase start`) with Mailpit on :54324, and the app built with its env vars.

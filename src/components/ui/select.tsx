@@ -192,7 +192,12 @@ export function Select<T extends string>({
           aria-describedby={hintId}
           aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
           title={selected?.label}
-          onClick={() => (open ? setOpen(false) : openMenu())}
+          // Safari does not focus a button on click; the key handler (Escape, arrows) needs focus here.
+          onClick={(e) => {
+            e.currentTarget.focus();
+            if (open) setOpen(false);
+            else openMenu();
+          }}
           onKeyDown={onKeyDown}
           // Space activates a button on keyup; the keydown handler already handled it.
           onKeyUp={(e) => e.key === " " && e.preventDefault()}

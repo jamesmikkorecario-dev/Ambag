@@ -1,5 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { exportCopy } from "../src/lib/app-content-export";
 
 // Needs local Supabase (`npx supabase start`) with the R4 migration applied, and the app built with its env vars.

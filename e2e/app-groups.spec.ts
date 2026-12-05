@@ -1,5 +1,6 @@
 import { analyzeAxe } from "./axe";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, prepare, test } from "./fixtures";
 import { group, groups, invite, join, members, signIn } from "../src/lib/app-content";
 
 // Needs local Supabase (`npx supabase start`) with Mailpit on :54324, and the app built with its env vars.
@@ -40,7 +41,6 @@ test("create group, add guest, invite; a second user joins", async ({ page, brow
   const nameA = `e2e-groups-a-${stamp}`;
   const nameB = `e2e-groups-b-${stamp}`;
   const groupName = `Baguio ${stamp}`;
-  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
 
   // A signs in and lands on the groups list; being signed in, /sign-in sends them back.
   await page.goto("/sign-in");
@@ -94,6 +94,7 @@ test("create group, add guest, invite; a second user joins", async ({ page, brow
 
   // B opens the link signed out, signs in, and is brought back to the join screen.
   const second = await browser.newContext({ baseURL });
+  await prepare(second);
   try {
     const b = await second.newPage();
     await b.goto(link);

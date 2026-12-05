@@ -1,6 +1,7 @@
 import { analyzeAxe } from "./axe";
 import { createClient } from "@supabase/supabase-js";
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import type { Page, TestInfo } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { signIn } from "../src/lib/app-content";
 import { expense as copy } from "../src/lib/app-content-expense";
 

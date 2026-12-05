@@ -1,6 +1,7 @@
 import { analyzeAxe } from "./axe";
 import { createServerClient } from "@supabase/ssr";
-import { expect, test, type Browser, type Page, type TestInfo } from "@playwright/test";
+import type { Browser, Page, TestInfo } from "@playwright/test";
+import { expect, prepare, test } from "./fixtures";
 import { settle as copy } from "../src/lib/app-content-settle";
 
 // Needs local Supabase (`npx supabase start`) and the app built with its env vars.
@@ -62,6 +63,7 @@ async function setup(browser: Browser, page: Page, info: TestInfo, withGuest = f
   const baseURL = info.project.use.baseURL!;
   const { viewport, userAgent, isMobile, hasTouch, deviceScaleFactor } = info.project.use;
   const anaCtx = await browser.newContext({ baseURL, viewport, userAgent, isMobile, hasTouch, deviceScaleFactor });
+  await prepare(anaCtx);
   await anaCtx.addCookies(ana.cookies.map((c) => ({ ...c, url: baseURL })));
   const anaPage = await anaCtx.newPage();
   if (ben) await page.context().addCookies(ben.cookies.map((c) => ({ ...c, url: baseURL })));

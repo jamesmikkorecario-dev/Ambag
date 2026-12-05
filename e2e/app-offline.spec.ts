@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, prepare, test } from "./fixtures";
 import { expense } from "../src/lib/app-content-expense";
 import { offline as copy } from "../src/lib/app-content-offline";
 
@@ -34,7 +35,7 @@ test("manifest is served with installable icons", async ({ request }) => {
   expect((await request.get("/sw.js")).ok()).toBe(true);
 });
 
-test("an expense added offline is queued, survives a reload, and syncs when the connection returns", async ({ browser }, info) => {
+test("an expense added offline is queued, survives a reload, and syncs when the connection returns", async ({ browser, browserName }, info) => {
   const stamp = `${Date.now()}-${info.project.name}-${info.parallelIndex}`;
   const ana = await signUp(stamp);
   const name = `Trip ${stamp}`;
@@ -46,6 +47,7 @@ test("an expense added offline is queued, survives a reload, and syncs when the 
   const baseURL = info.project.use.baseURL!;
   const { viewport, userAgent, isMobile, hasTouch, deviceScaleFactor } = info.project.use;
   const ctx = await browser.newContext({ baseURL, viewport, userAgent, isMobile, hasTouch, deviceScaleFactor });
+  await prepare(ctx);
   await ctx.addCookies(ana.cookies.map((c) => ({ ...c, url: baseURL })));
   const page = await ctx.newPage();
 
@@ -61,9 +63,12 @@ test("an expense added offline is queued, survives a reload, and syncs when the 
   await ctx.setOffline(true);
   await expect(page.getByText(copy.banner)).toBeVisible();
 
-  // A page never opened before falls back to the offline page.
-  await page.goto(`${home}/members`);
-  await expect(page.getByRole("heading", { name: copy.page.title })).toBeVisible();
+  // A page never opened before falls back to the offline page. Playwright's Firefox leaves the worker's own fetch()
+  // online under setOffline (the page's fetch fails, the worker's returns 200), so the fallback cannot be reached there.
+  if (browserName !== "firefox") {
+    await page.goto(`${home}/members`);
+    await expect(page.getByRole("heading", { name: copy.page.title })).toBeVisible();
+  }
 
   // Add an expense: it is saved on the phone and the group comes back from the cache.
   await page.goto(newExpense);
@@ -87,6 +92,8 @@ test("an expense added offline is queued, survives a reload, and syncs when the 
 
   // Back online: it syncs by itself and shows up from the server.
   await ctx.setOffline(false);
+  // Playwright's Firefox never fires `online` on a page that loaded while offline; the Sync now button is the manual route.
+  if (browserName === "firefox") await page.getByRole("button", { name: copy.syncNow }).click();
   await expect(page.getByText(copy.pending(1))).toBeHidden();
   await expect(page.getByText(copy.banner)).toBeHidden();
   await expect(waiting).toBeHidden();

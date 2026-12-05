@@ -1,6 +1,7 @@
 import { analyzeAxe } from "./axe";
 import { createServerClient } from "@supabase/ssr";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, prepare, test } from "./fixtures";
 import { group as homeCopy } from "../src/lib/app-content";
 import { expense } from "../src/lib/app-content-expense";
 import { formatCentavos } from "../src/lib/money/format";
@@ -55,6 +56,7 @@ test("approvals, budgets and dues in an org group", async ({ browser, page }, in
   const baseURL = info.project.use.baseURL!;
   const { viewport, userAgent, isMobile, hasTouch, deviceScaleFactor } = info.project.use;
   const anaCtx = await browser.newContext({ baseURL, viewport, userAgent, isMobile, hasTouch, deviceScaleFactor });
+  await prepare(anaCtx);
   await anaCtx.addCookies(ana.cookies.map((c) => ({ ...c, url: baseURL })));
   const anaPage = await anaCtx.newPage();
   await page.context().addCookies(ben.cookies.map((c) => ({ ...c, url: baseURL })));
