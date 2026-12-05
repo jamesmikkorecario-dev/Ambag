@@ -31,7 +31,7 @@ export function ExpenseDelete({ groupId, expenseId, title, amount, backHref }: {
     <section className="mt-10 border-t border-dashed border-border pt-6">
       {confirming ? (
         <div className="flex flex-col gap-4">
-          <h2 ref={heading} tabIndex={-1} className="text-xl font-bold tracking-[-0.02em]">
+          <h2 ref={heading} tabIndex={-1} className="text-lg font-bold">
             {copy.deleteConfirm(amount)}
           </h2>
           <p className="text-muted-foreground">

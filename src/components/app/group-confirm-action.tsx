@@ -9,11 +9,16 @@ import { useAction } from "./group-use-action";
 /** Destructive action behind a confirm step (DESIGN: danger colour, explicit confirm). */
 export function GroupConfirmAction({
   label,
+  ariaLabel,
+  variant = "soft",
   prompt,
   confirmLabel,
   action,
 }: {
   label: string;
+  /** Accessible name when the visible label is short (e.g. "Remove" for a member row). */
+  ariaLabel?: string;
+  variant?: "soft" | "danger";
   prompt: string;
   confirmLabel: string;
   action: () => Promise<ActionResult>;
@@ -25,13 +30,13 @@ export function GroupConfirmAction({
 
   if (!open) {
     return (
-      <Button ref={trigger} variant="soft" size="sm" className="text-danger" onClick={() => setOpen(true)}>
+      <Button ref={trigger} variant={variant} size="sm" aria-label={ariaLabel} className={variant === "soft" ? "text-danger" : ""} onClick={() => setOpen(true)}>
         {label}
       </Button>
     );
   }
   return (
-    <div role="group" aria-label={label} className="flex flex-col gap-3">
+    <div role="group" aria-label={ariaLabel ?? label} className="flex w-full flex-col gap-3">
       <p className="text-sm">{prompt}</p>
       {error ? (
         <p role="alert" className="text-sm text-danger">

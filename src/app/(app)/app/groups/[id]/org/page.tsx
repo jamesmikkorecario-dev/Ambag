@@ -59,7 +59,7 @@ export default async function OrgPage({ params }: PageProps<"/app/groups/[id]/or
         <ChevronLeft aria-hidden className="size-4" />
         {copy.back}
       </Link>
-      <h1 className="mt-1 mb-1 text-2xl font-bold tracking-[-0.02em]">{copy.title}</h1>
+      <h1 className="mt-1 mb-1 text-2xl font-extrabold tracking-tight">{copy.title}</h1>
       <p className="mb-4 text-sm text-muted-foreground">{group.data.name}</p>
       <OrgTabs
         panels={[

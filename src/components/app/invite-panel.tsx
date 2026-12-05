@@ -50,21 +50,21 @@ export function InvitePanel({ groupId, memberId, size }: { groupId: string; memb
       ) : null}
       {created ? (
         <div className="flex flex-col gap-3">
-          <Field label={copy.linkLabel} readOnly value={created.url} onFocus={(e) => e.currentTarget.select()} />
-          <p className="text-sm text-muted-foreground">{memberId ? copy.expiresClaim(created.expires) : copy.expires(created.expires)}</p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <Field label={copy.linkLabel} readOnly value={created.url} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1" />
+            <Button onClick={copyLink} className="sm:shrink-0">
+              <Copy aria-hidden />
+              {copy.copy}
+            </Button>
+          </div>
+          <p role="status" className={`text-sm ${copied === false ? "text-danger" : "text-success"}`}>
+            {copied === undefined ? null : copied ? copy.copied : copy.copyFailed}
+          </p>
           <div className="flex flex-wrap items-center gap-4">
             {/* Data URL from the qrcode lib: plain <img>, no optimisation needed. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={created.qr} alt={copy.qrAlt} width={224} height={224} className="rounded-2xl" />
-            <div className="flex flex-col gap-2">
-              <Button size="sm" onClick={copyLink}>
-                <Copy aria-hidden />
-                {copy.copy}
-              </Button>
-              <p role="status" className={`text-sm ${copied === false ? "text-danger" : "text-muted-foreground"}`}>
-                {copied === undefined ? null : copied ? copy.copied : copy.copyFailed}
-              </p>
-            </div>
+            <img src={created.qr} alt={copy.qrAlt} width={160} height={160} className="size-40 rounded-2xl" />
+            <p className="max-w-[28ch] text-sm text-muted-foreground">{memberId ? copy.expiresClaim(created.expires) : copy.expires(created.expires)}</p>
           </div>
         </div>
       ) : null}

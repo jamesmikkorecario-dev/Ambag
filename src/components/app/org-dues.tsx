@@ -34,7 +34,7 @@ export function OrgDues({ groupId, dues, payments, members, meId, canEdit }: { g
           {copy.dues.back}
         </Button>
         <div>
-          <h2 className="text-xl font-bold tracking-[-0.02em]">{open.title}</h2>
+          <h2 className="text-lg font-bold">{open.title}</h2>
           <p className="text-sm text-muted-foreground">
             {copy.dues.paidCount(paid.size, members.length)} · {copy.dues.collected(paid.size * open.amount)}
           </p>
@@ -142,7 +142,7 @@ function DuesForm({ groupId }: { groupId: string }) {
 
   return (
     <form ref={form} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-      <h2 className="text-xl font-bold tracking-[-0.02em]">{copy.dues.formTitle}</h2>
+      <h2 className="text-lg font-bold">{copy.dues.formTitle}</h2>
       {failed && !failed.fieldErrors ? (
         <p role="alert" className="text-sm text-danger">
           {failed.error}

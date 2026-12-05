@@ -25,33 +25,35 @@ export default async function MembersPage({ params }: PageProps<"/app/groups/[id
   const role = me.role;
 
   return (
-    <>
-      <Link href={`/app/groups/${id}`} className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
-        <ChevronLeft aria-hidden className="size-4" />
-        {copy.back}
-      </Link>
-      <h1 className="mt-1 mb-2 text-2xl font-bold tracking-[-0.02em]">{copy.title}</h1>
-      <List label={copy.listLabel}>
-        {members.data!.map((m) => (
-          <GroupMemberRow key={m.id} groupId={id} member={m} isSelf={m.id === me.id} viewerRole={role} />
-        ))}
-      </List>
+    <div className="space-y-8">
+      <div>
+        <Link href={`/app/groups/${id}`} className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
+          <ChevronLeft aria-hidden className="size-4" />
+          {copy.back}
+        </Link>
+        <h1 className="text-2xl font-extrabold tracking-tight">{copy.title}</h1>
+        <List label={copy.listLabel} className="mt-2">
+          {members.data!.map((m) => (
+            <GroupMemberRow key={m.id} groupId={id} member={m} isSelf={m.id === me.id} viewerRole={role} />
+          ))}
+        </List>
+      </div>
 
-      <section className="mt-8 flex flex-col gap-4">
-        <h2 className="text-xl font-bold tracking-[-0.02em]">{copy.inviteTitle}</h2>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-bold">{copy.inviteTitle}</h2>
         {role === "member" ? <p className="text-muted-foreground">{copy.inviteOnlyStaff}</p> : <InvitePanel groupId={id} />}
       </section>
 
       {role === "owner" || role === "treasurer" ? (
-        <section className="mt-8 flex flex-col gap-4">
-          <h2 className="text-xl font-bold tracking-[-0.02em]">{copy.addGuestTitle}</h2>
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-bold">{copy.addGuestTitle}</h2>
           <GroupGuestForm groupId={id} />
         </section>
       ) : null}
 
-      <div className="mt-10 border-t border-dashed border-border pt-6">
+      <div className="border-t border-dashed border-border pt-5">
         <GroupConfirmAction label={copy.leave} prompt={copy.leaveConfirm} confirmLabel={copy.leaveConfirmAction} action={leaveGroup.bind(null, id)} />
       </div>
-    </>
+    </div>
   );
 }

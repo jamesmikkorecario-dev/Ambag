@@ -23,12 +23,13 @@ export function GroupGuestForm({ groupId }: { groupId: string }) {
   }
 
   return (
-    <form ref={form} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <form ref={form} onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
       {failed && !failed.fieldErrors ? (
         <p role="alert" className="text-sm text-danger">
           {failed.error}
         </p>
       ) : null}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
       <Field
         ref={input}
         name="name"
@@ -36,10 +37,12 @@ export function GroupGuestForm({ groupId }: { groupId: string }) {
         hint={copy.addGuestHint}
         autoComplete="off"
         error={failed?.fieldErrors?.name}
+        className="min-w-0 flex-1"
       />
-      <Button type="submit" disabled={pending} className="self-end">
+      <Button type="submit" disabled={pending} className="sm:mt-7 sm:shrink-0">
         {pending ? copy.addingGuest : copy.addGuest}
       </Button>
+      </div>
     </form>
   );
 }

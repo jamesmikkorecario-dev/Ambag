@@ -102,7 +102,7 @@ export function OrgBudgets({ groupId, rows, canEdit }: { groupId: string; rows: 
 
       {canEdit ? (
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-          <h2 className="text-xl font-bold tracking-[-0.02em]">{copy.budgets.formTitle}</h2>
+          <h2 className="text-lg font-bold">{copy.budgets.formTitle}</h2>
           {failed && !failed.fieldErrors ? (
             <p role="alert" className="text-sm text-danger">
               {failed.error}

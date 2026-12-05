@@ -45,31 +45,33 @@ export function GroupMemberRow({
   };
 
   return (
-    <li className="py-3">
-      <div className="flex min-h-11 items-center gap-3">
-        <Avatar name={member.display_name} />
-        <span className="min-w-0 flex-1">
+    <li className="py-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+        <Avatar name={member.display_name} size="sm" />
+        <span className="min-w-0 flex-1 basis-16">
           <span className="block truncate font-semibold">
             {member.display_name}
             {isSelf ? <span className="font-normal text-muted-foreground"> ({copy.you})</span> : null}
           </span>
           {editRole ? null : <span className="block text-sm text-muted-foreground">{guest ? copy.guest : copy.roles[role]}</span>}
         </span>
+        {editRole ? (
+          <Select label={copy.roleLabel(member.display_name)} hideLabel value={role} onChange={changeRole} options={roleOptions} className="w-32 sm:w-40" />
+        ) : null}
+        {remove ? (
+          <GroupConfirmAction
+            label={copy.remove}
+            ariaLabel={copy.removeLabel(member.display_name)}
+            variant="danger"
+            prompt={copy.removeConfirm(member.display_name)}
+            confirmLabel={copy.removeConfirmAction}
+            action={() => removeMember(groupId, member.id)}
+          />
+        ) : null}
       </div>
-      {editRole || claim || remove ? (
-        <div className="mt-2 flex flex-col items-start gap-3 pl-14">
-          {editRole ? (
-            <Select label={copy.roleLabel(member.display_name)} hideLabel value={role} onChange={changeRole} options={roleOptions} className="w-48" />
-          ) : null}
+      {claim || error ? (
+        <div className="mt-2 flex flex-col items-start gap-2 pl-12">
           {claim ? <InvitePanel groupId={groupId} memberId={member.id} size="sm" /> : null}
-          {remove ? (
-            <GroupConfirmAction
-              label={copy.remove(member.display_name)}
-              prompt={copy.removeConfirm(member.display_name)}
-              confirmLabel={copy.removeConfirmAction}
-              action={() => removeMember(groupId, member.id)}
-            />
-          ) : null}
           {error ? (
             <p role="alert" className="text-sm text-danger">
               {error}

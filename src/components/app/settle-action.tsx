@@ -51,7 +51,7 @@ export function SettleAction({
   return (
     <div className="flex flex-col gap-2">
       {errorLine}
-      <Button size="sm" variant={variant} aria-label={ariaLabel} disabled={pending} onClick={prompt ? () => setAsking(true) : () => run()}>
+      <Button size="sm" variant={variant} aria-label={ariaLabel} className="self-start" disabled={pending} onClick={prompt ? () => setAsking(true) : () => run()}>
         {pending ? copy.sending : label}
       </Button>
     </div>

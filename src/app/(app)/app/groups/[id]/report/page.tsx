@@ -30,7 +30,7 @@ const signed = (c: number) => (c > 0 ? `+${formatCentavos(c)}` : c < 0 ? `−${f
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mb-8">
-      <h2 className="mb-2 text-xl font-bold tracking-[-0.02em]">{title}</h2>
+      <h2 className="mb-2 text-lg font-bold">{title}</h2>
       <div className="overflow-x-auto print:overflow-visible">{children}</div>
     </section>
   );
@@ -65,7 +65,7 @@ export default async function ReportPage({ params }: PageProps<"/app/groups/[id]
       </div>
 
       <header className="mb-8">
-        <h1 className="text-2xl font-bold tracking-[-0.02em]">{copy.title}</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">{copy.title}</h1>
         <p className="text-lg font-semibold">{data.group.name}</p>
         <p className="text-sm text-muted-foreground">{period}</p>
         <p className="text-sm text-muted-foreground">

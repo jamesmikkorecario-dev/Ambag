@@ -19,7 +19,7 @@ export function OrgApprovals({ groupId, pending, canReview, threshold, canSetThr
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-2">
-        <h2 className="text-xl font-bold tracking-[-0.02em]">{copy.approvals.waitingTitle(pending.length)}</h2>
+        <h2 className="text-lg font-bold">{copy.approvals.waitingTitle(pending.length)}</h2>
         {pending.length === 0 ? (
           <EmptyState title={copy.approvals.emptyTitle} body={copy.approvals.emptyBody} />
         ) : (
@@ -60,7 +60,7 @@ export function OrgApprovals({ groupId, pending, canReview, threshold, canSetThr
         )}
       </section>
       <section className="flex flex-col gap-4">
-        <h2 className="text-xl font-bold tracking-[-0.02em]">{copy.approvals.thresholdTitle}</h2>
+        <h2 className="text-lg font-bold">{copy.approvals.thresholdTitle}</h2>
         {canSetThreshold ? (
           <ThresholdForm groupId={groupId} threshold={threshold} />
         ) : (

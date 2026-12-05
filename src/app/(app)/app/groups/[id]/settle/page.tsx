@@ -10,7 +10,6 @@ import { SettleAction } from "@/components/app/settle-action";
 import { SettlePay } from "@/components/app/settle-pay";
 import { Mascot } from "@/components/brand/mascot";
 import { Avatar } from "@/components/ui/avatar";
-import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { List } from "@/components/ui/list";
 import { settle as copy } from "@/lib/app-content-settle";
@@ -76,16 +75,16 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
         <ChevronLeft aria-hidden className="size-4" />
         {copy.back}
       </Link>
-      <h1 className="mt-1 mb-1 text-2xl font-bold tracking-[-0.02em]">{copy.title}</h1>
+      <h1 className="mt-1 mb-1 text-2xl font-extrabold tracking-tight">{copy.title}</h1>
       <p className="mb-4 text-sm text-muted-foreground">{plan.groupName}</p>
 
-      <Card className="mb-8 sm:p-6">
-        <p className={`text-2xl font-bold tracking-[-0.02em] ${balance > 0 ? "text-success" : balance < 0 ? "text-accent" : ""}`}>{headline}</p>
-      </Card>
+      <div className={`mb-8 rounded-[28px] p-5 sm:p-6 ${balance > 0 ? "bg-success-soft" : balance < 0 ? "bg-accent-soft" : "neu-raised"}`}>
+        <p className={`text-3xl font-extrabold tracking-tight ${balance > 0 ? "text-success" : balance < 0 ? "text-accent" : ""}`}>{headline}</p>
+      </div>
 
       {incoming.length ? (
         <section className="mb-8">
-          <h2 className="mb-1 text-xl font-bold tracking-[-0.02em]">{copy.incomingTitle}</h2>
+          <h2 className="mb-1 text-lg font-bold">{copy.incomingTitle}</h2>
           <List label={copy.incomingTitle}>
             {incoming.map((p) => {
               const money = formatCentavos(p.amount);
@@ -127,7 +126,7 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
 
       {mine.length ? (
         <section className="mb-8">
-          <h2 className="mb-1 text-xl font-bold tracking-[-0.02em]">{copy.yourTitle}</h2>
+          <h2 className="mb-1 text-lg font-bold">{copy.yourTitle}</h2>
           <List label={copy.yourTitle}>
             {mine.map((r) => {
               const profile = profiles.find((p) => p.user_id === r.to.userId);
@@ -153,7 +152,7 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
 
       {restSections.map((s) => (
         <section key={s.title} className="mb-8">
-          <h2 className="mb-1 text-xl font-bold tracking-[-0.02em]">{s.title}</h2>
+          <h2 className="mb-1 text-lg font-bold">{s.title}</h2>
           <List label={s.title}>
             {s.rows.map((r) => {
               const money = formatCentavos(r.amount);
