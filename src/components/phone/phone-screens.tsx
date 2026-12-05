@@ -1,8 +1,13 @@
 "use client";
 
+import { Camera, Check, ChevronDown, ChevronLeft, HandCoins, Plus, UserRound, UsersRound, Users } from "lucide-react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
 import type { ReactNode } from "react";
-import { formatPeso, formatPesoCents, screens } from "@/lib/content";
+import { BalanceAmount } from "@/components/app/group-balance";
+import { Avatar } from "@/components/ui/avatar";
+import { buttonClass } from "@/components/ui/button";
+import { List, ListRow } from "@/components/ui/list";
+import { formatPesoCents, screens } from "@/lib/content";
 import { easeOut } from "@/lib/motion";
 
 // App-like push: the new screen slides in from the right, the old one drifts left and blurs out.
@@ -16,11 +21,11 @@ const rowIn: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.22, ease: easeOut } },
 };
 
-const TONE = { success: "text-success", accent: "text-accent", muted: "text-muted-foreground", neutral: "text-foreground" } as const;
-const AVATAR = ["bg-accent/15 text-accent", "bg-success/15 text-success", "bg-foreground/10 text-foreground"] as const;
-const GRADIENT = "bg-[linear-gradient(160deg,var(--accent-solid-from),var(--accent-solid-to))]";
-
-const signed = (n: number) => (n < 0 ? `−${formatPeso(-n)}` : `+${formatPeso(n)}`);
+// The screens redraw the real app (/app) at the phone's own 393px width, so sizes are the app's: same tokens, same primitives.
+const money = (n: number) => formatPesoCents(n);
+const cents = (n: number) => Math.round(n * 100);
+const initials = (name: string) => name.split(" (")[0];
+const small = "text-sm text-muted-foreground";
 
 function Row({ className = "", children }: { className?: string; children: ReactNode }) {
   return (
@@ -30,110 +35,138 @@ function Row({ className = "", children }: { className?: string; children: React
   );
 }
 
-const Svg = ({ className, children }: { className: string; children: ReactNode }) => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+const Back = ({ children }: { children: ReactNode }) => (
+  <p className="-ml-2 inline-flex min-h-11 items-center gap-1 px-2 text-sm font-semibold text-muted-foreground">
+    <ChevronLeft aria-hidden className="size-4 translate-y-px" />
     {children}
-  </svg>
-);
-const Chevron = () => (
-  <Svg className="size-3.5">
-    <path d="M10 3 5 8l5 5" />
-  </Svg>
-);
-const Check = () => (
-  <Svg className="size-3.5 text-accent">
-    <path d="m3 8.5 3.2 3L13 4.5" />
-  </Svg>
-);
-const Arrow = () => (
-  <Svg className="size-4 shrink-0 text-muted-foreground">
-    <path d="M3 8h10M9 4l4 4-4 4" />
-  </Svg>
+  </p>
 );
 
-function Avatar({ name, size = 40 }: { name: string; size?: number }) {
-  const tone = AVATAR[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR.length];
+/** PageHeader: optional back link, title, secondary line, one action on the right. */
+function Header({ back, title, sub, action }: { back?: string; title: string; sub?: string; action?: ReactNode }) {
   return (
-    <span
-      className={`flex shrink-0 items-center justify-center rounded-full font-bold ${tone}`}
-      style={{ width: size, height: size, fontSize: size * 0.36 }}
-    >
-      {name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
-    </span>
-  );
-}
-
-function Header({ back, title, meta }: { back: string; title: string; meta?: string }) {
-  return (
-    <div className="mb-5">
-      <p className="flex items-center gap-1 text-[15px] font-semibold text-accent">
-        <Chevron />
-        {back}
-      </p>
-      <div className="mt-2.5 flex items-baseline justify-between gap-3">
-        <h3 className="text-[28px] leading-none font-extrabold tracking-[-0.03em]">{title}</h3>
-        {meta && <span className="text-[14px] text-muted-foreground">{meta}</span>}
+    <div>
+      {back ? <Back>{back}</Back> : null}
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="truncate text-2xl font-extrabold tracking-tight">{title}</p>
+          {sub ? <p className="truncate text-sm text-muted-foreground">{sub}</p> : null}
+        </div>
+        {action ? <div className="shrink-0">{action}</div> : null}
       </div>
     </div>
   );
 }
 
-function Action({ children }: { children: ReactNode }) {
+const Tint = ({ tone, children }: { tone: "success" | "accent"; children: ReactNode }) => (
+  <div className={`rounded-[28px] p-5 ${tone === "success" ? "bg-success-soft" : "bg-accent-soft"}`}>{children}</div>
+);
+
+const SectionTitle = ({ children }: { children: ReactNode }) => <p className="text-lg font-bold">{children}</p>;
+
+/** Field look: label above an inset well (the real Field/Select, without the input). */
+function Well({ label, children, chevron }: { label: string; children: ReactNode; chevron?: boolean }) {
   return (
-    <Row className="mt-auto flex h-14 shrink-0 items-center justify-center rounded-full bg-foreground text-[16px] font-bold text-screen">
-      {children}
+    <div>
+      <p className="text-sm font-semibold">{label}</p>
+      <div className="neu-inset relative mt-1.5 flex min-h-11 items-center rounded-2xl px-4 text-base">
+        {children}
+        {chevron ? <ChevronDown aria-hidden className="absolute top-1/2 right-4 -mt-2 size-4 text-muted-foreground" /> : null}
+      </div>
+    </div>
+  );
+}
+
+function Segmented({ legend, options, active }: { legend: string; options: readonly string[]; active: number }) {
+  return (
+    <div>
+      <p className="text-sm font-semibold">{legend}</p>
+      <div className="mt-2 grid auto-cols-fr grid-flow-col gap-2">
+        {options.map((o, i) => (
+          <span
+            key={o}
+            className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-[13px] font-semibold whitespace-nowrap ${
+              i === active ? "neu-indicator text-foreground" : "text-muted-foreground"
+            }`}
+          >
+            {i === active && <Check aria-hidden className="size-3.5 shrink-0 text-accent" />}
+            {o}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The form's sticky bar: Cancel soft on the left, primary on the right. */
+function FormBar({ cancel, action }: { cancel: string; action: string }) {
+  return (
+    <Row className="-mx-4 mt-auto flex items-center justify-between gap-3 border-t border-border bg-background px-4 py-2">
+      <span className={buttonClass("soft", "md")}>{cancel}</span>
+      <span className={buttonClass("primary", "md")}>{action}</span>
     </Row>
   );
 }
 
-function Segmented({ options, active }: { options: readonly string[]; active: number }) {
-  return (
-    <Row className="flex rounded-2xl bg-background p-1">
-      {options.map((o, i) => (
-        <span
-          key={o}
-          className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl py-3 text-[14px] ${
-            i === active ? "bg-screen font-bold text-foreground shadow-[0_1px_4px_var(--shade)]" : "font-medium text-muted-foreground"
-          }`}
-        >
-          {i === active && <Check />}
-          {o}
-        </span>
-      ))}
-    </Row>
-  );
-}
-
-const card = "flex items-center gap-3.5 rounded-2xl bg-background px-4";
+const FormHeader = ({ title, sub, scan, disabled }: { title: string; sub: string; scan: string; disabled?: boolean }) => (
+  <div className="flex items-start justify-between gap-3">
+    <div className="min-w-0">
+      <p className="text-2xl font-extrabold tracking-tight">{title}</p>
+      <p className="text-muted-foreground">{sub}</p>
+    </div>
+    <span className={buttonClass("soft", "sm", `shrink-0 ${disabled ? "opacity-55" : ""}`)}>
+      <Camera aria-hidden />
+      {scan}
+    </span>
+  </div>
+);
 
 function Overview() {
   const s = screens.overview;
   return (
     <>
-      <Header back={s.back} title={s.title} meta={s.meta} />
-      <Row className={`relative overflow-hidden rounded-3xl p-6 text-accent-solid-foreground ${GRADIENT}`}>
-        <span className="absolute -top-10 -right-8 size-36 rounded-full bg-white/10" />
-        <span className="absolute -right-2 -bottom-12 size-32 rounded-full bg-white/10" />
-        <p className="relative text-[14px] font-medium opacity-85">{s.totalLabel}</p>
-        <p className="relative mt-1.5 text-[44px] leading-tight font-extrabold tracking-[-0.03em]">{formatPesoCents(s.total)}</p>
-        <p className="relative mt-3.5 inline-block rounded-full bg-white/20 px-3.5 py-1.5 text-[13px] font-semibold">{s.meta}</p>
+      <Row>
+        <Header
+          back={s.back}
+          title={s.title}
+          sub={s.subtitle}
+          action={
+            <span className={buttonClass("soft", "sm")}>
+              <Users aria-hidden />
+              {s.members}
+            </span>
+          }
+        />
       </Row>
-      <div className="mt-4 flex flex-col gap-2.5">
-        {s.rows.map((r) => (
-          <Row key={r.name} className={`${card} min-h-16`}>
-            <Avatar name={r.name} size={44} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[16px] font-semibold">{r.name}</p>
-              <p className="truncate text-[13px] text-muted-foreground">{r.note}</p>
-            </div>
-            <p className={`flex items-center gap-1 text-[16px] font-bold ${TONE[r.tone]}`}>
-              {r.tone === "muted" && <Check />}
-              {r.amount === 0 ? formatPeso(0) : r.tone === "neutral" ? formatPeso(r.amount) : signed(r.amount)}
-            </p>
-          </Row>
-        ))}
-      </div>
-      <Action>{s.action}</Action>
+      <Row className="space-y-4">
+        <Tint tone="success">
+          <p className="text-3xl font-extrabold tracking-tight text-success">{s.headline}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{s.totalLine}</p>
+        </Tint>
+        <div className="flex gap-3">
+          <span className={buttonClass("primary", "md", "flex-1")}>
+            <Plus aria-hidden />
+            {s.add}
+          </span>
+          <span className={buttonClass("soft", "md", "flex-1")}>{s.settle}</span>
+        </div>
+      </Row>
+      <Row className="space-y-2">
+        <SectionTitle>{s.expensesTitle}</SectionTitle>
+        <List>
+          {s.expenses.map((e) => (
+            <ListRow key={e.title} leading={<Avatar name={e.payer} size="sm" />} title={e.title} subtitle={e.sub} trailing={<span className="block font-semibold">{money(e.amount)}</span>} />
+          ))}
+        </List>
+      </Row>
+      <Row className="space-y-2">
+        <SectionTitle>{s.peopleTitle}</SectionTitle>
+        <List>
+          {s.people.map((p) => (
+            <ListRow key={p.name} leading={<Avatar name={initials(p.name)} size="sm" />} title={p.name} trailing={<BalanceAmount cents={cents(p.balance)} />} />
+          ))}
+        </List>
+      </Row>
     </>
   );
 }
@@ -142,28 +175,35 @@ function Add() {
   const s = screens.add;
   return (
     <>
-      <Header back={s.back} title={s.title} />
-      <Row className="rounded-3xl bg-background p-6">
-        <p className="text-[13px] text-muted-foreground">Expense</p>
-        <p className="mt-1 text-[24px] font-bold tracking-[-0.02em]">{s.expense}</p>
-        <p className="mt-3 text-[46px] leading-none font-extrabold tracking-[-0.035em]">{formatPeso(s.amount)}</p>
-        <p className="mt-4 inline-block rounded-full bg-screen px-3.5 py-1.5 text-[13px] font-semibold text-muted-foreground">
-          Paid by <span className="text-foreground">{s.paidBy}</span>
-        </p>
+      <Row>
+        <FormHeader title={s.title} sub={s.sub} scan={s.scan} />
       </Row>
-      <div className="mt-4">
-        <Segmented options={s.splitModes} active={s.activeSplit} />
-      </div>
-      <div className="mt-3 flex flex-col gap-2">
-        {s.shares.map((r) => (
-          <Row key={r.name} className={`${card} min-h-14 py-2`}>
-            <Avatar name={r.name} size={38} />
-            <p className="flex-1 text-[16px] font-semibold">{r.name}</p>
-            <p className="text-[16px] font-bold">{formatPeso(r.amount)}</p>
-          </Row>
-        ))}
-      </div>
-      <Action>{s.action}</Action>
+      <Row className="space-y-3">
+        <Well label={s.titleLabel}>{s.expense}</Well>
+        <Well label={s.amountLabel}>{s.amount}</Well>
+        <Well label={s.paidByLabel} chevron>
+          {s.paidBy}
+        </Well>
+      </Row>
+      <Row>
+        <Segmented legend={s.splitLegend} options={s.splitModes} active={s.activeSplit} />
+      </Row>
+      <Row>
+        <p className="text-sm font-semibold">{s.equalLegend}</p>
+        <List>
+          {s.shares.map((r) => (
+            <li key={r.name} className="flex min-h-11 items-center gap-3 py-1.5">
+              <span className="grid size-5 shrink-0 place-items-center rounded bg-accent text-accent-solid-foreground">
+                <Check aria-hidden className="size-3.5" strokeWidth={3} />
+              </span>
+              <Avatar name={initials(r.name)} size="sm" />
+              <span className="min-w-0 flex-1 truncate font-semibold">{r.name}</span>
+              <span>{money(r.amount)}</span>
+            </li>
+          ))}
+        </List>
+      </Row>
+      <FormBar cancel={s.cancel} action={s.action} />
     </>
   );
 }
@@ -172,109 +212,184 @@ function Scan() {
   const s = screens.scan;
   return (
     <>
-      <Header back={s.back} title={s.title} />
-      <Row className="inline-flex items-center gap-2 self-start rounded-full bg-success/15 px-3.5 py-2 text-[13px] font-semibold text-success">
-        <span className="size-2 rounded-full bg-success" />
-        {s.status}
+      <Row>
+        <FormHeader title={s.title} sub={s.sub} scan={s.scan} disabled />
       </Row>
-      {/* Receipt grows to fill the screen; lines spread evenly. */}
-      <Row className="relative mt-4 mb-4 flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl bg-background px-6 pt-6 pb-5">
-        <div className="flex flex-1 flex-col justify-evenly">
+      <Row className="neu-inset flex flex-col gap-4 rounded-2xl p-4">
+        <p className="text-lg font-bold tracking-[-0.02em]">{s.panelTitle}</p>
+        <p className={small}>{s.hint}</p>
+        <List>
           {s.lines.map((l) => (
-            <div key={l.item} className="flex items-baseline justify-between gap-3 text-[15px]">
-              <p className="min-w-0 truncate">
-                {l.item} {l.qty > 1 && <span className="text-muted-foreground">×{l.qty}</span>}
-              </p>
-              <p className="font-semibold">{formatPesoCents(l.amount)}</p>
-            </div>
+            <ListRow key={l.item} title={l.qty > 1 ? `${l.item} ×${l.qty}` : l.item} trailing={money(l.amount)} />
           ))}
-        </div>
-        <div className="my-4 border-t border-dashed border-muted-foreground/40" />
-        <div className="flex items-baseline justify-between">
-          <p className="text-[17px] font-bold">Total</p>
-          <p className="text-[30px] font-extrabold tracking-[-0.03em]">{formatPesoCents(s.total)}</p>
-        </div>
-        {/* Scanner sweep, parked mid-receipt (no loop). */}
-        <div className="pointer-events-none absolute inset-x-0 top-[56%]">
-          <div className="h-16 -translate-y-full bg-linear-to-t from-accent/25 to-transparent" />
-          <div className="h-[2px] bg-accent shadow-[0_0_10px_var(--accent)]" />
+        </List>
+        <div className="flex items-center justify-between gap-3">
+          <span className={buttonClass("soft", "sm")}>{s.another}</span>
+          <span className={buttonClass("primary", "sm")}>{s.action}</span>
         </div>
       </Row>
-      <Action>{s.action}</Action>
     </>
   );
 }
+
+// A stand-in for the receiver's uploaded QR: a 21×21 grid with the three finder squares and hashed modules.
+const QR = (() => {
+  const n = 21;
+  const finder = (x: number, y: number) => {
+    const d = Math.max(Math.abs(x - 3), Math.abs(y - 3));
+    return d === 3 || d <= 1;
+  };
+  let d = "";
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const corner = (x < 7 || x > 13) && (y < 7 || y > 13) && !(x > 13 && y > 13);
+      const on = corner ? finder(x % 14 < 7 ? x : x - 14, y % 14 < 7 ? y : y - 14) : (x * 7 + y * 13 + x * y * 3) % 5 < 2;
+      if (on) d += `M${x} ${y}h1v1h-1z`;
+    }
+  return d;
+})();
 
 function Settle() {
   const s = screens.settle;
   return (
     <>
-      <Header back={s.back} title={s.title} />
-      <Row className="mb-4 text-[15px] leading-snug text-muted-foreground">{s.note}</Row>
-      <div className="flex flex-col gap-3">
-        {s.transfers.map((t) => (
-          <Row key={t.from + t.to} className={`${card} min-h-[92px] py-4`}>
-            <div className="flex items-center gap-1.5">
-              <Avatar name={t.from} size={42} />
-              <Arrow />
-              <Avatar name={t.to} size={42} />
-            </div>
-            <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">
-              {t.from} → {t.to}
-            </p>
-            <p className={`text-[16px] font-bold ${t.to === "You" ? "text-success" : t.from === "You" ? "text-accent" : ""}`}>
-              {t.to === "You" ? signed(t.amount) : t.from === "You" ? signed(-t.amount) : formatPeso(t.amount)}
-            </p>
-          </Row>
-        ))}
-      </div>
-      <Row className={`${card} mt-5 min-h-16 justify-between py-3`}>
-        <div className="min-w-0">
-          <p className="text-[13px] text-muted-foreground">{s.payTitle} · {s.numberLabel}</p>
-          <p className="text-[16px] font-bold">{s.number}</p>
-        </div>
-        <span className="rounded-xl bg-screen px-3.5 py-2 text-[13px] font-semibold">{s.copy}</span>
+      <Row>
+        <Back>{s.back}</Back>
+        <p className="mt-1 text-2xl font-extrabold tracking-tight">{s.title}</p>
+        <p className="text-sm text-muted-foreground">{s.group}</p>
       </Row>
-      <Action>{s.action}</Action>
+      <Row>
+        <Tint tone="success">
+          <p className="text-3xl font-extrabold tracking-tight text-success">{s.headline}</p>
+        </Tint>
+      </Row>
+      <Row>
+        <SectionTitle>{s.yourTitle}</SectionTitle>
+        <div className="py-2">
+          <div className="flex min-h-14 items-center gap-3">
+            <Avatar name="Andeng" />
+            <span className="min-w-0 flex-1 truncate font-semibold">{s.pay}</span>
+            <span className="shrink-0 font-semibold">{money(s.amount)}</span>
+            <ChevronDown aria-hidden className="size-4 shrink-0 rotate-180 text-muted-foreground" />
+          </div>
+          <div className="flex flex-col gap-3 pt-2 pb-1">
+            <svg viewBox="-1 -1 23 23" aria-hidden className="size-28 self-center rounded-2xl border border-border bg-white p-1.5 text-[#2a1f17]">
+              <path d={QR} fill="currentColor" />
+            </svg>
+            <CopyRow label={s.numberLabel} value={s.number} copy={s.copy} />
+            <CopyRow label={s.sendLabel} value={money(s.amount)} copy={s.copy} />
+            <p className={small}>{s.instruction}</p>
+          </div>
+        </div>
+      </Row>
+      <Row className="mt-auto flex flex-col gap-2">
+        <p className={small}>{s.paidNote}</p>
+        <span className={buttonClass("primary", "md", "self-end")}>{s.action}</span>
+      </Row>
     </>
   );
 }
 
+const CopyRow = ({ label, value, copy }: { label: string; value: string; copy: string }) => (
+  <div className="flex min-h-11 items-center justify-between gap-3">
+    <div className="min-w-0">
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="truncate font-semibold">{value}</p>
+    </div>
+    <span className={buttonClass("soft", "sm")}>{copy}</span>
+  </div>
+);
+
 function Utang() {
   const s = screens.utang;
+  const tiles = [
+    { label: s.owedLabel, text: `+${money(s.owed)}`, tint: "bg-success-soft", tone: "text-success" },
+    { label: s.oweLabel, text: `−${money(s.owe)}`, tint: "bg-accent-soft", tone: "text-accent" },
+  ];
   return (
     <>
-      <Header back={s.back} title={s.title} />
-      <Segmented options={s.tabs} active={0} />
-      <div className="mt-4 flex flex-col gap-3">
-        {s.rows.map((r) => (
-          <Row key={r.name} className={`${card} min-h-[88px]`}>
-            <Avatar name={r.name} size={46} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[16px] font-semibold">{r.name}</p>
-              <p className="truncate text-[13px] text-muted-foreground">{r.group}</p>
-            </div>
-            <div className="text-right">
-              <p className="text-[16px] font-bold text-success">{signed(r.amount)}</p>
-              <p className="text-[13px] text-muted-foreground">{r.days} days</p>
-            </div>
-          </Row>
+      <Row>
+        <Header title={s.title} sub={s.lede} />
+      </Row>
+      <Row className="grid grid-cols-2 gap-3">
+        {tiles.map((t) => (
+          <div key={t.label} className={`rounded-[20px] p-4 ${t.tint}`}>
+            <p className="text-sm text-muted-foreground">{t.label}</p>
+            <p className={`mt-1 text-xl font-extrabold tracking-tight ${t.tone}`}>{t.text}</p>
+          </div>
         ))}
-      </div>
-      <Row className="mt-5 rounded-3xl rounded-bl-lg bg-accent/10 p-5 text-[16px] leading-snug">{s.reminder}</Row>
-      <Action>{s.action}</Action>
+      </Row>
+      <Row>
+        <div className="grid grid-cols-2 gap-2">
+          {s.tabs.map((t, i) => (
+            <span
+              key={t}
+              className={`flex min-h-11 items-center justify-center rounded-xl px-2 text-[13px] ${i === 0 ? "neu-indicator font-semibold text-accent" : "text-muted-foreground"}`}
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+        <List className="mt-3">
+          {s.rows.map((r, i) => (
+            <li key={r.name}>
+              <div className="flex min-h-14 items-center gap-3 py-2">
+                <Avatar name={r.name} size="sm" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{r.name}</span>
+                  <span className="block truncate text-sm text-muted-foreground">{r.group}</span>
+                </span>
+                <span className="shrink-0 text-right">
+                  <BalanceAmount cents={cents(r.amount)} label={s.owesYou} />
+                </span>
+              </div>
+              <div className="flex flex-col gap-3 pb-3 pl-12">
+                <div className="flex gap-2">
+                  <span className={buttonClass("primary", "sm")}>{s.remind}</span>
+                  <span className={buttonClass("soft", "sm")}>{s.schedule}</span>
+                </div>
+                {i === 0 ? <p className={small}>{s.copied}</p> : null}
+              </div>
+            </li>
+          ))}
+        </List>
+      </Row>
     </>
   );
 }
 
 const VIEWS = [Overview, Add, Scan, Settle, Utang];
+const NAV_ICONS = [UsersRound, HandCoins, UserRound];
+const NAV_ACTIVE = [0, 0, 0, 0, 1];
 
-/** Status bar, one live screen (plus the exiting one), home indicator. Plain DOM so text stays crisp at any tilt. */
+/** The app's floating tab bar (app-nav.tsx), `bg-panel` with the active tab on an accent-soft pill. */
+function Nav({ active }: { active: number }) {
+  return (
+    <div className="absolute inset-x-3 bottom-[22px] z-10 rounded-[24px] border border-border bg-panel p-1.5 shadow-[0_6px_20px_var(--shade)]">
+      <ul className="flex gap-1">
+        {screens.nav.map((label, i) => {
+          const Icon = NAV_ICONS[i];
+          return (
+            <li
+              key={label}
+              className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-semibold ${i === active ? "bg-accent-soft text-accent" : "text-muted-foreground"}`}
+            >
+              <Icon aria-hidden className="size-5" />
+              {label}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** Status bar, one live screen (plus the exiting one), tab bar, home indicator. Plain DOM so text stays crisp at any tilt. */
 export function PhoneScreens({ stop }: { stop: number }) {
   // One variant set for everyone: MotionConfig reducedMotion="user" drops the x travel (SSR-safe, unlike branching here).
   const View = VIEWS[stop];
   return (
-    <div className="absolute inset-0 bg-screen text-foreground">
+    <div className="absolute inset-0 bg-background text-foreground">
       <div className="absolute inset-x-0 top-0 z-10 flex h-[54px] items-center justify-between px-9 pt-1 text-[15px] font-bold">
         <span>9:41</span>
         <span className="flex items-center gap-1.5">
@@ -298,11 +413,12 @@ export function PhoneScreens({ stop }: { stop: number }) {
           initial="hidden"
           animate="show"
           exit="exit"
-          className="absolute inset-0 flex flex-col px-5 pt-[60px] pb-[34px]"
+          className="absolute inset-0 flex flex-col gap-4 px-4 pt-[54px] pb-[80px]"
         >
           <View />
         </motion.div>
       </AnimatePresence>
+      <Nav active={NAV_ACTIVE[stop]} />
       <div className="absolute bottom-2 left-1/2 z-10 h-[5px] w-[134px] -translate-x-1/2 rounded-full bg-foreground" />
     </div>
   );
