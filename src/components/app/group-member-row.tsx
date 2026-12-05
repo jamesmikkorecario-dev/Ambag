@@ -62,7 +62,6 @@ export function GroupMemberRow({
           <GroupConfirmAction
             label={copy.remove}
             ariaLabel={copy.removeLabel(member.display_name)}
-            variant="danger"
             prompt={copy.removeConfirm(member.display_name)}
             confirmLabel={copy.removeConfirmAction}
             action={() => removeMember(groupId, member.id)}

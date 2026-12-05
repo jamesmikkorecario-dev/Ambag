@@ -38,8 +38,6 @@ export default async function ProfilePage() {
         <h2 id="account-heading" className={heading}>
           {copy.accountTitle}
         </h2>
-        <p className="text-sm font-semibold">{copy.emailLabel}</p>
-        <p className="mb-4 text-muted-foreground">{user.email}</p>
         <ProfileForm displayName={data?.display_name ?? ""} />
       </Card>
 

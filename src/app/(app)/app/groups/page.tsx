@@ -1,12 +1,12 @@
 import { ChevronRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BalanceTiles } from "@/components/app/balance-tiles";
 import { BalanceAmount } from "@/components/app/group-balance";
 import { Mascot } from "@/components/brand/mascot";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { groups as copy } from "@/lib/app-content";
-import { formatCentavos } from "@/lib/money/format";
 import { requireUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: `${copy.title} · Ambag` };
@@ -56,16 +56,7 @@ export default async function GroupsPage() {
         </section>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-[20px] bg-success-soft p-4 sm:p-5">
-              <p className="text-xl font-extrabold tracking-tight text-success sm:text-2xl">{owed ? `+${formatCentavos(owed)}` : formatCentavos(0)}</p>
-              <p className="text-sm text-foreground">{copy.balance.owed}</p>
-            </div>
-            <div className="rounded-[20px] bg-accent-soft p-4 sm:p-5">
-              <p className="text-xl font-extrabold tracking-tight text-accent sm:text-2xl">{owe ? `−${formatCentavos(owe)}` : formatCentavos(0)}</p>
-              <p className="text-sm text-foreground">{copy.balance.owe}</p>
-            </div>
-          </div>
+          <BalanceTiles owed={owed} owe={owe} owedLabel={copy.balance.owedTotal} oweLabel={copy.balance.oweTotal} />
           <ul aria-label={copy.title} className="divide-y divide-border overflow-hidden rounded-[24px] border border-border bg-panel">
             {rows.map((g) => (
               <li key={g.id}>

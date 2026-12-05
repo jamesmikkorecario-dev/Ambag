@@ -66,7 +66,7 @@ export const groups = {
   newGroup: "New group",
   greeting: (name: string) => `Kumusta, ${name}`,
   listLede: "Here is where you stand across your groups.",
-  balance: { owed: "you get back", owe: "you owe", even: "settled up" },
+  balance: { owed: "you get back", owe: "you owe", even: "settled up", owedTotal: "You get back", oweTotal: "You owe" },
   form: {
     title: "New group",
     nameLabel: "Group name",
@@ -205,7 +205,6 @@ export const reminder = {
 
 export const profile = {
   title: "Profile",
-  emailLabel: "Email",
   nameLabel: "Display name",
   nameHint: "Friends see this in groups.",
   nameInvalid: "Enter a name between 1 and 60 characters.",
