@@ -1,4 +1,4 @@
-import { Mascot } from "@/components/brand/mascot";
+import { SplitScene } from "@/components/brand/split-scene";
 import { ButtonLink } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
 import { start } from "@/lib/content";
@@ -22,17 +22,8 @@ export function Start() {
             </ButtonLink>
           </div>
         </Section>
-        {/* Walks a loop in the free space (globals.css `walk-*`): x and y run as two sine-like eases a quarter cycle
-            apart, which traces an ellipse; it shrinks toward the back and turns to face the way it walks. */}
-        <div aria-hidden className="pointer-events-none absolute right-16 bottom-10 hidden [--walk-h:44px] [--walk-w:150px] lg:block xl:right-24 xl:[--walk-w:300px]">
-          <div className="walk-x">
-            <div className="walk-y">
-              <div className="walk-face">
-                <Mascot pose="idle" walk size={240} className="size-[200px] xl:size-[240px]" />
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* Decorative vignette in the free space beside the text; lg and up only, the CTAs are the point on phones. */}
+        <SplitScene className="pointer-events-none absolute top-1/2 right-8 hidden w-[360px] -translate-y-1/2 lg:block xl:right-12 xl:w-[490px]" />
       </div>
     </div>
   );

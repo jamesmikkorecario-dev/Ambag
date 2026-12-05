@@ -277,14 +277,3 @@ html.lenis, html.lenis body { height: auto; }
  * breakpoint (placeholder only: `auto` keeps the real height once rendered). Never on a section with popups or a fixed overlay (paint containment clips them).
  */
 .cv { content-visibility: auto; contain-intrinsic-block-size: auto var(--cv-h); }
-
-/* Start section mascot walking a loop (src/components/sections/start.tsx). Separate elements per axis so the eases
-   combine into an ellipse; individual `translate`/`scale` properties, so nothing fights over `transform`. */
-@media (prefers-reduced-motion: no-preference) {
-  .walk-x { animation: walk-x 5s ease-in-out infinite alternate; }
-  .walk-y { animation: walk-y 5s ease-in-out -2.5s infinite alternate; }
-  .walk-face { animation: walk-face 10s step-end infinite; }
-}
-@keyframes walk-x { from { translate: calc(var(--walk-w) * -1) 0; } to { translate: 0 0; } }
-@keyframes walk-y { from { translate: 0 0; scale: 1; } to { translate: 0 calc(var(--walk-h) * -1); scale: 0.82; } }
-@keyframes walk-face { 0% { scale: 1 1; } 50% { scale: -1 1; } }

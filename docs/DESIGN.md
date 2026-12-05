@@ -117,7 +117,7 @@ Rules (each is enforced in review):
 10. Exits are subtler than entrances: shorter travel, fade + 4px blur.
 11. No animation on page load except the hero's one-time entrance.
 12. Reduced motion: movement becomes a fade; the phone holds the hero pose and crossfades screens; `--press-scale` becomes 1.
-13. Loops are rare. The mascot's ambient loops (bob, blink, wave, coin drop, z's) are the only looping animations. Everything else plays once or follows state.
+13. Loops are rare. The mascot's ambient loops (bob, blink, wave, coin drop, z's) and the Start section's split-the-bill scene are the only looping animations. Everything else plays once or follows state.
 
 Scroll story: native scroll drives `progress` (0..1) from `useStory()`. The phone reads it through MotionValues: `useTransform` maps progress to the pose between stops, and `useSpring` smooths the result with a short settle. Scroll-scrubbed motion follows the finger, so it has no duration. Nothing re-renders React per frame.
 
@@ -205,11 +205,12 @@ Personality: warm, helpful, and never judgy about debt. Baryada nudges; it never
 
 | Pose | Where it appears |
 |---|---|
-| `wave` | Hero below the chips on phones only (the phone fills that role from sm up). Start splitting section (lg and up), sign-in card, join page. |
+| `wave` | Hero below the chips on phones only (the phone fills that role from sm up). Sign-in card, join page. |
 | `coin` | Utang copy column (lg and up). |
 | `sleepy` | Utang empty state for "You owe". |
 | `idle` | Utang empty state when nothing is owed to you. Footer (static). |
 | `cheer` | Pricing aside, settle-up empty state. |
+| `idle` + `cheer` (scene) | Start splitting section (lg and up): `SplitScene` (`src/components/brand/split-scene.tsx`). |
 
 Rules:
 - Always decorative on the page: no `title`, hidden from assistive tech (`aria-hidden`).
@@ -217,6 +218,21 @@ Rules:
 - Sized about 240–260px in copy columns, centred in the free space beside the text.
 - Ambient loops are transform and opacity only, and run only under `prefers-reduced-motion: no-preference`.
 - Pass `animated={false}` for a static mascot.
+
+### Split-the-bill scene
+
+`SplitScene` is the one authored mascot moment: in the Start splitting card (lg and up, right side, about 300px of Baryada at xl) Baryada stands behind a low wooden table and splits a ₱960 receipt. One 8 s loop on a single clock, pure SVG + CSS keyframes, only `transform` and `opacity` move:
+
+| Time | Beat |
+|---|---|
+| 0–1 s | Receipt rests, Baryada blinks and bobs. |
+| 1–1.7 s | Dashed cut lines wipe down the two seams. |
+| 1.9–2.7 s | Slips slide apart and tilt; ₱960 becomes ₱320 on each. |
+| 2.7–4.8 s | A gold coin pops from each slip, arcs over his head and drops into the slot (behind the rim); a small squash on each landing. |
+| 4.9–6.9 s | Swaps to `cheer` (arms up, sparkles) with two hops. |
+| 7–7.7 s | Slips slide back together and the receipt resets. |
+
+Rules: decorative and `aria-hidden`; the heading carries the meaning. Runs only while on screen and the tab is visible (`useLive`, shared with `Mascot`). Under reduced motion it holds one frame: the three ₱320 slips apart and Baryada cheering. Hidden below lg: on phones the card is just the heading and the two buttons, so there is nothing to crowd. Paper is a fixed warm off-white in both themes; the table uses accent tints of the page background. The mascot layer is clipped at the table's back edge, so the table hides his feet.
 
 ## 12. App mode
 

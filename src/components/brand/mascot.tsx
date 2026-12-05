@@ -12,8 +12,6 @@ type Props = {
   title?: string;
   /** Ambient loops (bob, blink, wave, coin drop, z's). Always off under prefers-reduced-motion. */
   animated?: boolean;
-  /** Walk cycle: feet step and the body waddles (replaces the bob). The caller moves the mascot; this only animates the legs. */
-  walk?: boolean;
   className?: string;
 };
 
@@ -32,8 +30,6 @@ const CSS = `
   .am-anim .am-coin { animation: am-coin 2.4s ease-in-out infinite; }
   .am-anim .am-z { transform-box: fill-box; transform-origin: center; animation: am-z 3s ease-out var(--delay, 0s) infinite backwards; }
   .am-anim .am-spark { transform-box: fill-box; transform-origin: center; animation: am-spark 1.8s ease-in-out var(--delay, 0s) infinite; }
-  .am-anim.am-walk .am-bob { transform-box: view-box; transform-origin: 100px 180px; animation: am-waddle 0.7s ease-in-out infinite; }
-  .am-anim.am-walk .am-foot { transform-box: fill-box; transform-origin: center; animation: am-step 0.7s ease-in-out var(--delay, 0s) infinite; }
 }
 @keyframes am-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @keyframes am-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
@@ -47,12 +43,6 @@ const CSS = `
 }
 @keyframes am-z { 0% { transform: translate(0, 2px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(5px, -9px); opacity: 0; } }
 @keyframes am-spark { 0%, 100% { transform: scale(0.6); opacity: 0.4; } 50% { transform: scale(1.1); opacity: 1; } }
-@keyframes am-waddle {
-  0%, 100% { transform: rotate(-4deg); }
-  25%, 75% { transform: translateY(-4px); }
-  50% { transform: rotate(4deg); }
-}
-@keyframes am-step { 0%, 50%, 100% { transform: translateY(0); } 25% { transform: translateY(-7px); } }
 `;
 
 const stroke = { fill: "none", stroke: INK, strokeWidth: 4.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -78,20 +68,26 @@ const Zed = ({ x, y, s, delay }: { x: number; y: number; s: number; delay: strin
   </g>
 );
 
-export function Mascot({ pose = "idle", size = 160, title, animated = true, walk = false, className }: Props) {
-  const id = useId().replace(/\W/g, "");
-  const ref = useRef<SVGSVGElement>(null);
+/** True while `ref`'s element is on screen and the tab is visible, so looping animations run only when seen. */
+export function useLive<T extends Element>(enabled: boolean) {
+  const ref = useRef<T>(null);
   const [live, setLive] = useState(false);
   useEffect(() => {
     const el = ref.current;
-    if (!animated || !el) return;
+    if (!enabled || !el) return;
     let visible = false;
     const sync = () => setLive(visible && !document.hidden);
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { rootMargin: "100px" });
     io.observe(el);
     document.addEventListener("visibilitychange", sync);
     return () => { io.disconnect(); document.removeEventListener("visibilitychange", sync); };
-  }, [animated]);
+  }, [enabled]);
+  return [ref, live] as const;
+}
+
+export function Mascot({ pose = "idle", size = 160, title, animated = true, className }: Props) {
+  const id = useId().replace(/\W/g, "");
+  const [ref, live] = useLive<SVGSVGElement>(animated);
   const a11y = title ? { role: "img" as const } : { "aria-hidden": true as const };
   const happy = pose === "coin" || pose === "cheer";
   const raised = pose === "cheer";
@@ -103,7 +99,7 @@ export function Mascot({ pose = "idle", size = 160, title, animated = true, walk
       viewBox="0 0 200 200"
       width={size}
       height={size}
-      className={`${animated && live ? "am-anim " : ""}${walk ? "am-walk " : ""}${className ?? ""}`}
+      className={`${animated && live ? "am-anim " : ""}${className ?? ""}`}
       style={{ contain: "paint" }}
       focusable="false"
       {...a11y}
@@ -142,8 +138,8 @@ export function Mascot({ pose = "idle", size = 160, title, animated = true, walk
             <Arm x={170} y={128} rot={-18} />
           </>
         )}
-        <ellipse className="am-foot" cx={74} cy={172} rx={16} ry={10} fill="var(--accent-solid-to)" />
-        <ellipse className="am-foot" cx={126} cy={172} rx={16} ry={10} fill="var(--accent-solid-to)" style={{ "--delay": "-0.35s" } as CSSProperties} />
+        <ellipse cx={74} cy={172} rx={16} ry={10} fill="var(--accent-solid-to)" />
+        <ellipse cx={126} cy={172} rx={16} ry={10} fill="var(--accent-solid-to)" />
 
         {pose === "coin" && (
           <g className="am-coin">
