@@ -20,8 +20,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const configured = supabaseEnv();
   return (
     <div className={`flex min-h-dvh flex-col ${configured ? "lg:flex-row lg:gap-2 lg:p-3" : ""}`}>
-      {/* One theme toggle in the DOM (a second one broke hydration of the offline page). On lg the bar leaves the flow and the toggle floats over the bottom of the nav rail, which has its own logo. */}
-      <header data-app-chrome className={`flex items-center justify-between px-4 pt-[env(safe-area-inset-top)] sm:px-6 ${configured ? "lg:fixed lg:bottom-7 lg:left-7 lg:z-30 lg:p-0" : ""}`}>
+      {/* One theme toggle in the DOM (a second one broke hydration of the offline page). On lg the bar leaves the flow and the
+          toggle floats beside the rail's logo: rail inset 12px + padding 16px, logo row 48px tall, rail 240px wide, toggle 44px. */}
+      <header data-app-chrome className={`flex items-center justify-between px-4 pt-[env(safe-area-inset-top)] sm:px-6 ${configured ? "lg:fixed lg:top-[30px] lg:left-[192px] lg:z-30 lg:p-0" : ""}`}>
         <Link href="/app/groups" aria-label="Ambag" className={`inline-flex min-h-14 items-center ${configured ? "lg:hidden" : ""}`}>
           <Logo size={28} />
         </Link>
