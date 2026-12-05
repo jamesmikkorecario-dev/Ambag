@@ -5,6 +5,7 @@ import { signOut } from "@/app/(app)/app/actions";
 import { Button } from "@/components/ui/button";
 import { profile } from "@/lib/app-content";
 import { createClient } from "@/lib/supabase/client";
+import { listQueued } from "@/lib/offline/outbox";
 
 const SW = "/sw.js";
 // Keep in step with public/sw.js (PAGES) and src/lib/offline/outbox.ts (DB, STORE, NOTICE_KEY).
@@ -28,24 +29,6 @@ function clearOutbox() {
         resolve();
       };
       tx.onerror = tx.onabort = () => reject(tx.error);
-    };
-  });
-}
-
-/** How many unsynced expenses this device holds (0 when the store can't be read). */
-function countOutbox() {
-  return new Promise<number>((resolve) => {
-    const req = indexedDB.open(OUTBOX_DB, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(OUTBOX_STORE, { keyPath: "id" });
-    req.onerror = () => resolve(0);
-    req.onsuccess = () => {
-      const db = req.result;
-      const count = db.transaction(OUTBOX_STORE).objectStore(OUTBOX_STORE).count();
-      count.onsuccess = () => {
-        db.close();
-        resolve(count.result);
-      };
-      count.onerror = () => resolve(0);
     };
   });
 }
@@ -82,7 +65,7 @@ export function SignOutForm({ label }: { label: string }) {
       await signOut();
     });
   async function ask() {
-    const n = await countOutbox();
+    const n = await listQueued().then((q) => q.length, () => 0);
     if (n > 0) setUnsynced(n);
     else go();
   }
