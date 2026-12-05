@@ -16,9 +16,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh">
       <AuthHeader />
-      <main className="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-3 pb-6 sm:px-6 lg:min-h-0 lg:grid-cols-2 lg:gap-8 lg:px-8 lg:pb-3">
+      <main className="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-3 pb-6 sm:px-6 lg:min-h-0 lg:grid-cols-2 lg:items-center lg:gap-8 lg:px-8 lg:py-6">
         <div className="mx-auto flex w-full max-w-md flex-col justify-center py-4 lg:py-0">{children}</div>
-        <aside className="flex flex-col justify-center gap-5 rounded-[28px] border border-border bg-panel p-6 sm:p-8 lg:order-first lg:min-h-0 lg:gap-6 lg:rounded-[32px] lg:p-10">
+        <aside className="flex flex-col justify-center gap-5 rounded-[28px] border border-border bg-panel p-6 sm:p-8 lg:order-first lg:max-h-full lg:gap-6 lg:rounded-[32px] lg:p-10">
           <Mascot pose="wave" size={96} className="max-lg:hidden" />
           <p className="max-w-[16ch] text-3xl font-extrabold tracking-[-0.035em] text-balance lg:text-4xl">
             {hero.titleParts[0]}
