@@ -1,6 +1,6 @@
 import { StoryPhone } from "@/components/phone/story-phone";
 import { SectionHeading } from "@/components/ui/section";
-import { chapters, site, storyHeading } from "@/lib/content";
+import { chapters, storyHeading } from "@/lib/content";
 import { StoryProvider } from "@/lib/story";
 import { StoryChapter } from "./story-chapter";
 import { StoryHero } from "./story-hero";
@@ -17,7 +17,6 @@ export function Story() {
       >
         <div className="neu-inset relative h-(--story-canvas-h) overflow-hidden rounded-3xl lg:h-auto lg:min-h-0 lg:flex-1 lg:rounded-[40px] [@media(max-height:500px)]:h-auto [@media(max-height:500px)]:min-h-0 [@media(max-height:500px)]:flex-1">
           <StoryPhone />
-          <p className="absolute bottom-2.5 left-4 z-10 text-xs text-muted-foreground">{site.sampleData}</p>
         </div>
         <StoryRail />
       </div>

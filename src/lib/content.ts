@@ -15,7 +15,6 @@ export const site = {
   tagline: "Group expense splitter for barkadas and org events",
   trademark: "GCash and Maya are trademarks of their owners. Ambag doesn't hold or move money.",
   /** Caption under the phone: its names and amounts are made up. */
-  sampleData: "Sample data",
 };
 
 /** Brand mascot: a clay alkansya. Name = barya (coins) + barkada. Decorative art uses aria-hidden; `label` is for the rare meaningful use. */

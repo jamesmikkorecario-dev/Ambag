@@ -9,7 +9,7 @@ import { reveal } from "@/lib/motion";
 
 export function SiteFooter() {
   return (
-    <footer className="cv [--cv-h:421px] sm:[--cv-h:435px] md:[--cv-h:280px] lg:[--cv-h:205px] mx-auto max-w-6xl px-3 pt-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
+    <footer className="cv [--cv-h:549px] sm:[--cv-h:513px] md:[--cv-h:409px] lg:[--cv-h:345px] mx-auto max-w-6xl px-3 pt-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
       <div className="neu-raised flex flex-col gap-6 rounded-[1.75rem] p-5 sm:p-8">
         <motion.div {...reveal()} className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <a href="#" className="flex min-h-11 items-center gap-2.5 text-lg font-extrabold tracking-tight">
@@ -28,12 +28,12 @@ export function SiteFooter() {
             </ul>
           </nav>
         </motion.div>
-        <motion.div {...reveal(1)} className="flex flex-col gap-4 border-t border-dashed border-border pt-6 md:flex-row md:items-center md:justify-between md:gap-6">
-          <div className="flex items-center gap-4">
+        <motion.div {...reveal(1)} className="flex flex-col items-center gap-4 border-t border-dashed border-border pt-6">
+          <div className="flex items-center justify-center gap-4">
             <Mascot pose="idle" size={48} animated={false} className="shrink-0" />
             <p className="max-w-[65ch] text-sm text-muted-foreground">{footer.note}</p>
           </div>
-          <ul className="flex shrink-0 flex-wrap items-center gap-x-1 gap-y-1 text-[13px] text-muted-foreground">
+          <ul className="flex flex-wrap items-center justify-center gap-x-1 gap-y-1 text-[13px] text-muted-foreground">
             {footer.legal.map((l) => (
               <li key={l.label}>
                 <a href={l.href} className="flex min-h-11 items-center rounded-lg px-2 font-medium hover:text-accent">
