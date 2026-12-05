@@ -22,7 +22,17 @@ export function Start() {
             </ButtonLink>
           </div>
         </Section>
-        <Mascot pose="wave" size={240} className="pointer-events-none absolute right-16 bottom-10 hidden size-[200px] lg:block xl:right-24 xl:size-[240px]" />
+        {/* Walks a loop in the free space (globals.css `walk-*`): x and y run as two sine-like eases a quarter cycle
+            apart, which traces an ellipse; it shrinks toward the back and turns to face the way it walks. */}
+        <div aria-hidden className="pointer-events-none absolute right-16 bottom-10 hidden [--walk-h:44px] [--walk-w:150px] lg:block xl:right-24 xl:[--walk-w:300px]">
+          <div className="walk-x">
+            <div className="walk-y">
+              <div className="walk-face">
+                <Mascot pose="idle" walk size={240} className="size-[200px] xl:size-[240px]" />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
