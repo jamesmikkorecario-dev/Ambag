@@ -1,6 +1,6 @@
 # Ambag — DESIGN.md
 
-Design system for the Ambag landing page mockup, written in the [getdesign.md](https://getdesign.md/) DESIGN.md format so humans and AI agents build from the same reference. Tokens live in `src/app/globals.css` (CSS) and `src/lib/motion.ts` (motion). Copy lives in `src/lib/content.ts`.
+Design system for Ambag (landing page and app), written in the [getdesign.md](https://getdesign.md/) DESIGN.md format so humans and AI agents build from the same reference. Tokens live in `src/app/globals.css` (CSS) and `src/lib/motion.ts` (motion). Copy lives in `src/lib/content.ts`.
 
 ## 1. Visual theme
 
@@ -84,7 +84,7 @@ Primitives in `src/components/ui/`:
 - `SlidingIndicator`: motion `layoutId` pill (`neu-indicator`) rendered inside the selected item. Items that share an `id` slide the pill between them with `spring`.
 
 Patterns:
-- **Main button same spot.** "Get early access" sits top-right in the sticky header on every screen; in forms the primary action is bottom-right on every step, "Back" bottom-left.
+- **Main button same spot.** "Open Ambag" sits top-right in the sticky header on every screen; in forms the primary action is bottom-right on every step, "Back" bottom-left.
 - **Errors explain the fix.** Validate on submit, keep the submit button enabled, focus the first invalid field.
 - **Selected states** are inset + check icon/`aria-current`/`aria-selected`, with an accent colour or weight. Selection slides between items with `SlidingIndicator` instead of jumping.
 - **Separate destructive actions** below a dashed divider, `danger` text, with a confirm step naming the amount.
@@ -205,11 +205,11 @@ Personality: warm, helpful, and never judgy about debt. Baryada nudges; it never
 
 | Pose | Where it appears |
 |---|---|
-| `wave` | Hero below the chips on phones only (the phone fills that role from sm up). Early access copy column (lg and up). |
+| `wave` | Hero below the chips on phones only (the phone fills that role from sm up). Start splitting section (lg and up), sign-in card, join page. |
 | `coin` | Utang copy column (lg and up). |
 | `sleepy` | Utang empty state for "You owe". |
 | `idle` | Utang empty state when nothing is owed to you. Footer (static). |
-| `cheer` | Early access success. |
+| `cheer` | Pricing aside, settle-up empty state. |
 
 Rules:
 - Always decorative on the page: no `title`, hidden from assistive tech (`aria-hidden`).

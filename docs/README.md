@@ -1,8 +1,8 @@
-# Ambag: landing page mockup
+# Ambag
 
-Ambag is a fictional group expense splitter for Filipino barkadas and org events. It handles GCash and Maya settle-ups, receipt scanning, and an "utang tracker" with gentle reminders. This repository is a design mockup of its single landing page (`/`), with a pinned 3D phone that walks through the product as you scroll.
+Ambag is a group expense splitter for Filipino barkadas and org events. It handles GCash and Maya settle-ups, receipt scanning, and an "utang tracker" with gentle reminders. This repository holds the landing page (`/`), with a pinned 3D phone that walks through the product as you scroll, and the app itself (`/app`, see `docs/APP_PLAN.md` and `docs/HOSTED.md`).
 
-Disclaimer: Ambag is fictional. All names, amounts, receipts, and quotes are mock data. GCash and Maya appear as plain text only. There are no real logos, no backend, no accounts, and nothing is stored in the browser (no `localStorage`, no cookies, no network calls from the forms).
+The landing page's demo data (Baguio trip, Migs, Rica, Andeng) is sample data, labelled as such. GCash and Maya appear as plain text only; Ambag shows the receiver's QR and number and never moves money.
 
 ## Stack
 
@@ -184,9 +184,8 @@ Run `npm run test:e2e`. To run one spec, pass its path, for example `npx playwri
 
 ## Known limitations
 
-- Mockup only. No backend, no accounts, no real payments or GCash/Maya integration.
-- The early-access form and the utang forgive flow are visual. Nothing is sent or saved.
-- Demo data is fixed in `content.ts`.
+- No GCash/Maya integration: settle-up shows the receiver's QR and number, and the receiver confirms the payment.
+- Landing demo data is fixed in `content.ts`.
 - The phone needs CSS 3D transforms (`preserve-3d`). Without them it should render flat; the page still works.
 - The phone is drawn in code, not from a model, so its look is approximate.
 - Tests run in Chromium only (desktop and Pixel 7 emulation). Safari and Firefox are not covered.
