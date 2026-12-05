@@ -173,3 +173,109 @@ export function SplitScene({ className = "" }: { className?: string }) {
     </div>
   );
 }
+
+/**
+ * Phones and tablets (below lg): Baryada peeks in from the card's right edge holding a ₱960 receipt, cuts it into three
+ * ₱320 slips that fan out to the left, cheers, and ducks back out. One 7 s loop on one clock (percentages of 7 s):
+ *   0–10 slides in · 10–27 holds the receipt · 27–34 cut lines draw · 36–47 slips fan out, ₱960 becomes ₱320 ·
+ *   58–82 cheer (slips drift off and fade) · 84–94 ducks out · 94–100 offscreen reset.
+ * The markup is the reduced-motion frame (slips fanned, Baryada smiling). Same live/reduced-motion rules as SplitScene.
+ * Layout: the scene is flush with the card's right edge (the card clips him); the mascot box overhangs that edge.
+ */
+const PW = 240;
+const PH = 132;
+const MASCOT = { x: 156, size: 132 }; // 156 + 132 overhangs the 240 edge: about 64% of his box shows
+const HAND = { x: 158, y: 65 }; // where the reaching arm ends; the slips fan about this point
+const REC = { x: 102, w: 62, h: 25, y: 27.5 }; // receipt = three slips stacked, centred on the hand
+const FAN = [
+  { r: 32, tx: -20, ty: REC.h, bars: [22, 14] },
+  { r: -3, tx: -30, ty: 0, bars: [26] },
+  { r: -32, tx: -20, ty: -REC.h, bars: [18, 24] },
+];
+
+const PEEK_CSS = `
+.pk-each, .pk-cut { transform-box: fill-box; }
+.pk-slip { transform-origin: ${HAND.x}px ${HAND.y}px; transform: rotate(var(--r)) translate(var(--tx), var(--ty)); }
+.pk-cheer, .pk-total, .pk-cut { opacity: 0; }
+.pk-each { transform-origin: center; }
+.pk-cut { transform-origin: 0 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .pk-live .pk-slide { animation: pk-slide 7s var(--ease-out) infinite; }
+  .pk-live .pk-hop { animation: pk-hop 7s var(--ease-out) infinite; }
+  .pk-live .pk-hold { animation: pk-hold 7s step-end infinite; }
+  .pk-live .pk-cheer { animation: pk-cheer 7s step-end infinite; }
+  .pk-live .pk-slip { animation: pk-slip 7s var(--ease-out) infinite; }
+  .pk-live .pk-total { animation: pk-total 7s var(--ease-out) infinite; }
+  .pk-live .pk-each { animation: pk-each 7s var(--ease-out) infinite; }
+  .pk-live .pk-cut { animation: pk-cut 7s var(--ease-out) infinite; }
+}
+@keyframes pk-slide {
+  0% { transform: translateX(64%); }
+  10%, 84% { transform: none; animation-timing-function: ease-in; }
+  94%, 100% { transform: translateX(64%); }
+}
+@keyframes pk-hop {
+  0%, 58%, 76%, 100% { transform: none; }
+  64% { transform: translateY(-5%); animation-timing-function: ease-in; }
+  67%, 71% { transform: none; }
+  73% { transform: translateY(-3%); animation-timing-function: ease-in; }
+}
+@keyframes pk-hold { 0%, 100% { opacity: 1; } 57.5% { opacity: 0; } 94% { opacity: 1; } }
+@keyframes pk-cheer { 0%, 100% { opacity: 0; } 57.5% { opacity: 1; } 94% { opacity: 0; } }
+@keyframes pk-slip {
+  0%, 36% { transform: none; opacity: 1; }
+  42% { transform: rotate(calc(var(--r) * 1.15)) translate(var(--tx), var(--ty)); }
+  47% { transform: rotate(var(--r)) translate(var(--tx), var(--ty)); }
+  53% { transform: rotate(calc(var(--r) * 0.94)) translate(var(--tx), var(--ty)); }
+  58% { transform: rotate(var(--r)) translate(var(--tx), var(--ty)); opacity: 1; }
+  80%, 94% { transform: rotate(var(--r)) translate(calc(var(--tx) - 16px), var(--ty)); opacity: 0; }
+  94.01%, 100% { transform: none; opacity: 1; }
+}
+@keyframes pk-total { 0%, 36% { opacity: 1; } 40%, 94% { opacity: 0; } 94.01%, 100% { opacity: 1; } }
+@keyframes pk-each {
+  0%, 37%, 94%, 100% { opacity: 0; transform: scale(0.7); }
+  43%, 93.9% { opacity: 1; transform: none; }
+}
+@keyframes pk-cut {
+  0%, 26% { opacity: 1; transform: scaleX(0); }
+  32% { opacity: 1; transform: none; }
+  34% { opacity: 1; }
+  38%, 100% { opacity: 0; transform: none; }
+}
+`;
+
+const PEEK_FONT = { font: "800 12.5px var(--font-sans)" };
+
+export function SplitPeek({ className = "" }: { className?: string }) {
+  const [ref, live] = useLive<HTMLDivElement>(true);
+  return (
+    <div ref={ref} aria-hidden className={`${live ? "pk-live " : ""}overflow-hidden ${className}`} style={{ aspectRatio: `${PW} / ${PH}` }}>
+      <style>{PEEK_CSS}</style>
+      <div className="pk-slide absolute inset-0">
+        <div className="pk-hop absolute" style={{ left: pct(MASCOT.x, PW), top: 0, width: pct(MASCOT.size, PW), aspectRatio: "1" }}>
+          <Mascot pose="hold" size={MASCOT.size} animated={false} className="pk-hold absolute inset-0 size-full" />
+          <Mascot pose="cheer" size={MASCOT.size} className="pk-cheer absolute inset-0 size-full" />
+        </div>
+        <svg viewBox={`0 0 ${PW} ${PH}`} className="absolute inset-0 size-full" focusable="false">
+          {FAN.map(({ r, tx, ty, bars }, i) => {
+            const y = REC.y + i * REC.h;
+            return (
+              <g key={i} className="pk-slip" style={vars({ "--r": `${r}deg`, "--tx": `${tx}px`, "--ty": `${ty}px` })}>
+                <rect x={REC.x} y={y + 1.5} width={REC.w} height={REC.h} rx={3} fill="var(--shade)" />
+                <rect x={REC.x} y={y} width={REC.w} height={REC.h} rx={3} fill={PAPER} />
+                <rect x={REC.x + 7} y={y + 5} width={bars[0]} height={2.5} rx={1.25} fill={BAR} />
+                {bars[1] && <rect className="pk-total" x={REC.x + 7} y={y + 11} width={bars[1]} height={2.5} rx={1.25} fill={BAR} />}
+                {i === 1 && <text className="pk-total" x={REC.x + 28} y={y + 20} textAnchor="middle" style={{ font: "800 13px var(--font-sans)" }} fill={INK}>₱960</text>}
+                <text className="pk-each" x={REC.x + 28} y={y + 20} textAnchor="middle" style={PEEK_FONT} fill={INK}>₱320</text>
+              </g>
+            );
+          })}
+          <g className="pk-cut" stroke={CUT} strokeWidth={1.5} strokeDasharray="3.5 3" strokeLinecap="round">
+            {[1, 2].map((n) => <line key={n} x1={REC.x + 3} y1={REC.y + n * REC.h} x2={REC.x + REC.w - 6} y2={REC.y + n * REC.h} />)}
+          </g>
+          <circle className="pk-hold" cx={HAND.x} cy={HAND.y} r={7.5} fill="var(--accent-solid-to)" />
+        </svg>
+      </div>
+    </div>
+  );
+}

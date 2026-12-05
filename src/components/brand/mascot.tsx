@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 
-export type MascotPose = "idle" | "wave" | "coin" | "sleepy" | "cheer";
+export type MascotPose = "idle" | "wave" | "coin" | "sleepy" | "cheer" | "hold";
 
 type Props = {
   pose?: MascotPose;
@@ -89,7 +89,7 @@ export function Mascot({ pose = "idle", size = 160, title, animated = true, clas
   const id = useId().replace(/\W/g, "");
   const [ref, live] = useLive<SVGSVGElement>(animated);
   const a11y = title ? { role: "img" as const } : { "aria-hidden": true as const };
-  const happy = pose === "coin" || pose === "cheer";
+  const happy = pose === "coin" || pose === "cheer" || pose === "hold";
   const raised = pose === "cheer";
 
   return (
@@ -122,7 +122,12 @@ export function Mascot({ pose = "idle", size = 160, title, animated = true, clas
 
       <g className="am-bob">
         {/* arms and feet sit behind the body */}
-        {pose === "wave" ? (
+        {pose === "hold" ? (
+          <>
+            <Arm x={24} y={104} rot={-72} />
+            <Arm x={170} y={128} rot={-18} />
+          </>
+        ) : pose === "wave" ? (
           <>
             <Arm x={30} y={128} rot={18} />
             <Arm x={176} y={86.5} rot={28} wave />
@@ -185,7 +190,7 @@ export function Mascot({ pose = "idle", size = 160, title, animated = true, clas
                 <path d="M92 136q8-6 16 0q-8 6-16 0Z" fill={CHEEK} />
               </>
             ) : (
-              <path d={pose === "coin" ? "M86 126q14 14 28 0" : "M91 127q9 7 18 0"} {...stroke} />
+              <path d={pose === "coin" || pose === "hold" ? "M86 126q14 14 28 0" : "M91 127q9 7 18 0"} {...stroke} />
             )}
           </>
         )}

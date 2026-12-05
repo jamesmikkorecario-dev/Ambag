@@ -211,6 +211,7 @@ Personality: warm, helpful, and never judgy about debt. Baryada nudges; it never
 | `idle` | Utang empty state when nothing is owed to you. Footer (static). |
 | `cheer` | Pricing aside, settle-up empty state. |
 | `idle` + `cheer` (scene) | Start splitting section (lg and up): `SplitScene` (`src/components/brand/split-scene.tsx`). |
+| `hold` + `cheer` (peek) | Start splitting section (below lg): `SplitPeek`, same file. `hold` reaches the left arm out, smiling; he is the only pose with the arm out. |
 
 Rules:
 - Always decorative on the page: no `title`, hidden from assistive tech (`aria-hidden`).
@@ -232,7 +233,22 @@ Rules:
 | 4.9–6.9 s | Swaps to `cheer` (arms up, sparkles) with two hops. |
 | 7–7.7 s | Slips slide back together and the receipt resets. |
 
-Rules: decorative and `aria-hidden`; the heading carries the meaning. Runs only while on screen and the tab is visible (`useLive`, shared with `Mascot`). Under reduced motion it holds one frame: the three ₱320 slips apart and Baryada cheering. Hidden below lg: on phones the card is just the heading and the two buttons, so there is nothing to crowd. Paper is a fixed warm off-white in both themes; the table uses accent tints of the page background. The mascot layer is clipped at the table's back edge, so the table hides his feet.
+Rules: decorative and `aria-hidden`; the heading carries the meaning. Runs only while on screen and the tab is visible (`useLive`, shared with `Mascot`). Under reduced motion it holds one frame: the three ₱320 slips apart and Baryada cheering. Hidden below lg (`SplitPeek` takes over there). Paper is a fixed warm off-white in both themes; the table uses accent tints of the page background. The mascot layer is clipped at the table's back edge, so the table hides his feet.
+
+#### Mobile peek (below lg)
+
+`SplitPeek` is the phone and tablet version: the table scene needs more width than a phone has. Baryada peeks in from the card's right edge (the card's rounded box clips him, about 64% of his box shows), one arm reaching left, holding a ₱960 receipt (three stacked slips). One 7 s loop on a single clock, pure SVG + CSS, only `transform` and `opacity` move:
+
+| Time | Beat |
+|---|---|
+| 0–0.7 s | Slides in from the right edge with the receipt. |
+| 0.7–1.9 s | Holds it, smiling. |
+| 1.9–2.4 s | Dashed cut lines draw across the two seams. |
+| 2.5–3.3 s | Slips fan out to the left about his hand (a small overshoot); ₱960 becomes ₱320. |
+| 4.1–5.7 s | Swaps to `cheer` (arms up, sparkles) with two small hops; the slips drift off and fade. |
+| 5.9–6.6 s | Ducks back out to the right. The receipt resets while he is out of sight (6.6–7 s). |
+
+Placement: a strip at the bottom of the card, flush with its right edge (`right-0`), 240px wide (280px from md). Below 768px the card gets extra bottom padding (`!pb-36`) so the strip sits under the stacked buttons and never touches the heading, body or buttons. From md the buttons sit in one row and the scene sits beside them with the normal padding. Under reduced motion it holds one frame: him peeking, smiling, the three ₱320 slips fanned out.
 
 ## 12. App mode
 
