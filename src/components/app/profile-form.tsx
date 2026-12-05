@@ -23,13 +23,13 @@ export function ProfileForm({ displayName }: { displayName: string }) {
         autoComplete="name"
         error={state.invalid ? profile.nameInvalid : undefined}
       />
-      <div className="flex items-center justify-end gap-4">
+      <div className="flex items-center gap-3">
+        <Button type="submit" size="sm" disabled={pending}>
+          {pending ? profile.saving : profile.save}
+        </Button>
         <p role="status" className={`text-sm ${state.error ? "text-danger" : "text-muted-foreground"}`}>
           {state.error ? profile.saveError : state.saved ? profile.saved : null}
         </p>
-        <Button type="submit" disabled={pending}>
-          {pending ? profile.saving : profile.save}
-        </Button>
       </div>
     </form>
   );

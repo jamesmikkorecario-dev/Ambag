@@ -88,7 +88,8 @@ test("utang: owed to you, remind, schedule; the debtor sees what they owe", asyn
 
   await page.goto("/app/utang");
   await expect(page.getByRole("heading", { level: 1, name: utang.title })).toBeVisible();
-  await expect(page.getByText(utang.totals(formatCentavos(124000), formatCentavos(0)))).toBeVisible();
+  await expect(page.getByText(`+${formatCentavos(124000)}`).first()).toBeVisible();
+  await expect(page.getByText(`−${formatCentavos(0)}`)).toBeVisible();
   const migsRow = row(page, "Migs");
   await expect(migsRow).toContainText(groupName);
   await expect(migsRow).toContainText(`+${amount}`);
@@ -178,8 +179,18 @@ test("profile: payment numbers, QR upload, push toggle", async ({ page, context 
   await page.reload();
   // The page now streams behind a loading skeleton; setting a file before hydration would skip the onChange handler.
   await page.waitForLoadState("networkidle");
-  await expect(gcash).toHaveValue("09171234567");
-  await expect(maya).toHaveValue("09181234567");
+  // Saved numbers come back as the national part PhoneField shows.
+  await expect(gcash).toHaveValue("917 123 4567");
+  await expect(maya).toHaveValue("918 123 4567");
+
+  // Both are optional: cleared fields save and stay empty.
+  await gcash.fill("");
+  await maya.fill("");
+  await page.getByRole("button", { name: profile.payment.save }).click();
+  await expect(page.getByText(profile.payment.saved)).toBeVisible();
+  await page.reload();
+  await expect(gcash).toHaveValue("");
+  await expect(maya).toHaveValue("");
 
   // QR: wrong type is refused, a PNG is stored, previewed, then removed.
   const file = page.locator('input[type="file"]');

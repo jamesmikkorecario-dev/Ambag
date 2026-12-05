@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Card } from "@/components/ui/card";
 import { UtangList, type UtangRow } from "@/components/app/utang-list";
 import { utang as copy } from "@/lib/app-content";
 import { formatCentavos } from "@/lib/money/format";
@@ -45,7 +44,7 @@ export default async function UtangPage() {
   } catch {
     return (
       <>
-        <h1 className="mb-4 text-2xl font-bold tracking-[-0.02em]">{copy.title}</h1>
+        <h1 className="mb-4 text-2xl font-extrabold tracking-tight">{copy.title}</h1>
         <p role="alert" className="text-danger">
           {copy.loadError}
         </p>
@@ -56,12 +55,19 @@ export default async function UtangPage() {
   const byAmount = (a: UtangRow, b: UtangRow) => b.amount - a.amount;
 
   return (
-    <>
-      <h1 className="mb-4 text-2xl font-bold tracking-[-0.02em]">{copy.title}</h1>
-      <Card className="mb-5 p-5 sm:p-6">
-        <p className="font-semibold">{copy.totals(total(owed), total(owe))}</p>
-      </Card>
+    <div className="space-y-6">
+      <h1 className="text-2xl font-extrabold tracking-tight">{copy.title}</h1>
+      <div className="grid grid-cols-2 gap-3 max-[360px]:grid-cols-1">
+        <div className="rounded-[20px] bg-success-soft p-4 sm:p-5">
+          <p className="text-sm text-muted-foreground">{copy.friendsOweYou}</p>
+          <p className="mt-1 text-2xl font-extrabold tracking-tight text-success">+{total(owed)}</p>
+        </div>
+        <div className="rounded-[20px] bg-accent-soft p-4 sm:p-5">
+          <p className="text-sm text-muted-foreground">{copy.youOweTotal}</p>
+          <p className="mt-1 text-2xl font-extrabold tracking-tight text-accent">−{total(owe)}</p>
+        </div>
+      </div>
       <UtangList owed={owed.sort(byAmount)} owe={owe.sort(byAmount)} />
-    </>
+    </div>
   );
 }

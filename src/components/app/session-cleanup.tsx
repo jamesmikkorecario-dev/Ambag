@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { signOut } from "@/app/(app)/app/actions";
 import { Button } from "@/components/ui/button";
+import { profile } from "@/lib/app-content";
 import { createClient } from "@/lib/supabase/client";
 
 const SW = "/sw.js";
@@ -31,6 +32,24 @@ function clearOutbox() {
   });
 }
 
+/** How many unsynced expenses this device holds (0 when the store can't be read). */
+function countOutbox() {
+  return new Promise<number>((resolve) => {
+    const req = indexedDB.open(OUTBOX_DB, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(OUTBOX_STORE, { keyPath: "id" });
+    req.onerror = () => resolve(0);
+    req.onsuccess = () => {
+      const db = req.result;
+      const count = db.transaction(OUTBOX_STORE).objectStore(OUTBOX_STORE).count();
+      count.onsuccess = () => {
+        db.close();
+        resolve(count.result);
+      };
+      count.onerror = () => resolve(0);
+    };
+  });
+}
+
 async function unsubscribePush(deleteRow: boolean) {
   const sub = await (await navigator.serviceWorker?.getRegistration(SW))?.pushManager.getSubscription();
   if (!sub) return;
@@ -53,20 +72,36 @@ export async function clearDeviceData({ outbox }: { outbox: boolean }) {
   await Promise.allSettled(steps.map((step) => step()));
 }
 
-/** Sign out button: wipe this device's copy of the account first, then end the session on the server. */
+/** Sign out: wipe this device's copy of the account, then end the session. Queued expenses are deleted too, so those need a confirmation. */
 export function SignOutForm({ label }: { label: string }) {
-  return (
-    <form
-      action={async () => {
-        await clearDeviceData({ outbox: true });
-        await signOut();
-      }}
-      className="mt-10 border-t border-dashed border-border pt-6"
-    >
-      <Button type="submit" variant="soft">
-        {label}
-      </Button>
-    </form>
+  const [unsynced, setUnsynced] = useState(0);
+  const [pending, start] = useTransition();
+  const go = () =>
+    start(async () => {
+      await clearDeviceData({ outbox: true });
+      await signOut();
+    });
+  async function ask() {
+    const n = await countOutbox();
+    if (n > 0) setUnsynced(n);
+    else go();
+  }
+  return unsynced > 0 ? (
+    <div role="alert" className="flex flex-col gap-3 rounded-[20px] bg-accent-soft p-4">
+      <p className="font-semibold">{profile.signOutUnsynced(unsynced)}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="danger" size="sm" disabled={pending} onClick={go}>
+          {profile.signOutAnyway}
+        </Button>
+        <Button variant="soft" size="sm" disabled={pending} onClick={() => setUnsynced(0)}>
+          {profile.cancel}
+        </Button>
+      </div>
+    </div>
+  ) : (
+    <Button variant="soft" disabled={pending} onClick={ask}>
+      {label}
+    </Button>
   );
 }
 
