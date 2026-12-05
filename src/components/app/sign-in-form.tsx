@@ -3,9 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { z } from "zod";
-import { Mascot } from "@/components/brand/mascot";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { signIn as copy } from "@/lib/app-content";
 import { createClient } from "@/lib/supabase/client";
@@ -107,12 +105,11 @@ export function SignInForm({ next, startInSignUp, linkFailed, emailLinks, google
 
   if (sentTo) {
     return (
-      <div role="status" className="neu-inset flex flex-col items-center gap-2 rounded-2xl px-6 py-10 text-center">
-        <Mascot pose="wave" size={96} />
-        <h2 className="text-xl font-bold tracking-[-0.02em]">{copy.sentTitle}</h2>
+      <div role="status" className="flex flex-col gap-2">
+        <h1 className="text-2xl font-extrabold tracking-tight">{copy.sentTitle}</h1>
         <p className="max-w-[40ch] text-muted-foreground">{copy.sentBody(sentTo)}</p>
         {process.env.NODE_ENV === "development" && <p className="text-sm text-muted-foreground">{copy.devTip}</p>}
-        <Button variant="soft" size="sm" className="mt-2" onClick={() => setSentTo(undefined)}>
+        <Button variant="soft" size="sm" className="mt-3 self-start" onClick={() => setSentTo(undefined)}>
           {copy.sentRetry}
         </Button>
       </div>
@@ -125,24 +122,23 @@ export function SignInForm({ next, startInSignUp, linkFailed, emailLinks, google
   const linkButton = "min-h-11 self-start text-sm font-semibold underline underline-offset-4 hover:text-accent";
 
   return (
-    <Card className="sm:p-8">
-      <Mascot pose="wave" size={72} />
-      <h1 className="mt-3 text-2xl font-extrabold tracking-tight">{title}</h1>
-      <p className="mt-2 mb-6 max-w-[46ch] text-muted-foreground">{lede}</p>
+    <div>
+      <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
+      <p className="mt-2 mb-4 max-w-[46ch] text-muted-foreground">{lede}</p>
       {google && mode !== "link" && (
         <>
           <Button type="button" variant="soft" disabled={busy || !hydrated} onClick={withGoogle} className="w-full">
             <GoogleMark />
             {copy.google}
           </Button>
-          <p aria-hidden className="my-5 flex items-center gap-3 text-sm text-muted-foreground">
+          <p aria-hidden className="my-3 flex items-center gap-3 text-sm text-muted-foreground">
             <span className="h-px flex-1 bg-border" />
             {copy.or}
             <span className="h-px flex-1 bg-border" />
           </p>
         </>
       )}
-      <form ref={form} method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <form ref={form} method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
         {errors.form && (
           <p role="alert" className="text-sm text-danger">
             {errors.form}
@@ -159,14 +155,14 @@ export function SignInForm({ next, startInSignUp, linkFailed, emailLinks, google
             maxLength={72}
             autoComplete={mode === "signup" ? "new-password" : "current-password"}
             label={copy.passwordLabel}
-            hint={mode === "signup" ? copy.passwordHint : undefined}
+            hint={mode === "signup" && !errors.password ? copy.passwordHint : undefined}
             error={errors.password}
           />
         )}
         <Button type="submit" disabled={busy || !hydrated} className="self-end">
           {submit}
         </Button>
-        <div className="mt-2 flex flex-col gap-1 border-t border-dashed border-border pt-4">
+        <div className="mt-1 flex flex-col gap-0.5 border-t border-dashed border-border pt-2">
           {mode !== "link" && (
             <button type="button" className={linkButton} onClick={() => switchTo(mode === "signin" ? "signup" : "signin")}>
               {mode === "signin" ? copy.toSignUp : copy.toSignIn}
@@ -179,7 +175,7 @@ export function SignInForm({ next, startInSignUp, linkFailed, emailLinks, google
           )}
         </div>
       </form>
-    </Card>
+    </div>
   );
 }
 

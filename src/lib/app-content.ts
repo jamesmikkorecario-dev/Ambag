@@ -54,6 +54,12 @@ export const signIn = {
   devTip: "Local dev: open the mail at http://127.0.0.1:54324.",
   error: "Something went wrong. Check your connection and try again.",
   linkError: "That link is expired or was already used. Request a new one.",
+  /** Brand panel beside the form; one line per thing the app really does. */
+  reasons: [
+    "Split four ways: equal, shares, items or exact amounts.",
+    "Settle by GCash or Maya with the receiver’s QR and number.",
+    "Track utang and send friendly reminders.",
+  ] as const,
 };
 
 export const groups = {
