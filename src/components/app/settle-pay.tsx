@@ -118,7 +118,8 @@ function PayForm({ groupId, fromId, toId, toName, toGuest, amount }: { groupId: 
           accept={Object.keys(PROOF_EXT).join(",")}
           aria-invalid={fileError ? true : undefined}
           aria-describedby={proof.describedBy}
-          className={`${inputClass} mt-2 py-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-transparent file:px-1 file:font-semibold file:text-accent`}
+          // Native file inputs ignore flex centring; a single 3rem line box centres the button and the file name on every engine.
+          className={`${inputClass} mt-2 h-12 py-0 text-sm leading-[3rem] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-transparent file:px-1 file:font-semibold file:text-accent`}
         />
         <FieldMessages errorId={proof.errorId} error={fileError} hintId={proof.hintId} hint={copy.proofHint} />
       </div>
