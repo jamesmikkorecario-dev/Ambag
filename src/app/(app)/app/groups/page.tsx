@@ -2,11 +2,10 @@ import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BalanceTiles } from "@/components/app/balance-tiles";
-import { BalanceAmount } from "@/components/app/group-balance";
+import { GroupSearch } from "@/components/app/group-search";
 import { InstallCard } from "@/components/app/install-card";
 import { PageHeader } from "@/components/app/page-header";
 import { Mascot } from "@/components/brand/mascot";
-import { Avatar } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { groups as copy } from "@/lib/app-content";
@@ -55,26 +54,7 @@ export default async function GroupsPage() {
           </Link>
         </section>
       ) : (
-        <>
-          <BalanceTiles owed={owed} owe={owe} owedLabel={copy.balance.owedTotal} oweLabel={copy.balance.oweTotal} />
-          {/* Each group is its own pressable card: raised at rest, sinks when pressed (DESIGN §4 neu-pressable). */}
-          <ul aria-label={copy.title} className="flex flex-col gap-3">
-            {rows.map((g) => (
-              <li key={g.id}>
-                <Link href={`/app/groups/${g.id}`} className="neu-pressable flex min-h-[72px] items-center gap-3 rounded-[20px] px-4 py-3">
-                  <Avatar name={g.name} size="sm" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{g.name}</span>
-                    <span className="block truncate text-sm text-muted-foreground">{copy.kind[g.kind]}</span>
-                  </span>
-                  <span className="shrink-0 text-right">
-                    <BalanceAmount cents={g.balance} label={copy.balance[g.balance > 0 ? "owed" : g.balance < 0 ? "owe" : "even"]} />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
+        <GroupSearch rows={rows} tiles={<BalanceTiles owed={owed} owe={owe} owedLabel={copy.balance.owedTotal} oweLabel={copy.balance.oweTotal} />} />
       )}
     </div>
   );

@@ -86,6 +86,15 @@ export const groups = {
   },
 };
 
+/** Search field on the groups list. */
+export const groupSearch = {
+  label: "Search groups",
+  placeholder: "Search groups",
+  clear: "Clear search",
+  count: (n: number) => `${n} ${n === 1 ? "group" : "groups"}`,
+  none: (q: string) => `No groups match “${q}”.`,
+};
+
 /** Group home. Amount strings come from formatCentavos. */
 export const group = {
   back: "All groups",

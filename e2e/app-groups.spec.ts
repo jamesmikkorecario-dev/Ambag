@@ -1,7 +1,8 @@
 import { analyzeAxe } from "./axe";
 import type { Page } from "@playwright/test";
 import { expect, prepare, test } from "./fixtures";
-import { deleteGroup, group, groups, invite, join, members, signIn } from "../src/lib/app-content";
+import { createClient } from "@supabase/supabase-js";
+import { deleteGroup, group, groupSearch, groups, invite, join, members, signIn } from "../src/lib/app-content";
 
 // Needs local Supabase (`npx supabase start`) with Mailpit on :54324, and the app built with its env vars.
 test.skip(process.env.SUPABASE_E2E !== "1", "set SUPABASE_E2E=1 with local Supabase running");
@@ -9,6 +10,8 @@ test.skip(process.env.SUPABASE_E2E !== "1", "set SUPABASE_E2E=1 with local Supab
 test.setTimeout(90_000);
 
 const MAILPIT = "http://127.0.0.1:54324/api/v1";
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
+const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
 
 async function latestLink(email: string) {
   for (let i = 0; i < 20; i++) {
@@ -161,4 +164,45 @@ test("deleting a group that is not settled up shows why", async ({ page }) => {
   await expect(page.getByRole("alert").filter({ hasText: deleteGroup.errors.balance_not_settled })).toBeVisible();
   await page.goto("/app/groups");
   await expect(page.getByRole("link", { name: /Baguio trip/ })).toBeVisible();
+test("search appears from six groups, filters ignoring case and accents, Escape clears", async ({ page }, info) => {
+  const stamp = `${Date.now()}-${info.project.name}-${info.parallelIndex}`;
+  const email = `e2e-search-${stamp}@example.com`;
+  const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+  expect((await sb.auth.signUp({ email, password: "password123" })).error).toBeNull();
+  const add = async (names: string[]) => {
+    const { error } = await sb.from("groups").insert(names.map((name) => ({ name })));
+    expect(error).toBeNull();
+  };
+  const field = page.getByRole("searchbox", { name: groupSearch.label });
+  const items = page.getByRole("list", { name: groups.title }).getByRole("listitem");
+
+  await add(["Café Club", "Baguio", "Tagaytay", "Boracay", "Siargao"]);
+  await page.goto("/sign-in");
+  await signInHere(page, email);
+  await expect(page).toHaveURL(/\/app\/groups$/);
+  await expect(items).toHaveCount(5);
+  await expect(field).toHaveCount(0);
+
+  await add(["Zambales Org"]);
+  await page.goto("/app/groups");
+  await expect(items).toHaveCount(6);
+  await expect(field).toBeVisible();
+
+  await field.fill("CAFE");
+  await expect(items).toHaveCount(1);
+  await expect(items.first()).toContainText("Café Club");
+  await expect(page.getByRole("status").filter({ hasText: groupSearch.count(1) })).toHaveCount(1);
+
+  await field.fill("xyz");
+  await expect(page.getByText(groupSearch.none("xyz"))).toBeVisible();
+  await expect(items).toHaveCount(0);
+
+  await field.press("Escape");
+  await expect(field).toHaveValue("");
+  await expect(items).toHaveCount(6);
+
+  await field.fill("baguio");
+  await page.getByRole("button", { name: groupSearch.clear }).click();
+  await expect(field).toHaveValue("");
+  await expect(items).toHaveCount(6);
 });
