@@ -1,33 +1,50 @@
 # Ambag
 
-Ambag is a group expense splitter for Filipino barkadas and student orgs: split bills four ways, scan receipts, settle up by GCash or Maya (QR and number, Ambag never moves money), and track utang with reminders. The landing page (`/`) walks through the app with a CSS 3D phone that follows scroll; the app lives at `/app` on Supabase. Free while in beta.
+Ambag is a live group expense splitter for Filipino barkadas and PUP student orgs. Split a bill, scan the receipt on your phone, and settle up through GCash or Maya by scanning the receiver's QR Ph code. Ambag never moves money.
 
-The brand is the Ambag logo and Baryada, the clay alkansya mascot. Live site: https://ambag-ph.vercel.app
+Live: https://ambag-ph.vercel.app (landing page at `/`, the app at `/app`). Free while in beta.
 
 ![Desktop landing page](test-results/screens/1440x900.png)
 
 The screenshot is written by `npm run test:e2e`. Run the suite once before expecting the file to exist.
 
+## What it does
+
+- **Groups** for a barkada or an org, with invite links, a QR code, and guest members who have no account.
+- **Roles:** owner, treasurer, officer, member.
+- **Expenses** split four ways: equal, shares, items, or exact amounts. More than one person can pay.
+- **Receipt scan** on the phone (Tesseract.js). Ambag warns you when the photo does not look like a receipt.
+- **Settle up** with the fewest transfers. The payer sees the receiver's QR Ph code and number, the receiver confirms the payment, and a proof photo is optional.
+- **Forgive** an utang when you decide not to collect it.
+- **Utang tracker** with one-tap reminders and scheduled push reminders.
+- **Org tools:** budgets, dues, and expense approvals.
+- **Export:** CSV, and a printable report.
+- **Offline:** add and edit expenses without a connection. Installable as a PWA (on iPhone, Add to Home Screen).
+- **Group search**, delete a settled group, light and dark mode.
+
 ## Quick start
 
-Requires Node.js 20.9 or later.
+Requires Node.js 20.9 or later, and Docker for the local database.
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000
+npx supabase start    # local Postgres, Auth and Storage (needs Docker)
+npm run dev           # http://localhost:3000
 ```
 
-## Scripts
+Create `.env.local` with the local Supabase URL and keys. The developer guide lists the variable names.
 
-- `npm run dev`: development server
-- `npm run build`: production build
-- `npm run lint`: ESLint
-- `npm run typecheck`: Next typegen and `tsc --noEmit`
-- `npm run test:e2e`: build, serve on port 3400, run Playwright (desktop and mobile)
+Checks:
 
-## Documentation
+```bash
+npm run check         # lint, typecheck and unit tests
+npm run test:e2e      # Playwright (desktop and mobile)
+```
 
-- [docs/README.md](docs/README.md): full project guide, architecture, testing, and how to change copy or add sections
-- [docs/DESIGN.md](docs/DESIGN.md): design system
-- [docs/AI_GUIDE.md](docs/AI_GUIDE.md): working with AI models and agents
-- [docs/CLAUDE.md](docs/CLAUDE.md): project rules for Claude Code
+## Tech
+
+Next.js 16 (App Router), React 19, Tailwind CSS 4, Supabase (Postgres with row-level security, Auth, Storage, Edge Functions, pg_cron), deployed on Vercel.
+
+## More
+
+See [docs/README.md](docs/README.md) for the project structure, local setup, scripts, testing, the security model, and known limitations. Other docs: [docs/HOSTED.md](docs/HOSTED.md) (the hosted backend), [docs/APP_PLAN.md](docs/APP_PLAN.md), [docs/DESIGN.md](docs/DESIGN.md), [docs/AI_GUIDE.md](docs/AI_GUIDE.md), [docs/CLAUDE.md](docs/CLAUDE.md).

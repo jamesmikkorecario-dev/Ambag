@@ -1,191 +1,150 @@
-# Ambag
+# Ambag developer guide
 
-Ambag is a group expense splitter for Filipino barkadas and org events. It handles GCash and Maya settle-ups, receipt scanning, and an "utang tracker" with gentle reminders. This repository holds the landing page (`/`), with a pinned 3D phone that walks through the product as you scroll, and the app itself (`/app`, see `docs/APP_PLAN.md` and `docs/HOSTED.md`).
+Ambag is a live group expense splitter for Filipino barkadas and PUP student orgs. This repository holds the landing page (`/`) and the app (`/app`), on one Next.js app with Supabase as the backend. The live site is https://ambag-ph.vercel.app. The hosted backend is described in [HOSTED.md](HOSTED.md).
 
-The landing page's demo data (Baguio trip, Migs, Rica, Andeng) is sample data, labelled as such. GCash and Maya appear as plain text only; Ambag shows the receiver's QR and number and never moves money.
+Ambag shows the receiver's QR Ph code and number for settle-up. It never moves money, and GCash and Maya appear as plain text only.
 
 ## Stack
 
-- Next.js 16.4 (App Router), React 19.3, TypeScript
-- Tailwind CSS 4.3 with `@tailwindcss/turbopack`
-- `motion` 14 (import from `motion/react`) for animation
-- next-themes for light and dark mode
-- lucide-react for icons
-- Lenis 1.3.30 for smooth wheel scrolling and in-page anchors (`src/components/smooth-scroll.tsx`)
-- Playwright and @axe-core/playwright for end-to-end and accessibility tests
-- Fonts: Schibsted Grotesk, loaded through `next/font`
-
-## Getting started
-
-Requirements: Node.js 20.9 or later, npm.
-
-```bash
-npm install
-npm run dev          # http://localhost:3000
-```
-
-## Scripts
-
-| Command | What it does |
-|---|---|
-| `npm run dev` | Next.js dev server with hot reload. |
-| `npm run build` | Production build. |
-| `npm run start` | Serves the last production build. |
-| `npm run lint` | ESLint (`eslint-config-next`). |
-| `npm run typecheck` | `next typegen && tsc --noEmit`. |
-| `npm run test:e2e` | Builds, serves production on port 3400 (override with `PORT`), and runs Playwright. |
-
-`test:e2e` runs two projects: `desktop` (Desktop Chrome at 1440×900) and `mobile` (Pixel 7). Set `PLAYWRIGHT_BASE_URL` to test a deployed site; the local server is then not started. Responsive screenshots are written to `test-results/screens/`. Playwright traces go to `test-results/e2e/`.
+- Next.js 16 (App Router), React 19, TypeScript
+- Tailwind CSS 4 (`@tailwindcss/turbopack`)
+- Supabase: Postgres with row-level security, Auth, Storage, one Edge Function (`send-reminders`), and pg_cron
+- `@supabase/ssr` and `@supabase/supabase-js`
+- `motion` (import from `motion/react`) for animation, Lenis for smooth scroll on the landing page
+- tesseract.js for receipt OCR in the browser, jsqr for QR decoding, qrcode for drawing QR codes
+- zod for validation, next-themes for light and dark mode, lucide-react for icons
+- Vitest for unit tests, pgTAP for database tests, Playwright and @axe-core/playwright for end-to-end and accessibility tests
+- Deployed on Vercel (region `sin1`, see `vercel.json`)
 
 ## Project structure
 
 ```
 src/
   app/
-    layout.tsx              Root layout: fonts, metadata, ThemeProvider
-    page.tsx                Page composition (the only route)
-    globals.css             Design tokens, neumorphic utilities, base styles
-    icon.svg                Favicon
-    apple-icon.tsx          Apple touch icon
-    opengraph-image.tsx     Social share image (1200×630)
-    brand/                  Temporary brand approval sheet
+    (marketing)/            Landing page (/), /privacy, /terms
+    (auth)/sign-in/         Sign-in and sign-up
+    (app)/app/              The signed-in app
+      groups/               Group list, new group, group home
+        [id]/               Expenses, members, org tools, report, settle, export.csv
+      join/[token]/         Invite links
+      utang/                Owed to you and you owe, across groups
+      offline/              Offline status
+      profile/              Name, payment details, push reminders
+    auth/confirm/route.ts   Auth callback
+    manifest.ts, sitemap.ts, robots.ts, not-found.tsx, opengraph-image.tsx, apple-icon.tsx
+    layout.tsx, globals.css
   components/
-    theme-provider.tsx      next-themes wrapper
-    smooth-scroll.tsx       Lenis smooth scroll, anchors, useScrollLock
-    brand/
-      logo.tsx              LogoMark and Logo lockup
-      mascot.tsx            Baryada mascot, five poses
-    ui/                     Primitives: button.tsx, field.tsx, segmented.tsx, select.tsx, phone-field.tsx, sliding-indicator.tsx
-    sections/               One file per page section
-      site-header.tsx       Sticky header, nav, menu, theme toggle, CTA
-      story.tsx             Hero + four scroll chapters + progress rail
-      story-*.tsx           Story helpers (added as needed)
-      org-features.tsx      Feature cards with detail dialogs
-      utang-tracker.tsx     Owed/owing tabs, reminders, forgive flow
-      early-access.tsx      Two-step waitlist form
-      site-footer.tsx       Footer links and note
-      reveal.ts             reveal(i): shared fade-up entrance
-    phone/                  CSS 3D phone with HTML screens, driven by scroll progress
-      StoryPhone            Client-side device, poses and screens
+    app/                    App UI: expense form and split, scan, settle, utang, org tools, install card
+    sections/, phone/       Landing page sections and the CSS 3D phone
+    brand/                  Logo, Baryada mascot
+    ui/                     Shared primitives
   lib/
-    content.ts              All copy, demo data, STOPS, formatPeso
-    motion.ts               Motion tokens (duration, easeOut, springs, exit)
-    story.tsx               StoryProvider and useStory (scroll progress)
-docs/
-  DESIGN.md                 Design system (tokens, components, motion, layout, 3D, brand)
-  README.md                 This file
-  AI_GUIDE.md               Working with AI models and agents
-  CLAUDE.md                 Project rules for Claude Code (imported by root CLAUDE.md)
+    money/                  Split, balance and transfer algorithms, formatting (integer centavos)
+    receipt/, receipt-ocr/  Receipt text parsing and the Tesseract wrapper
+    qrph.ts, qr-decode.ts, qr-image.ts   QR Ph payload checks, decoding, drawing
+    image-clean.ts, image-verify.ts      Image cleaning and type checks before upload
+    offline/                IndexedDB outbox and sync
+    reminder.ts, phone.ts, input-filter.ts
+    supabase/               Browser and server clients, generated types.ts
+    app-content*.ts         App copy; content.ts is landing copy
+supabase/
+  config.jsonc              Local stack config (project_id, ports)
+  migrations/               Schema, RLS, RPCs, storage, cron (applied in date order)
+  seed.sql                  Local demo users (not applied to production)
+  tests/                    pgTAP tests (*.test.sql)
+  functions/send-reminders/ Edge Function that sends web push reminders
 e2e/                        Playwright specs
-playwright.config.ts
+docs/                       Project docs
 ```
 
-## Architecture
+## Local setup
 
-### Page composition
+1. Install Docker Desktop (or another Docker engine) and start it.
+2. Install dependencies, then start the local Supabase stack. The first run pulls the images and takes a while:
 
-`src/app/page.tsx` renders, in order:
+   ```bash
+   npm install
+   npx supabase start
+   ```
 
-1. `SiteHeader`, sticky, outside `<main>`
-2. `<main>` containing `Story`, `OrgFeatures`, `UtangTracker`, `EarlyAccess`
-3. `SiteFooter`
+3. Copy the API URL and keys that `npx supabase status` prints into `.env.local`. Use these variable names (values come from your local stack, never commit them):
 
-Each section lives in its own file and keeps its exported name. The section files are independent, so they can be changed in parallel.
+   | Variable | Purpose |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | Local API URL, usually `http://127.0.0.1:54321` |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public (anon) key from `supabase status` |
+   | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Public half of a VAPID key pair, for push reminders |
+   | `NEXT_PUBLIC_EMAIL_LINK_SIGN_IN` | Optional, set to `1` to show email-link sign-in |
+   | `NEXT_PUBLIC_GOOGLE_SIGN_IN` | Optional, set to `1` to show the Google button (needs a Google provider configured locally) |
 
-### Scroll story and the phone
+   Without `NEXT_PUBLIC_SUPABASE_URL` and the publishable key, the app shows "App not configured" and the landing page still works.
 
-`StoryProvider` (`src/lib/story.tsx`) wraps the hero and the four chapters in a `<div data-story>`. It reads the page scroll (`useScroll`) and maps it onto anchors: stop 0 is the top of the story, and stop k is chapter k centred in the reading area (the viewport below the header, minus the sticky phone when it sits on top below `lg`). The result is a `progress` MotionValue from 0 to 1.
+4. Reset the database so migrations and the seed run:
 
-- Stops are `STOPS = ["overview", "add", "scan", "settle", "utang"]` (`src/lib/content.ts`). Stop `i` sits at progress `i / 4`; between stops progress interpolates linearly, so uneven block heights never misalign the phone.
-- Anchors are measured once and again whenever the story resizes (`ResizeObserver`).
-- `progress` is read through MotionValues (`useTransform`, `useSpring`) by the phone, so scrolling never re-renders React per frame.
-- `stop` is React state. It updates only when the nearest stop changes. The progress rail and the phone screen use it.
-- Below `lg`, `[data-chapter]` gets a `scroll-margin-top` (`--story-canvas-h` + `--story-rail-h` in `globals.css`) so anchors land below the sticky phone. Rail links go further: `StoryRail` centres the chapter on the reading line (`readingLine()` in `src/lib/story.tsx`), the same point that picks the active step, so a click and its highlight always agree. On lg each chapter is `--chapter-h` tall (half the free viewport, max 26rem), with end padding so the phone stays pinned while the last card is centred.
-- Header nav: "How it works" is active from `#how-it-works` through the end of the story (all chapters and gaps). Clicking a link activates it at once.
+   ```bash
+   npx supabase db reset
+   ```
 
-Data flow:
+5. Start the dev server:
 
-```
-native scroll
-  -> useScroll (inside StoryProvider) -> chapter anchors -> progress: MotionValue<number>
-       -> StoryPhone: useTransform -> useSpring -> phone pose (CSS transform, no React render)
-       -> stop (React state)
-            -> active screen (push transition), progress rail (aria-current="step")
-```
+   ```bash
+   npm run dev          # http://localhost:3000, app at /app
+   ```
 
-`StoryPhone` (`src/components/phone/`) is plain HTML and CSS: no WebGL, no canvas, no three.js. The device is a fixed 393×852 design canvas (iPhone 15 ratio) scaled to the stage by the `--phone-scale` CSS variable. Screens are HTML built from `screens` in `src/lib/content.ts`, so text stays crisp at any tilt. The phone root has `data-story-phone` and is `aria-hidden`, because the chapter text carries the same content. The sticky stage keeps the `data-story-canvas` attribute, which the scroll math measures. With reduced motion, the phone holds the hero pose and screens crossfade.
+Local seed users (local only; `supabase/seed.sql` does not run in production):
 
-### Smooth scroll and scroll lock
+- `ana@example.test`, password `password123`
+- `ben@example.test`, password `password123`
 
-`SmoothScroll` (`src/components/smooth-scroll.tsx`) wraps the page and runs Lenis 1.3.30 on the real window, so `useScroll` and story progress keep reading native `scrollY`. Smooth wheel scrolling is on for desktop only. Touch is native, and reduced motion starts no Lenis at all.
+Push reminders need the local cron setup. The reminder migration (`20261205000000_r2_reminders.sql`) explains it: store `project_url` and `service_role_key` as Vault secrets, and give the Edge Function its `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` and `APP_URL` values through `supabase/functions/.env` when serving it locally. The job does nothing until those secrets exist. Without them, everything else still works.
 
-- Anchors: one delegated click handler covers every in-page link. Lenis reads `scroll-padding-top` and `[data-chapter]` `scroll-margin-top`, so targets land where native anchors would. Do not add per-link scroll code, except the rail (see above), which uses `scrollToY()`.
-- Lock: `useScrollLock(locked)` stops Lenis and sets `overflow: hidden` on `<html>` with a stable scrollbar gutter, then restores the exact scroll position. The org dialog and mobile menu use it.
+## Scripts
 
-### Copy and data
-
-Every string on the page and all demo data live in `src/lib/content.ts`. Components import from it and never hardcode copy. The e2e tests assert on these exact strings, so a copy change touches `content.ts` and `e2e/` together.
-
-`formatPeso` and `formatPesoCents` (`en-PH`, PHP) format amounts. Use them for every peso value.
-
-### Styling and motion
-
-- `src/app/globals.css` defines semantic tokens (`--background`, `--foreground`, `--muted-foreground`, `--accent`, `--success`, `--danger`, `--border`, `--screen`, `--device`). They use `light-dark()`, so the device preference applies by default. A `.light` or `.dark` class on `<html>` overrides it. Components use the Tailwind names (`bg-background`, `text-accent`), never raw hex.
-- Neumorphic utilities: `neu-raised`, `neu-raised-sm`, `neu-inset`, `neu-pressable`, `neu-ghost`, `neu-item`, `neu-indicator`, and `btn-accent` (the primary fill, neumorphic with a pressed state).
-- Selection that moves between items (header nav, story rail, utang tabs, segmented options, select) uses `SlidingIndicator` (`src/components/ui/sliding-indicator.tsx`).
-- Motion tokens are mirrored in CSS (`--dur-fast/base/slow`, `--ease-out`, `--press-scale`) and in `src/lib/motion.ts` (`duration`, `easeOut`, `spring`, `softSpring`, `exit`).
-
-The full rules are in `docs/DESIGN.md`.
-
-## Design system
-
-[`docs/DESIGN.md`](DESIGN.md) is the reference: palette and contrast, typography, elevation, components, motion rules, responsive layout, and the 3D phone spec. Read it before changing any visual decision.
-
-## Accessibility and responsive guarantees
-
-Target: WCAG 2.2 AA in light and dark.
-
-- axe runs in the e2e suite on the page in both themes.
-- No horizontal scroll from 320px up, and on short landscape phones (844×390). The check is `document.documentElement.scrollWidth <= innerWidth`.
-- Touch targets are at least 44px.
-- Hover styles apply only inside `@media (hover: hover)`. Tailwind's `hover:` variant already does this.
-- Heights use `svh` and `dvh`, not `vh`.
-- `prefers-reduced-motion` turns movement into fades, holds the phone at the hero pose, and turns off Lenis smooth scroll.
-- Visible focus rings come from a global `:focus-visible` style.
-- Status is never shown by colour alone. Amounts pair colour with `+` or `−`, and feedback uses text.
-- Forced-colors mode (Windows high contrast) gets real 1px borders in place of shadows.
-- Form errors name the field, set `aria-invalid`, link through `aria-describedby`, and move focus to the first invalid field.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Next.js dev server with hot reload |
+| `npm run build` | Production build |
+| `npm run start` | Serves the last production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `next typegen` and `tsc --noEmit` |
+| `npm test` | Unit tests with Vitest (`vitest run`) |
+| `npm run test:db` | Database tests with pgTAP (`supabase test db`) |
+| `npm run test:e2e` | Builds, serves production on port 3400 (override with `PORT`), runs Playwright |
+| `npm run check` | Lint, typecheck and unit tests |
+| `npm run db:types` | Regenerates `src/lib/supabase/types.ts` from the local database |
 
 ## Testing
 
-Specs are in `e2e/` and run against a production build:
+- **Unit (Vitest):** `npm test`. Specs sit next to the code, for example `src/lib/money`, `src/lib/receipt/parse.test.ts`, `src/lib/qrph.test.ts`, `src/lib/offline/outbox.test.ts`.
+- **Database (pgTAP):** `npx supabase start`, then `npm run test:db`. Files in `supabase/tests/` cover RLS, members, forgiveness, delete-group, input limits, org tools, reminders and QR payloads.
+- **End-to-end (Playwright):** `npm run test:e2e`. It runs a production build and two projects: `desktop` (Desktop Chrome, 1440×900) and `mobile` (Pixel 7). Set `PLAYWRIGHT_BASE_URL` to test a deployed site; the local server is then not started.
+  - Landing specs (`landing`, `story`, `interactions`, `responsive`) need no backend. `responsive` writes screenshots to `test-results/screens/`.
+  - App specs (`app-*.spec.ts`) skip unless `SUPABASE_E2E=1` and local Supabase is running. Bash: `SUPABASE_E2E=1 npm run test:e2e`. PowerShell: `$env:SUPABASE_E2E="1"; npm run test:e2e`.
+  - Playwright traces go to `test-results/e2e/`.
+  - The browser projects are Chromium-based (Desktop Chrome and Pixel 7 emulation). Firefox and WebKit are not in `playwright.config.ts`, so Safari and Firefox are not tested. Some spec helpers mention WebKit and Firefox behavior from real devices; the suite does not run those browsers.
+- **Single spec:** `npx playwright test e2e/story.spec.ts`.
 
-- `landing`: page renders, header, CTA, sections present
-- `story`: progress rail, `aria-current`, chapter anchors, phone visible (`[data-story-phone]`)
-- `interactions`: org detail dialogs, utang tabs and reminders, forgive flow, early-access form
-- `responsive`: no horizontal scroll at each width, screenshots to `test-results/screens/`
+## Database and security model
 
-Run `npm run test:e2e`. To run one spec, pass its path, for example `npx playwright test e2e/story.spec.ts`.
+- Every public table has row-level security enabled. Members see their own groups only (`is_member`, `has_role`, `can_act_for` helpers).
+- Writes that span several rows go through SECURITY DEFINER RPCs with fixed `search_path`, so the client never writes those tables directly. Examples: `save_expense`, `accept_invite`, `forgive_debt`, `delete_group` (owners only, and only when nothing is owed and no payment is waiting), `create_invite`, `leave_group`, `remove_member`, `review_expense`.
+- Column-level grants and guard triggers block changes the app should not allow, such as re-parenting a member or changing a settled settlement. The group always keeps at least one owner.
+- Input limits are enforced in the database (`20261208000000_input_limits.sql`), matching the app's validation. Money is `bigint` centavos, PHP only.
+- QR Ph payloads are checked in the app against the EMVCo structure and CRC. The database stores only the validated payload text and bounds its length.
+- Receipt and proof images are cleaned and type-checked before upload (`image-clean.ts`, `image-verify.ts`). The `receipts` and `qr` storage buckets are private. The app reads files through short-lived signed URLs.
+- Sign-in (password, email link, Google) goes through Supabase Auth. The browser uses only the publishable key. The service role key is used only by the Edge Function and the cron job, never in the browser.
 
-## Changing copy
+## Deployment
 
-1. Edit the string in `src/lib/content.ts`. Keep the sentence case and the "you" voice.
-2. Search `e2e/` for the old string and update the assertion.
-3. Run `npm run test:e2e`.
-
-## Adding a section
-
-1. Create `src/components/sections/<name>.tsx` and export one component.
-2. Put its copy in `src/lib/content.ts`.
-3. Import and place it in `src/app/page.tsx`.
-4. Give it an `id` and an `h2` label, and add it to `nav` in `content.ts` if it needs a header link.
-5. Use the primitives in `src/components/ui/` and the tokens in `globals.css`.
-6. Add an e2e assertion for the section.
+Production runs on Vercel (region `sin1`) with the hosted Supabase project in Singapore (`ap-southeast-1`). Setup, the production environment variable names, migrations, the Edge Function and cron job, and common commands are in [HOSTED.md](HOSTED.md). Secrets stay in the git-ignored `supabase/hosted/` folder and in Vercel and Supabase settings, never in the repository.
 
 ## Known limitations
 
-- No GCash/Maya integration: settle-up shows the receiver's QR and number, and the receiver confirms the payment.
-- Landing demo data is fixed in `content.ts`.
-- The phone needs CSS 3D transforms (`preserve-3d`). Without them it should render flat; the page still works.
-- The phone is drawn in code, not from a model, so its look is approximate.
-- Tests run in Chromium only (desktop and Pixel 7 emulation). Safari and Firefox are not covered.
+- **No email delivery yet.** There is no SMTP setup, so there is no password reset flow and no emails are sent. Password sign-up and sign-in work without email confirmation. Email-link sign-in stays hidden in production until SMTP is configured.
+- **Forgive has no undo.** A forgiven utang is recorded as a confirmed settlement and cannot be reverted from the app.
+- **Push on iPhone** works only after the app is added to the Home Screen.
+- **Receipt scan** downloads its OCR engine and language data on first use, so the first scan needs a connection.
+- **Offline** lets you add and edit expenses without a connection; they sync when you are back online.
+- **No native app.** Ambag is a PWA in the browser.
+- **Browsers:** tests cover Chromium only (see Testing).
+- **Payments:** Ambag does not send or receive money. The receiver confirms each payment.
