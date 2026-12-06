@@ -48,7 +48,8 @@ test("hero, pricing and the final section lead into the app", async ({ page }) =
 test("copy is honest: no mockup, waitlist, invented numbers or removed features", async ({ page }) => {
   await page.goto("/");
   const text = await page.locator("body").innerText();
-  expect(text).not.toMatch(/mockup|waitlist|early access|forgive|prefilled|₱149|most popular|forever/i);
+  // "forgive" is allowed again: Forgive an utang is a real app feature now.
+  expect(text).not.toMatch(/mockup|waitlist|early access|prefilled|₱149|most popular|forever/i);
 });
 
 for (const theme of ["light", "dark"]) {

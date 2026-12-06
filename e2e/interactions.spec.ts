@@ -89,6 +89,26 @@ test.describe("utang tracker", () => {
     const migsNote = await sent.getAttribute("aria-describedby");
     await expect(s.locator(`#${migsNote}`)).toHaveText(utang.remindedNote("Migs"));
   });
+
+  test("forgive flow: cancel keeps the row, confirm removes it", async ({ page }) => {
+    const s = section(page);
+    await expect(s.getByRole("heading", { name: utang.forgiveHeading })).toBeAttached();
+    await s.getByRole("combobox", { name: utang.forgiveSelectLabel }).click();
+    await page.getByRole("option", { name: /Kat/ }).click();
+    const forgive = s.getByRole("button", { name: utang.forgive.label("Kat") });
+    await forgive.scrollIntoViewIfNeeded();
+    await forgive.click();
+    const amount = "₱450";
+    await expect(s.getByText(utang.forgive.warning("Kat", amount))).toBeVisible();
+    await s.getByRole("button", { name: utang.forgive.cancel }).click();
+    await expect(s.getByText(utang.forgive.warning("Kat", amount))).toBeHidden();
+    await expect(forgive).toBeFocused();
+
+    await forgive.click();
+    await s.getByRole("button", { name: utang.forgive.confirm(amount) }).click();
+    await expect(s.getByRole("status").filter({ hasText: utang.forgive.done("Kat") })).toBeAttached();
+    await expect(s.getByRole("button", { name: utang.remindLabel("Kat") })).toHaveCount(0);
+  });
 });
 
 test.describe("faq", () => {

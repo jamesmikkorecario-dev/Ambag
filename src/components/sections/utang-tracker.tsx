@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, Bell } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -10,12 +10,14 @@ import { Section } from "@/components/ui/section";
 import { Tabs } from "@/components/ui/tabs";
 import { formatPeso, utang } from "@/lib/content";
 import { Mascot } from "@/components/brand/mascot";
+import { UtangForgive } from "./utang-forgive";
 
 export function UtangTracker() {
   const reduce = useReducedMotion();
   const uid = useId();
   const [tab, setTab] = useState(0);
-  const rows = utang.owedToYou;
+  const [rows, setRows] = useState<readonly (typeof utang.owedToYou)[number][]>(utang.owedToYou);
+  const emptyRef = useRef<HTMLHeadingElement>(null);
   const [reminded, setReminded] = useState(() => new Set(utang.owedToYou.filter((r) => "remindedToday" in r).map((r) => r.id)));
   const [status, setStatus] = useState("");
 
@@ -35,7 +37,9 @@ export function UtangTracker() {
     >
       <div className="neu-raised rounded-[2rem] p-4 sm:p-6">
         <Tabs label="Utang filter" tabs={utang.tabs} value={tab} onChange={setTab} indicatorId="utang-tabs" panelClassName="mt-5">
-          {tab === 0 ? (
+          {tab === 0 && rows.length === 0 ? (
+            <EmptyState {...utang.empty.owedToYou} art={<Mascot pose="idle" size={120} />} headingRef={emptyRef} />
+          ) : tab === 0 ? (
             <ul>
               {rows.map((r) => {
                 const done = reminded.has(r.id);
@@ -94,6 +98,17 @@ export function UtangTracker() {
           ) : (
             <EmptyState {...utang.empty.youOwe} art={<Mascot pose="sleepy" size={120} />} />
           )}
+          {tab === 0 && rows.length ? (
+            <UtangForgive
+              rows={rows}
+              onForgive={(row) => {
+                setRows((rs) => rs.filter((x) => x.id !== row.id));
+                setStatus(utang.forgive.done(row.name));
+                // Last one gone: move focus to the empty state so it isn't lost with the removed controls.
+                if (rows.length === 1) requestAnimationFrame(() => emptyRef.current?.focus());
+              }}
+            />
+          ) : null}
         </Tabs>
 
         <p role="status" className="sr-only">

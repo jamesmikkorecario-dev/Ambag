@@ -250,6 +250,10 @@ export const utang = {
     { id: "paolo", name: "Paolo", group: "Thesis printing", days: 9, amount: 180, remindedToday: true },
   ],
   empty: {
+    owedToYou: {
+      title: "Nobody owes you right now.",
+      body: "When a friend owes you from any group, they show up here.",
+    },
     youOwe: {
       title: "You're all paid up.",
       body: "Nothing to pay anyone in your groups.",
@@ -260,6 +264,16 @@ export const utang = {
   sentStatus: (name: string) => `Reminder shared with ${name}.`,
   /** Button label once a reminder went out (button is aria-disabled, note explains why). */
   sentLabel: (name: string) => `Reminded ${name}`,
+  forgiveHeading: "Forgive an utang",
+  forgiveSelectLabel: "Who to forgive",
+  // Mirrors the app: only the person owed can forgive, the whole amount, kept as a record in the group.
+  forgive: {
+    label: (name: string) => `Forgive ${name}`,
+    confirm: (amount: string) => `Forgive ${amount}`,
+    warning: (name: string, amount: string) => `Forgive ${name}'s ${amount}? They won't owe you this anymore. The group keeps a record. This can't be undone.`,
+    cancel: "Cancel",
+    done: (name: string) => `You forgave ${name}'s utang.`,
+  },
 };
 
 export const pricing = {
