@@ -49,7 +49,8 @@ const isDismissed = () => localStorage.getItem(DISMISS_KEY) === "1";
 function Steps() {
   const icons = [Share, SquarePlus];
   return (
-    <ol className="space-y-2">
+    <div className="space-y-3">
+      <ol className="space-y-2">
       {copy.iosSteps.map((step, i) => {
         const Icon = icons[i];
         return (
@@ -62,7 +63,9 @@ function Steps() {
           </li>
         );
       })}
-    </ol>
+      </ol>
+      <p className="text-muted-foreground">{copy.iosMissing}</p>
+    </div>
   );
 }
 
