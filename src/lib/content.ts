@@ -296,18 +296,18 @@ export const pricing = {
         "CSV and printable report",
       ],
       cta: { label: "Start free", href: "/app" },
-      fine: "No card needed. Sign up in seconds.",
+      fine: "No card needed.",
     },
     {
       id: "org",
       name: "Org",
       price: "₱0",
       period: "while in beta",
-      badge: "Beta deal",
+      featured: true,
       later: "₱49.99",
       laterLabel: "Planned price after beta: ₱49.99 per month.",
-      // 49.99 × 12 = 599.88; 49.99 / 30 ≈ 1.67. Keep in step with `later`.
-      laterNote: "Join during beta and your org stays free: that’s ₱599.88 a year you keep. After beta, ₱49.99 a month per org, about ₱1.67 per member for a 30-member org.",
+      // 49.99 / 30 ≈ 1.67. Keep in step with `later`.
+      laterNote: "Free for orgs that join in beta. Then ₱49.99/month, ₱1.67 each for 30 members.",
       blurb: "For student orgs and their events.",
       features: [
         "Everything in Barkada",
@@ -317,7 +317,7 @@ export const pricing = {
         "Approvals for big expenses",
       ],
       cta: { label: "Lock in free for my org", href: "/app" },
-      fine: "No card needed. Beta orgs keep it free.",
+      fine: "No card needed.",
     },
   ],
 } as const;

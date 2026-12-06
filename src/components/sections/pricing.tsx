@@ -10,7 +10,7 @@ import { reveal } from "@/lib/motion";
 
 export function Pricing() {
   return (
-    <Section id={pricing.id} title={pricing.title} body={pricing.body} className="cv [--cv-h:1525px] sm:[--cv-h:1387px] md:[--cv-h:984px] lg:[--cv-h:959px]">
+    <Section id={pricing.id} title={pricing.title} body={pricing.body} className="cv [--cv-h:1441px] sm:[--cv-h:1323px] md:[--cv-h:920px] lg:[--cv-h:915px]">
       <div className="grid gap-6 md:grid-cols-2">
         {pricing.plans.map((plan, i) => {
           const headingId = `plan-${plan.id}`;
@@ -19,18 +19,13 @@ export function Pricing() {
               <Card
                 as="article"
                 aria-labelledby={headingId}
-                // The org deal is the one to notice: an accent outline (full border, not a side stripe; box-shadow rings lose to the neumorphic shadow).
-                className={`flex w-full flex-col gap-6 ${"badge" in plan ? "outline-2 -outline-offset-2 outline-accent/50" : ""}`}
+                // The org deal is the focus: a flat accent tint with a soft drop shadow, set apart from the raised Barkada card.
+                className={`flex w-full flex-col gap-6 ${"featured" in plan ? "bg-accent-soft! shadow-[0_14px_36px_var(--shade)]!" : ""}`}
               >
                 <div className="flex flex-col gap-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <h3 id={headingId} className="text-xl font-bold tracking-tight">
-                      {plan.name}
-                    </h3>
-                    {"badge" in plan ? (
-                      <span className="rounded-full bg-accent-soft px-3 py-1 text-sm font-bold text-accent">{plan.badge}</span>
-                    ) : null}
-                  </div>
+                  <h3 id={headingId} className="text-xl font-bold tracking-tight">
+                    {plan.name}
+                  </h3>
                   <p className="flex flex-wrap items-baseline gap-x-2">
                     {"later" in plan ? (
                       <del className="text-2xl font-bold text-muted-foreground decoration-accent decoration-2">
@@ -41,7 +36,7 @@ export function Pricing() {
                     <span className="text-5xl leading-none font-extrabold tracking-[-0.04em] tabular-nums">{plan.price}</span>
                     <span className="text-muted-foreground"> {plan.period}</span>
                   </p>
-                  {"laterNote" in plan ? <p className="rounded-2xl bg-success-soft px-4 py-3 text-sm text-foreground">{plan.laterNote}</p> : null}
+                  {"laterNote" in plan ? <p className="text-sm font-semibold text-accent">{plan.laterNote}</p> : null}
                   <p className="text-muted-foreground">{plan.blurb}</p>
                 </div>
                 <ul className="flex flex-1 flex-col gap-3">
