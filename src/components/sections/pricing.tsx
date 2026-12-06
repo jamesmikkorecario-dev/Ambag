@@ -27,9 +27,14 @@ export function Pricing() {
               {plan.name}
             </h3>
             <p className="flex flex-wrap items-baseline gap-x-2">
+              <del className="text-2xl font-bold text-muted-foreground decoration-accent decoration-2">
+                <span className="sr-only">{plan.laterLabel}</span>
+                <span aria-hidden>{plan.later}</span>
+              </del>
               <span className="text-5xl leading-none font-extrabold tracking-[-0.04em] tabular-nums">{plan.price}</span>
               <span className="text-muted-foreground"> {plan.period}</span>
             </p>
+            <p className="text-sm text-muted-foreground">{plan.laterNote}</p>
             <p className="text-muted-foreground">{plan.blurb}</p>
           </div>
           <ul className="flex flex-col gap-3">
