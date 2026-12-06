@@ -285,8 +285,8 @@ export const pricing = {
     {
       id: "barkada",
       name: "Barkada",
-      price: "₱0",
-      period: "free",
+      price: "FREE",
+      period: "for every barkada",
       blurb: "For trips, dinners and dorm bills with friends.",
       features: [
         "Groups, expenses and four ways to split",
@@ -295,16 +295,19 @@ export const pricing = {
         "Utang tracker and reminders",
         "CSV and printable report",
       ],
-      cta: { label: "Start a barkada", href: "/app" },
+      cta: { label: "Start free", href: "/app" },
+      fine: "No card needed. Sign up in seconds.",
     },
     {
       id: "org",
       name: "Org",
       price: "₱0",
       period: "while in beta",
-      later: "₱50",
-      laterLabel: "Planned price after beta: ₱50 per month.",
-      laterNote: "₱50/month per org planned after beta. Orgs that join during beta stay free.",
+      badge: "Beta deal",
+      later: "₱49.99",
+      laterLabel: "Planned price after beta: ₱49.99 per month.",
+      // 49.99 × 12 = 599.88; 49.99 / 30 ≈ 1.67. Keep in step with `later`.
+      laterNote: "Join during beta and your org stays free: that’s ₱599.88 a year you keep. After beta, ₱49.99 a month per org, about ₱1.67 per member for a 30-member org.",
       blurb: "For student orgs and their events.",
       features: [
         "Everything in Barkada",
@@ -313,7 +316,8 @@ export const pricing = {
         "Dues tracking",
         "Approvals for big expenses",
       ],
-      cta: { label: "Start an org", href: "/app" },
+      cta: { label: "Lock in free for my org", href: "/app" },
+      fine: "No card needed. Beta orgs keep it free.",
     },
   ],
 } as const;
@@ -328,7 +332,7 @@ export const faq = {
     { q: "What if someone never pays?", a: "Send a friendly reminder in one tap, or forgive the debt if it isn’t worth chasing. If they use Ambag, you can also schedule a push reminder. On iPhone they need to add Ambag to the Home Screen first." },
     { q: "Does it work offline?", a: "You can add and edit expenses offline, and they sync when you're back online. Settling up, invites and receipt scan need a connection. The first scan also downloads a few MB of reading data." },
     { q: "Can we split unevenly?", a: "Yes. Split equally, by item from the receipt, by shares, or by exact amounts." },
-    { q: "Is it free?", a: "Barkada groups are free. Org groups are free while Ambag is in beta; after beta we plan to charge ₱50 a month per org, and orgs that join during beta stay free." },
+    { q: "Is it free?", a: "Barkada groups are free. Org groups are free while Ambag is in beta; after beta we plan to charge ₱49.99 a month per org, and orgs that join during beta stay free." },
     { q: "Can I reset my password?", a: "Not yet. Pick a password you'll remember, or continue with Google." },
     { q: "Is my data private?", a: "Only people in a group see its expenses. Receipt photos stay in that group." },
   ],
