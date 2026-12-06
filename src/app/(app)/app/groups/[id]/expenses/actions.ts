@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { expenseErrors as msg } from "@/lib/app-content-expense";
 import { buildExpense, expenseInputSchema } from "@/lib/expense/build";
+import { keepIfImage } from "@/lib/image-verify";
 import { requireUser } from "@/lib/supabase/server";
 
 export type ExpenseResult = { ok: true } | { ok: false; error: string; fieldErrors?: Record<string, string> };
@@ -40,6 +41,8 @@ export async function saveExpense(raw: unknown): Promise<ExpenseResult> {
 
   const built = buildExpense(input, members.map((m) => m.id));
   if (!built.payload) return { ok: false, error: msg.fixFields, fieldErrors: built.errors };
+
+  if (input.receiptPath && !(await keepIfImage(supabase, input.receiptPath))) return { ok: false, error: msg.receiptInvalid };
 
   // save_expense overwrites receipt_path, so an edit without a new scan must send the stored one back.
   const payload = input.receiptPath || !keepReceipt ? built.payload : { ...built.payload, receipt_path: keepReceipt };

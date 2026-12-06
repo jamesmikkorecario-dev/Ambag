@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { settle as copy } from "@/lib/app-content-settle";
+import { keepIfImage } from "@/lib/image-verify";
 import { loadPlans } from "@/lib/settle/plan";
 import { requireUser } from "@/lib/supabase/server";
 
@@ -46,6 +47,8 @@ export async function recordPayment(raw: unknown): Promise<Result> {
   if (plan.pending.some((p) => p.from.id === fromMember && p.to.id === toMember)) return { ok: false, error: msg.duplicate };
   if (transfer.to.userId === null && method !== "cash") return { ok: false, error: msg.cashOnly };
   if (proofPath && !new RegExp(`^${groupId}/settlements/${id}\\.[a-z0-9]{1,5}$`).test(proofPath)) return { ok: false, error: msg.generic };
+
+  if (proofPath && !(await keepIfImage(supabase, proofPath))) return { ok: false, error: msg.proofNotImage };
 
   const { error } = await supabase
     .from("settlements")

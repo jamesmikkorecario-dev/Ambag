@@ -4,6 +4,8 @@ import type { BrowserContext, Page, TestInfo } from "@playwright/test";
 import { expect, prepare, test } from "./fixtures";
 import { profile, push, reminder, utang } from "../src/lib/app-content";
 import { exportCopy } from "../src/lib/app-content-export";
+import QRCode from "qrcode";
+import { crc16 } from "../src/lib/qrph";
 import { settle } from "../src/lib/app-content-settle";
 import { formatCentavos } from "../src/lib/money/format";
 import { reminderText } from "../src/lib/reminder";
@@ -203,6 +205,13 @@ test("utang: forgive from the utang page and the settle page; the debtor no long
   await expect(page.getByText(exportCopy.report.forgaveRow("Ana", "Carlo"))).toBeVisible();
 });
 
+/** A QR Ph payload like GCash's "My QR": InstaPay account tag, PH, PHP, a name, and the CRC. */
+function qrPhPayload(name: string) {
+  const t = (id: string, v: string) => id + String(v.length).padStart(2, "0") + v;
+  const body = t("00", "01") + t("01", "11") + t("27", t("00", "com.p2pqrpay") + t("01", "GXCHPHM2XXX") + t("02", "09171234567")) + t("53", "608") + t("58", "PH") + t("59", name) + t("60", "MANILA") + "6304";
+  return body + crc16(body);
+}
+
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==", "base64");
 
 test("profile: payment numbers, QR upload, push toggle", async ({ page, context }, info) => {
@@ -241,11 +250,18 @@ test("profile: payment numbers, QR upload, push toggle", async ({ page, context 
   await expect(gcash).toHaveValue("");
   await expect(maya).toHaveValue("");
 
-  // QR: wrong type is refused, a PNG is stored, previewed, then removed.
+  // QR: junk is refused in plain words; a QR Ph screenshot is read in the browser, only its payload is stored and drawn, then removed.
   const file = page.locator('input[type="file"]');
-  await file.setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hi") });
-  await expect(page.getByText(profile.qr.badType)).toBeVisible();
-  await file.setInputFiles({ name: "qr.png", mimeType: "image/png", buffer: PNG });
+  await file.setInputFiles({ name: "notes.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a picture") });
+  await expect(page.getByText(profile.qr.unreadable)).toBeVisible();
+  await file.setInputFiles({ name: "blank.png", mimeType: "image/png", buffer: PNG });
+  await expect(page.getByText(profile.qr.notFound)).toBeVisible();
+  await file.setInputFiles({ name: "link.png", mimeType: "image/png", buffer: await QRCode.toBuffer("https://ambag-ph.vercel.app/app/join/abc", { width: 400 }) });
+  await expect(page.getByText(profile.qr.notQrPh)).toBeVisible();
+  const payload = qrPhPayload("JUAN DELA CRUZ");
+  await file.setInputFiles({ name: "qr.png", mimeType: "image/png", buffer: await QRCode.toBuffer(payload, { width: 400, margin: 4 }) });
+  await expect(page.getByText(profile.qr.accountName("J**N D**A C**Z"))).toBeVisible();
+  expect((await user.sb.from("profiles").select("qr_payload").eq("user_id", user.id).single()).data?.qr_payload).toBe(payload);
   const preview = page.getByRole("img", { name: profile.qr.alt });
   await expect(preview).toBeVisible();
   await expect.poll(() => preview.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);

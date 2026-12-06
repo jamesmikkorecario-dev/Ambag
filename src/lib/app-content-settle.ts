@@ -26,6 +26,7 @@ export const settle = {
   guestNote: (name: string) => `${name} doesn’t use Ambag; the owner confirms.`,
   instruction: "Open GCash or Maya, then scan the QR or send to the number.",
   qrAlt: (name: string) => `${name}’s payment QR code`,
+  qrName: (name: string) => `Account name: ${name}`,
   gcashNumber: "GCash number",
   mayaNumber: "Maya number",
   amountToSend: "Amount to send",
@@ -64,7 +65,9 @@ export const settle = {
   emptyBody: "Nobody owes anybody in this group. New expenses show up here.",
   loadError: "Couldn’t load settle up. Refresh to try again.",
   errors: {
-    proofInvalid: "Choose a JPG, PNG or WebP image up to 5 MB.",
+    proofInvalid: "That file isn’t a picture we can read. Use a JPEG, PNG or WebP.",
+    proofTooBig: "That picture is over 5 MB. Choose a smaller one.",
+    proofNotImage: "That file isn’t a valid image, so it wasn’t saved. Choose a JPEG, PNG or WebP.",
     upload: "Couldn’t upload the proof. Check your connection and try again.",
     notAllowed: "You can’t do that in this group.",
     stale: "The balances just changed. Refresh to see what’s owed now.",

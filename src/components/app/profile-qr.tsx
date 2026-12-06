@@ -2,75 +2,73 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ChangeEvent } from "react";
+import { removeQr, saveQr } from "@/app/(app)/app/profile/actions";
 import { Button } from "@/components/ui/button";
 import { profile } from "@/lib/app-content";
-import { createClient } from "@/lib/supabase/client";
+import { readQr } from "@/lib/qr-decode";
+import type { QrView } from "@/lib/qr-image";
+import { parseQrPh } from "@/lib/qrph";
+import type { ActionResult } from "./group-rpc";
+import { callAction } from "./group-use-action";
 
 const copy = profile.qr;
-const MAX_BYTES = 5 * 1024 * 1024;
-const EXT: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
+const MAX_BYTES = 20 * 1024 * 1024;
 
-/** Upload, preview and remove the QR Ph image: `qr/<user_id>/qr.<ext>` (the owner may write it) and `profiles.qr_path`. `url` is a short-lived signed URL. */
-export function ProfileQr({ userId, path, url }: { userId: string; path: string | null; url: string | null }) {
+/** Upload, preview and remove the QR Ph code. The picture is read in the browser and never stored: only the checked payload is (`profiles.qr_payload`). */
+export function ProfileQr({ qr }: { qr: QrView | null }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<"upload" | "remove">();
   const [message, setMessage] = useState<{ text: string; error?: boolean }>();
 
-  async function run(kind: "upload" | "remove", job: () => Promise<string>) {
+  async function run(kind: "upload" | "remove", job: () => Promise<{ text: string; error?: boolean }>) {
     setBusy(kind);
-    try {
-      setMessage({ text: await job() });
-      router.refresh();
-    } catch {
-      setMessage({ text: copy.error, error: true });
-    } finally {
-      setBusy(undefined);
-    }
+    const result = await job();
+    setMessage(result);
+    if (!result.error) router.refresh();
+    setBusy(undefined);
   }
+
+  const save = async (job: Promise<ActionResult>, done: string) => {
+    const r = await callAction(job);
+    return r.ok ? { text: done } : { text: r.error, error: true };
+  };
 
   async function upload(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = ""; // picking the same file again must still fire change
     if (!file) return;
-    const bad = !EXT[file.type] ? copy.badType : file.size > MAX_BYTES ? copy.tooBig : null;
-    if (bad) return setMessage({ text: bad, error: true });
+    if (file.size > MAX_BYTES) return setMessage({ text: copy.tooBig, error: true });
     await run("upload", async () => {
-      const supabase = createClient();
-      const next = `${userId}/qr.${EXT[file.type]}`;
-      const up = await supabase.storage.from("qr").upload(next, file, { upsert: true, contentType: file.type });
-      if (up.error) throw up.error;
-      const row = await supabase.from("profiles").update({ qr_path: next }).eq("user_id", userId);
-      if (row.error) throw row.error;
-      if (path && path !== next) await supabase.storage.from("qr").remove([path]);
-      return copy.uploaded;
+      let text: string | null;
+      try {
+        text = await readQr(file);
+      } catch {
+        return { text: copy.unreadable, error: true };
+      }
+      if (!text) return { text: copy.notFound, error: true };
+      if (!parseQrPh(text)) return { text: copy.notQrPh, error: true };
+      return save(saveQr(text), copy.uploaded);
     });
   }
 
-  const remove = () =>
-    run("remove", async () => {
-      const supabase = createClient();
-      const row = await supabase.from("profiles").update({ qr_path: null }).eq("user_id", userId);
-      if (row.error) throw row.error;
-      const gone = await supabase.storage.from("qr").remove([path!]);
-      if (gone.error) throw gone.error;
-      return copy.removed;
-    });
-
   return (
     <div className="flex flex-col gap-4">
-      {url ? (
-        // Signed Storage URL, not optimisable by next/image.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={copy.alt} width={192} height={192} className="size-48 rounded-2xl bg-white object-contain" />
+      {qr ? (
+        <div className="flex flex-col gap-2">
+          {/* Data URL drawn on the server: plain <img>, no optimisation. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={qr.image} alt={copy.alt} width={192} height={192} className="size-48 rounded-2xl bg-white object-contain" />
+          {qr.name ? <p className="text-sm text-muted-foreground">{copy.accountName(qr.name)}</p> : null}
+        </div>
       ) : null}
-      <input ref={input} type="file" accept={Object.keys(EXT).join(",")} hidden onChange={upload} />
+      <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={upload} />
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="soft" disabled={!!busy} onClick={() => input.current?.click()}>
-          {busy === "upload" ? copy.uploading : path ? copy.replace : copy.upload}
+          {busy === "upload" ? copy.uploading : qr ? copy.replace : copy.upload}
         </Button>
-        {path ? (
-          <Button variant="soft" disabled={!!busy} className="text-danger!" onClick={remove}>
+        {qr ? (
+          <Button variant="soft" disabled={!!busy} className="text-danger!" onClick={() => run("remove", () => save(removeQr(), copy.removed))}>
             {busy === "remove" ? copy.removing : copy.remove}
           </Button>
         ) : null}

@@ -9,11 +9,12 @@ import { FieldMessages, inputClass, labelClass, useFieldIds } from "@/components
 import { Segmented } from "@/components/ui/segmented";
 import { settle as copy } from "@/lib/app-content-settle";
 import { formatCentavos } from "@/lib/money/format";
+import { cleanImage } from "@/lib/image-clean";
+import type { QrView } from "@/lib/qr-image";
 import { createClient } from "@/lib/supabase/client";
 import { GroupConfirmAction } from "./group-confirm-action";
 
 const MAX_PROOF_BYTES = 5 * 1024 * 1024;
-const PROOF_EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
 type Method = keyof typeof copy.methods;
 
@@ -56,7 +57,7 @@ function CopyRow({ label, value, shown = value }: { label: string; value: string
   );
 }
 
-/** "I paid" form: method, optional proof image. Proof is uploaded first under the settlement's pre-generated id; the payer can't update the row afterwards (RLS), so the path goes in the insert. */
+/** "I paid" form: method, optional proof image (re-encoded as a fresh JPEG in the browser: no EXIF, nothing but pixels). Proof is uploaded first under the settlement's pre-generated id; the payer can't update the row afterwards (RLS), so the path goes in the insert. */
 function PayForm({ groupId, fromId, toId, toName, toGuest, amount }: { groupId: string; fromId: string; toId: string; toName: string; toGuest: boolean; amount: number }) {
   const [method, setMethod] = useState<Method>("gcash");
   const [id] = useState(() => crypto.randomUUID());
@@ -71,19 +72,23 @@ function PayForm({ groupId, fromId, toId, toName, toGuest, amount }: { groupId: 
     e.preventDefault();
     setError(undefined);
     const picked = file.current?.files?.[0];
-    const ext = picked && PROOF_EXT[picked.type];
-    if (picked && (!ext || picked.size > MAX_PROOF_BYTES)) {
-      setFileError(copy.errors.proofInvalid);
-      file.current?.focus();
-      return;
-    }
     setFileError(undefined);
     start(async () => {
       const storage = createClient().storage.from("receipts");
-      const proofPath = picked ? `${groupId}/settlements/${id}.${ext}` : null;
+      const proofPath = picked ? `${groupId}/settlements/${id}.jpg` : null;
+      let proof: Blob | undefined;
+      if (picked) {
+        proof = await cleanImage(picked).catch(() => undefined);
+        const bad = !proof ? copy.errors.proofInvalid : proof.size > MAX_PROOF_BYTES ? copy.errors.proofTooBig : undefined;
+        if (bad) {
+          setFileError(bad);
+          file.current?.focus();
+          return;
+        }
+      }
       try {
-        if (picked && proofPath) {
-          const { error: uploadError } = await storage.upload(proofPath, picked, { contentType: picked.type, upsert: true });
+        if (proof && proofPath) {
+          const { error: uploadError } = await storage.upload(proofPath, proof, { contentType: "image/jpeg", upsert: true });
           if (uploadError) throw uploadError;
         }
       } catch {
@@ -115,7 +120,7 @@ function PayForm({ groupId, fromId, toId, toName, toGuest, amount }: { groupId: 
           ref={file}
           id={proof.id}
           type="file"
-          accept={Object.keys(PROOF_EXT).join(",")}
+          accept="image/jpeg,image/png,image/webp"
           aria-invalid={fileError ? true : undefined}
           aria-describedby={proof.describedBy}
           // Native file inputs ignore flex centring; a single 3rem line box centres the button and the file name on every engine.
@@ -146,7 +151,7 @@ export function SettlePay({
   amount,
   gcash,
   maya,
-  qrUrl,
+  qr,
   pendingId,
 }: {
   groupId: string;
@@ -157,7 +162,7 @@ export function SettlePay({
   amount: number;
   gcash: string | null;
   maya: string | null;
-  qrUrl: string | null;
+  qr: QrView | null;
   pendingId: string | null;
 }) {
   const [open, setOpen] = useState(false);
@@ -189,7 +194,7 @@ export function SettlePay({
       </li>
     );
   }
-  const hasDetails = Boolean(gcash || maya || qrUrl);
+  const hasDetails = Boolean(gcash || maya || qr);
   return (
     <li className="py-2">
       <button
@@ -206,10 +211,13 @@ export function SettlePay({
         <div id={panel} className="flex flex-col gap-4 pt-2 pb-3 sm:pl-14">
           {toGuest ? null : hasDetails ? (
             <div className="flex flex-col gap-3">
-              {qrUrl ? (
-                // Short-lived signed URL from Storage: plain <img>, no optimisation.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={qrUrl} alt={copy.qrAlt(toName)} width={224} height={224} className="size-56 max-w-full self-center rounded-2xl border border-border object-contain" />
+              {qr ? (
+                <div className="flex flex-col items-center gap-2">
+                  {/* Data URL drawn on the server: plain <img>, no optimisation. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={qr.image} alt={copy.qrAlt(toName)} width={224} height={224} className="size-56 max-w-full rounded-2xl border border-border bg-white object-contain" />
+                  {qr.name ? <p className="text-sm text-muted-foreground">{copy.qrName(qr.name)}</p> : null}
+                </div>
               ) : null}
               {gcash ? <CopyRow label={copy.gcashNumber} value={gcash} /> : null}
               {maya ? <CopyRow label={copy.mayaNumber} value={maya} /> : null}

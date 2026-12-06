@@ -82,6 +82,7 @@ export const expenseErrors = {
   unknownMember: "Someone in this expense isn’t in the group. Refresh and try again.",
   fixFields: "Fix the highlighted fields and save again.",
   saveFailed: "Couldn’t save the expense. Check your connection and try again.",
+  receiptInvalid: "The receipt photo wasn’t a valid image, so it was removed. Scan or pick another photo.",
   notInGroup: "You’re not a member of this group.",
   notAllowed: "You can’t change this expense. Ask the person who added it, or the group’s owner or treasurer.",
   mismatch: "The amounts don’t add up. Check the split and try again.",

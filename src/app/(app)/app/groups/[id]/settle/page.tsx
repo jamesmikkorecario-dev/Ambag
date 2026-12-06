@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { List } from "@/components/ui/list";
 import { settle as copy } from "@/lib/app-content-settle";
 import { formatCentavos } from "@/lib/money/format";
+import { qrView } from "@/lib/qr-image";
 import { loadPlans, type PendingSettlement, type PlanMember, type PlanTransfer } from "@/lib/settle/plan";
 import { requireUser } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/types";
@@ -25,9 +26,9 @@ export const metadata: Metadata = { title: `${copy.title} · Ambag` };
 /** A planned transfer, with the pending settlement for the same pair when there is one. */
 type Row = PlanTransfer & { pending?: PendingSettlement };
 
-async function signedUrls(supabase: SupabaseClient<Database>, bucket: "qr" | "receipts", paths: string[]) {
+async function signedUrls(supabase: SupabaseClient<Database>, paths: string[]) {
   if (!paths.length) return new Map<string, string>();
-  const { data } = await supabase.storage.from(bucket).createSignedUrls(paths, SIGNED_URL_SECONDS);
+  const { data } = await supabase.storage.from("receipts").createSignedUrls(paths, SIGNED_URL_SECONDS);
   return new Map((data ?? []).flatMap((u) => (u.path && u.signedUrl ? [[u.path, u.signedUrl] as const] : [])));
 }
 
@@ -57,11 +58,11 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
 
   const receiverIds = mine.map((r) => r.to.userId).filter((u): u is string => !!u);
   const profiles = receiverIds.length
-    ? ((await supabase.from("profiles").select("user_id, gcash_number, maya_number, qr_path").in("user_id", receiverIds)).data ?? [])
+    ? ((await supabase.from("profiles").select("user_id, gcash_number, maya_number, qr_payload").in("user_id", receiverIds)).data ?? [])
     : [];
-  const [qr, proofs] = await Promise.all([
-    signedUrls(supabase, "qr", profiles.flatMap((p) => (p.qr_path ? [p.qr_path] : []))),
-    signedUrls(supabase, "receipts", incoming.flatMap((p) => (p.proofPath ? [p.proofPath] : []))),
+  const [qrs, proofs] = await Promise.all([
+    Promise.all(profiles.map((p) => qrView(p.qr_payload))),
+    signedUrls(supabase, incoming.flatMap((p) => (p.proofPath ? [p.proofPath] : []))),
   ]);
 
   const balance = plan.balances[me.id] ?? 0;
@@ -125,7 +126,8 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
           <h2 className="mb-1 text-lg font-bold">{copy.yourTitle}</h2>
           <List label={copy.yourTitle}>
             {mine.map((r) => {
-              const profile = profiles.find((p) => p.user_id === r.to.userId);
+              const at = profiles.findIndex((p) => p.user_id === r.to.userId);
+              const profile = profiles[at];
               return (
                 <SettlePay
                   key={`${r.from.id}-${r.to.id}`}
@@ -137,7 +139,7 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
                   amount={r.amount}
                   gcash={profile?.gcash_number ?? null}
                   maya={profile?.maya_number ?? null}
-                  qrUrl={profile?.qr_path ? (qr.get(profile.qr_path) ?? null) : null}
+                  qr={qrs[at] ?? null}
                   pendingId={r.pending?.id ?? null}
                 />
               );

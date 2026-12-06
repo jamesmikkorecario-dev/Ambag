@@ -111,3 +111,43 @@ test("scan a receipt, use the items, save, and see the receipt on the expense", 
   await page.getByRole("link", { name: new RegExp(title) }).click();
   await expect(page.getByRole("img", { name: scan.receiptAlt })).toBeVisible();
 });
+
+test("a file that isn't a picture is refused before reading", async ({ page }, info) => {
+  const { groupId } = await setup(page, info);
+  await page.goto(`/app/groups/${groupId}/expenses/new`);
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: scan.button }).click();
+  await (await chooser).setFiles({ name: "receipt.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a picture") });
+  await expect(page.getByText(scan.notImage)).toBeVisible();
+});
+
+test("a photo with no prices warns softly and can still be kept with the expense", async ({ page }, info) => {
+  test.setTimeout(240_000);
+  const { groupId, title } = await setup(page, info);
+  await page.goto(`/app/groups/${groupId}/expenses/new`);
+  const blank = Buffer.from((await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 400;
+    const ctx = c.getContext("2d")!;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, 400, 400);
+    return c.toDataURL("image/png");
+  })).split(",")[1], "base64");
+
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: scan.button }).click();
+  await (await chooser).setFiles({ name: "photo.png", mimeType: "image/png", buffer: blank });
+  await expect(page.getByRole("heading", { name: scan.notReceiptTitle })).toBeVisible({ timeout: 180_000 });
+  await expect(page.getByText(scan.notReceiptBody)).toBeVisible();
+  await expect(page.getByRole("button", { name: scan.another })).toBeVisible();
+
+  // Not a block: the photo is kept and the form stays as it was, ready for hand-entered items.
+  await page.getByRole("button", { name: scan.keepPhoto }).click();
+  await expect(page.getByRole("heading", { name: scan.notReceiptTitle })).toBeHidden();
+  await page.getByLabel(copy.titleLabel).fill(title);
+  await page.getByLabel(copy.amountLabel).fill("200");
+  await page.getByRole("button", { name: copy.save }).click();
+  await expect(page).toHaveURL(new RegExp(`/app/groups/${groupId}$`));
+  await page.getByRole("link", { name: new RegExp(title) }).click();
+  await expect(page.getByRole("img", { name: scan.receiptAlt })).toBeVisible();
+});

@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { Browser, Page, TestInfo } from "@playwright/test";
 import { expect, prepare, test } from "./fixtures";
 import { settle as copy } from "../src/lib/app-content-settle";
+import { crc16 } from "../src/lib/qrph";
 
 // Needs local Supabase (`npx supabase start`) and the app built with its env vars.
 test.skip(process.env.SUPABASE_E2E !== "1", "set SUPABASE_E2E=1 with local Supabase running");
@@ -11,8 +12,12 @@ test.skip(process.env.SUPABASE_E2E !== "1", "set SUPABASE_E2E=1 with local Supab
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
 const NUMBER = "09171234567";
-// 1×1 PNG: enough for the proof upload and signed-URL round trip.
-const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+/** A QR Ph payload like GCash's "My QR": InstaPay account tag, PH, PHP, a name, and the CRC. */
+function qrPhPayload(name: string) {
+  const t = (id: string, v: string) => id + String(v.length).padStart(2, "0") + v;
+  const body = t("00", "01") + t("01", "11") + t("27", t("00", "com.p2pqrpay") + t("01", "GXCHPHM2XXX") + t("02", NUMBER)) + t("53", "608") + t("58", "PH") + t("59", name) + t("60", "MANILA") + "6304";
+  return body + crc16(body);
+}
 
 /** Signs a user up with a password (no magic link, so any port works) and returns their API client plus the session cookies for the browser. */
 async function signUp(name: string, stamp: string) {
@@ -36,7 +41,7 @@ async function setup(browser: Browser, page: Page, info: TestInfo, withGuest = f
   const { data: group, error } = await ana.sb.from("groups").insert({ name: `Trip ${stamp}` }).select("id").single();
   expect(error).toBeNull();
   const groupId = group!.id as string;
-  expect((await ana.sb.from("profiles").update({ gcash_number: NUMBER }).eq("user_id", ana.userId)).error).toBeNull();
+  expect((await ana.sb.from("profiles").update({ gcash_number: NUMBER, qr_payload: qrPhPayload("ANA REYES") }).eq("user_id", ana.userId)).error).toBeNull();
 
   const ben = withGuest ? null : await signUp("Ben", stamp);
   if (ben) {
@@ -67,7 +72,7 @@ async function setup(browser: Browser, page: Page, info: TestInfo, withGuest = f
   await anaCtx.addCookies(ana.cookies.map((c) => ({ ...c, url: baseURL })));
   const anaPage = await anaCtx.newPage();
   if (ben) await page.context().addCookies(ben.cookies.map((c) => ({ ...c, url: baseURL })));
-  return { anaPage, benPage: page, groupId, home: `/app/groups/${groupId}`, settleUrl: `/app/groups/${groupId}/settle`, close: () => anaCtx.close() };
+  return { ana, anaPage, benPage: page, groupId, home: `/app/groups/${groupId}`, settleUrl: `/app/groups/${groupId}/settle`, close: () => anaCtx.close() };
 }
 
 const axe = (page: Page) => analyzeAxe(page);
@@ -75,26 +80,49 @@ const noHScroll = (page: Page) => page.evaluate(() => document.documentElement.s
 
 test("Ben pays Ana with proof, Ana confirms, everyone is settled", async ({ browser, page }, info) => {
   test.setTimeout(90_000);
-  const { anaPage, benPage, home, settleUrl, close } = await setup(browser, page, info);
+  const { ana, anaPage, benPage, groupId, home, settleUrl, close } = await setup(browser, page, info);
 
   await benPage.goto(settleUrl);
   await expect(benPage.getByRole("heading", { level: 1, name: copy.title })).toBeVisible();
   await expect(benPage.getByText(copy.position.owe(15000))).toBeVisible();
   await benPage.getByRole("button", { name: `${copy.pay("Ana")} ₱150.00` }).click();
   await expect(benPage.getByText(NUMBER)).toBeVisible();
+  // Ana's QR Ph is drawn from her stored payload, with her masked account name under it.
+  const qr = benPage.getByRole("img", { name: copy.qrAlt("Ana") });
+  await expect(qr).toBeVisible();
+  await expect.poll(() => qr.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+  await expect(benPage.getByText(copy.qrName("A*A R***S"))).toBeVisible();
   await expect(benPage.getByText(copy.instruction)).toBeVisible();
   expect((await axe(benPage)).violations).toEqual([]);
   expect(await noHScroll(benPage)).toBe(true);
 
   // A file that isn't an image is refused before anything is sent.
-  await benPage.getByLabel(copy.proofLabel).setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hi") });
+  await benPage.getByLabel(copy.proofLabel).setInputFiles({ name: "notes.jpg", mimeType: "image/jpeg", buffer: Buffer.from("hi") });
   await benPage.getByRole("button", { name: copy.paid("₱150.00") }).click();
   await expect(benPage.getByText(copy.errors.proofInvalid)).toBeVisible();
   await expect(benPage.getByLabel(copy.proofLabel)).toBeFocused();
 
-  await benPage.getByLabel(copy.proofLabel).setInputFiles({ name: "proof.png", mimeType: "image/png", buffer: PNG });
+  // A phone photo carries EXIF (GPS); the stored proof is a fresh JPEG without it.
+  const photo = await benPage.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 64;
+    c.height = 48;
+    c.getContext("2d")!.fillRect(8, 8, 32, 24);
+    return c.toDataURL("image/jpeg").split(",")[1];
+  });
+  const jpeg = Buffer.from(photo, "base64");
+  const exif = Buffer.concat([Buffer.from("Exif\0\0"), Buffer.from("GPSLatitude=14.5995N GPS-SECRET-MARKER")]);
+  const app1 = Buffer.concat([Buffer.from([0xff, 0xe1, (exif.length + 2) >> 8, (exif.length + 2) & 0xff]), exif]);
+  const withExif = Buffer.concat([jpeg.subarray(0, 2), app1, jpeg.subarray(2)]);
+  expect(withExif.includes("GPS-SECRET-MARKER")).toBe(true);
+  await benPage.getByLabel(copy.proofLabel).setInputFiles({ name: "proof.jpg", mimeType: "image/jpeg", buffer: withExif });
   await benPage.getByRole("button", { name: copy.paid("₱150.00") }).click();
   await expect(benPage.getByText(copy.waitingFor("Ana"))).toBeVisible();
+  const { data: row } = await ana.sb.from("settlements").select("proof_path").eq("group_id", groupId).single();
+  const stored = Buffer.from(await (await ana.sb.storage.from("receipts").download(row!.proof_path!)).data!.arrayBuffer());
+  expect([...stored.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
+  expect(stored.includes("GPS-SECRET-MARKER")).toBe(false);
+  expect(stored.includes("Exif")).toBe(false);
 
   // Ana sees it on the group home and on settle, with the proof, and confirms.
   await anaPage.goto(home);

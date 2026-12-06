@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { profile } from "@/lib/app-content";
 import { normalizePhPhone } from "@/lib/phone";
+import { parseQrPh } from "@/lib/qrph";
 import { requireUser } from "@/lib/supabase/server";
 
 export type ProfileState = { invalid?: boolean; error?: boolean; saved?: boolean };
@@ -14,6 +16,8 @@ export type PaymentState = {
   /** What the form should show next (typed text on error, normalised numbers on success). */
   values?: { gcash: string; maya: string };
 };
+
+type QrResult = { ok: true } | { ok: false; error: string };
 
 const name = z.string().trim().min(1).max(60);
 
@@ -42,4 +46,23 @@ export async function updatePaymentDetails(_: PaymentState, form: FormData): Pro
   if (error) return { error: true, values: raw };
   revalidatePath("/app/profile");
   return { saved: true, values };
+}
+
+/** Stores the QR Ph payload the browser read from the picked image. Checked again here: the client is never trusted. */
+export async function saveQr(payload: unknown): Promise<QrResult> {
+  const text = z.string().max(600).safeParse(payload);
+  if (!text.success || !parseQrPh(text.data)) return { ok: false, error: profile.qr.notQrPh };
+  const { supabase, user } = await requireUser();
+  const { error } = await supabase.from("profiles").update({ qr_payload: text.data.trim() }).eq("user_id", user.id);
+  if (error) return { ok: false, error: profile.qr.error };
+  revalidatePath("/app/profile");
+  return { ok: true };
+}
+
+export async function removeQr(): Promise<QrResult> {
+  const { supabase, user } = await requireUser();
+  const { error } = await supabase.from("profiles").update({ qr_payload: null }).eq("user_id", user.id);
+  if (error) return { ok: false, error: profile.qr.error };
+  revalidatePath("/app/profile");
+  return { ok: true };
 }

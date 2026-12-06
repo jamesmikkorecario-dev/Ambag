@@ -7,6 +7,7 @@ import { List, ListRow } from "@/components/ui/list";
 import { scan as copy } from "@/lib/app-content-scan";
 import { receiptPath, type ExpenseInput } from "@/lib/expense/build";
 import { centavosToInput } from "@/lib/expense/form";
+import { cleanImage } from "@/lib/image-clean";
 import { formatCentavos } from "@/lib/money/format";
 import { scanImage } from "@/lib/receipt-ocr";
 import type { ParsedReceipt } from "@/lib/receipt/parse";
@@ -22,6 +23,8 @@ type Step =
 
 /** Receipt → the form's item-mode state. Every item starts shared by everyone; the user fixes it in the form. */
 function toPatch(r: ParsedReceipt, memberIds: string[], path: string): Partial<ExpenseInput> {
+  // Nothing readable: keep the photo, leave the form as the user has it.
+  if (!r.items.length) return { receiptPath: path, title: "" };
   const extra = (c: number | null) => (c ? centavosToInput(c) : "");
   const computed = r.items.reduce((a, i) => a + i.amount, 0) + (r.serviceCharge ?? 0) + (r.tax ?? 0);
   return {
@@ -30,7 +33,7 @@ function toPatch(r: ParsedReceipt, memberIds: string[], path: string): Partial<E
     service: extra(r.serviceCharge),
     tax: extra(r.tax),
     amount: centavosToInput(r.total ?? computed),
-    ...(r.merchant ? { title: r.merchant } : {}),
+    title: r.merchant ?? "",
     receiptPath: path,
   };
 }
@@ -81,18 +84,22 @@ export function ExpenseScanButton({
     e.target.value = ""; // so picking the same photo again still fires
     if (!picked) return;
     run.current?.abort();
-    if (!picked.type.startsWith("image/") || picked.size > MAX_BYTES) {
-      setPreview(undefined);
+    const ctrl = (run.current = new AbortController());
+    setPreview(undefined);
+    setState({ step: "reading", pct: 0 });
+    // Re-encoding first drops EXIF (GPS) and proves the file really is a picture.
+    const clean = picked.size > MAX_BYTES ? null : await cleanImage(picked).catch(() => null);
+    if (ctrl.signal.aborted) return;
+    if (!clean) {
       setState({ step: "failed", message: picked.size > MAX_BYTES ? copy.tooBig : copy.notImage });
       return;
     }
-    const ctrl = (run.current = new AbortController());
-    setPreview(URL.createObjectURL(picked));
-    setState({ step: "reading", pct: 0 });
+    setPreview(URL.createObjectURL(clean));
     try {
-      const { receipt, image } = await scanImage(picked, (f) => !ctrl.signal.aborted && setState({ step: "reading", pct: Math.round(f * 100) }), ctrl.signal);
+      const { receipt, image } = await scanImage(clean, (f) => !ctrl.signal.aborted && setState({ step: "reading", pct: Math.round(f * 100) }), ctrl.signal);
       if (ctrl.signal.aborted) return;
-      setState(receipt.items.length ? { step: "review", receipt, image, saving: false } : { step: "failed", message: copy.unreadableBody });
+      // No lines and no total: probably not a receipt. Warn in the review step, but let the user keep the photo (crumpled or handwritten ones).
+      setState(receipt.items.length || !receipt.total ? { step: "review", receipt, image, saving: false } : { step: "failed", message: copy.unreadableBody });
     } catch {
       if (!ctrl.signal.aborted) setState({ step: "failed", message: copy.unreadableBody });
     }
@@ -131,7 +138,7 @@ export function ExpenseScanButton({
       ) : (
         <section aria-labelledby="scan-title" className="neu-inset flex flex-col gap-4 rounded-2xl p-4">
           <h2 id="scan-title" ref={heading} tabIndex={-1} className="text-lg font-bold tracking-[-0.02em] outline-none">
-            {state.step === "review" ? copy.reviewTitle : state.step === "failed" ? copy.unreadableTitle : copy.panelTitle}
+            {state.step === "review" ? (state.receipt.items.length ? copy.reviewTitle : copy.notReceiptTitle) : state.step === "failed" ? copy.unreadableTitle : copy.panelTitle}
           </h2>
           {preview ? (
             // Local object URL: plain <img>, no optimisation.
@@ -171,20 +178,26 @@ export function ExpenseScanButton({
 
           {state.step === "review" ? (
             <>
-              <p className="text-sm text-muted-foreground">{copy.reviewHint}</p>
-              <List label={copy.itemsLegend}>
-                {state.receipt.items.map((it, i) => (
-                  <ListRow key={i} title={it.qty > 1 ? `${it.label} ×${it.qty}` : it.label} trailing={formatCentavos(it.amount)} />
-                ))}
-                {(
-                  [
-                    [copy.service, state.receipt.serviceCharge],
-                    [copy.tax, state.receipt.tax],
-                    [copy.discount, state.receipt.discount],
-                    [copy.total, state.receipt.total],
-                  ] as const
-                ).map(([label, c]) => (c ? <ListRow key={label} title={label} trailing={formatCentavos(c)} /> : null))}
-              </List>
+              {state.receipt.items.length ? (
+                <>
+                  <p className="text-sm text-muted-foreground">{copy.reviewHint}</p>
+                  <List label={copy.itemsLegend}>
+                    {state.receipt.items.map((it, i) => (
+                      <ListRow key={i} title={it.qty > 1 ? `${it.label} ×${it.qty}` : it.label} trailing={formatCentavos(it.amount)} />
+                    ))}
+                    {(
+                      [
+                        [copy.service, state.receipt.serviceCharge],
+                        [copy.tax, state.receipt.tax],
+                        [copy.discount, state.receipt.discount],
+                        [copy.total, state.receipt.total],
+                      ] as const
+                    ).map(([label, c]) => (c ? <ListRow key={label} title={label} trailing={formatCentavos(c)} /> : null))}
+                  </List>
+                </>
+              ) : (
+                <Note>{copy.notReceiptBody}</Note>
+              )}
               {state.receipt.discount ? <Note>{copy.discountNote(state.receipt.discount)}</Note> : null}
               {state.receipt.warnings.map((w) => (
                 <Note key={w}>{w}</Note>
@@ -199,7 +212,7 @@ export function ExpenseScanButton({
                   {copy.another}
                 </Button>
                 <Button onClick={() => use(state.receipt, state.image)} disabled={state.saving}>
-                  {state.saving ? copy.using : copy.use}
+                  {state.saving ? copy.using : state.receipt.items.length ? copy.use : copy.keepPhoto}
                 </Button>
               </div>
             </>

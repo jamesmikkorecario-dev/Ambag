@@ -9,6 +9,7 @@ import { PushToggle } from "@/components/app/push-toggle";
 import { Card } from "@/components/ui/card";
 import { SignOutForm } from "@/components/app/session-cleanup";
 import { profile as copy, push } from "@/lib/app-content";
+import { qrView } from "@/lib/qr-image";
 import { requireUser } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: `${copy.title} · Ambag` };
@@ -19,11 +20,10 @@ export default async function ProfilePage() {
   const { supabase, user } = await requireUser();
   const { data } = await supabase
     .from("profiles")
-    .select("display_name, gcash_number, maya_number, qr_path")
+    .select("display_name, gcash_number, maya_number, qr_payload")
     .eq("user_id", user.id)
     .maybeSingle();
-  const qrPath = data?.qr_path ?? null;
-  const qrUrl = qrPath ? ((await supabase.storage.from("qr").createSignedUrl(qrPath, 600)).data?.signedUrl ?? null) : null;
+  const qr = await qrView(data?.qr_payload);
   const name = data?.display_name || user.email || "";
   return (
     <div className="space-y-6">
@@ -49,7 +49,7 @@ export default async function ProfilePage() {
             {copy.qr.title}
           </h3>
           <p className="mb-4 max-w-[65ch] text-muted-foreground">{copy.qr.lede}</p>
-          <ProfileQr userId={user.id} path={qrPath} url={qrUrl} />
+          <ProfileQr qr={qr} />
         </div>
       </Card>
 
