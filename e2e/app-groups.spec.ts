@@ -1,7 +1,7 @@
 import { analyzeAxe } from "./axe";
 import type { Page } from "@playwright/test";
 import { expect, prepare, test } from "./fixtures";
-import { group, groups, invite, join, members, signIn } from "../src/lib/app-content";
+import { deleteGroup, group, groups, invite, join, members, signIn } from "../src/lib/app-content";
 
 // Needs local Supabase (`npx supabase start`) with Mailpit on :54324, and the app built with its env vars.
 test.skip(process.env.SUPABASE_E2E !== "1", "set SUPABASE_E2E=1 with local Supabase running");
@@ -121,4 +121,44 @@ test("create group, add guest, invite; a second user joins", async ({ page, brow
   await expect(rowB.getByRole("alert")).toHaveCount(0);
   await page.reload();
   await expect(rowB.getByRole("combobox")).toHaveText(members.roles.treasurer);
+});
+
+async function signInAna(page: Page) {
+  await page.goto("/sign-in");
+  await page.getByLabel(signIn.emailLabel).fill("ana@example.test");
+  await page.getByLabel(signIn.passwordLabel).fill("password123");
+  await page.getByRole("button", { name: signIn.signInSubmit }).click();
+  await expect(page).toHaveURL(/\/app\/groups$/);
+}
+
+async function openDelete(page: Page, groupName: string) {
+  await page.getByRole("link", { name: new RegExp(groupName) }).click();
+  await page.getByRole("link", { name: group.manageMembers }).click();
+  await expect(page.getByText(deleteGroup.body)).toBeVisible();
+  await page.getByRole("button", { name: deleteGroup.title }).click();
+  await expect(page.getByText(deleteGroup.confirm(groupName))).toBeVisible();
+}
+
+test("the owner deletes a settled group from Members", async ({ page }, info) => {
+  const groupName = `Delete me ${Date.now()}-${info.project.name}-${info.parallelIndex}`;
+  await signInAna(page);
+  await page.getByRole("link", { name: groups.newGroup }).click();
+  await page.getByLabel(groups.form.nameLabel).fill(groupName);
+  await page.getByRole("button", { name: groups.form.submit }).click();
+  await expect(page).toHaveURL(/\/app\/groups\/[0-9a-f-]{36}$/);
+  await page.goto("/app/groups");
+  await openDelete(page, groupName);
+  await expectNoAxeViolations(page);
+  await page.getByRole("button", { name: deleteGroup.confirmAction }).click();
+  await expect(page).toHaveURL(/\/app\/groups$/);
+  await expect(page.getByRole("link", { name: new RegExp(groupName) })).toHaveCount(0);
+});
+
+test("deleting a group that is not settled up shows why", async ({ page }) => {
+  await signInAna(page);
+  await openDelete(page, "Baguio trip");
+  await page.getByRole("button", { name: deleteGroup.confirmAction }).click();
+  await expect(page.getByRole("alert").filter({ hasText: deleteGroup.errors.balance_not_settled })).toBeVisible();
+  await page.goto("/app/groups");
+  await expect(page.getByRole("link", { name: /Baguio trip/ })).toBeVisible();
 });

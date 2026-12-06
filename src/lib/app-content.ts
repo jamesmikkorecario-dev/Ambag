@@ -143,6 +143,19 @@ export const members = {
   },
 };
 
+export const deleteGroup = {
+  title: "Delete group",
+  body: "Deletes the group, its expenses, payments and receipts for everyone. This can’t be undone.",
+  confirm: (name: string) => `Delete ${name} for everyone?`,
+  confirmAction: "Delete group",
+  errors: {
+    forbidden: "Only an owner can delete the group.",
+    balance_not_settled: "Settle all balances first. Everyone in the group must be at ₱0.00.",
+    payment_pending: "A payment is waiting to be confirmed. Confirm or reject it first.",
+    generic: "Couldn’t delete the group. Try again.",
+  },
+};
+
 export const invite = {
   create: "Create invite link",
   creating: "Creating…",

@@ -459,6 +459,9 @@ isOneToOne: false
 "create_invite":
 { Args: { "p_group": string,"p_member"?: string }; Returns: string
                            },
+"delete_group":
+{ Args: { "p_check_only"?: boolean,"p_group": string }; Returns: undefined
+                           },
 "due_reminders":
 { Args: Record<PropertyKey, never>; Returns: {
               "amount": number,"creditor_name": string,"debtor_name": string,"every_days": number,"group_id": string,"group_name": string,"id": string,"user_id": string

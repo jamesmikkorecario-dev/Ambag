@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { friendlyError, type ActionResult, type MemberRole } from "@/components/app/group-rpc";
-import { groups, invite, members } from "@/lib/app-content";
+import { deleteGroup as deleteCopy, groups, invite, members } from "@/lib/app-content";
 import { requireUser } from "@/lib/supabase/server";
 
 const id = z.uuid();
@@ -80,6 +81,51 @@ export async function leaveGroup(groupId: string): Promise<ActionResult> {
   const { supabase } = await requireUser();
   const { error } = await supabase.rpc("leave_group", { p_group: groupId });
   if (error) return { ok: false, error: friendlyError(error.message) };
+  revalidatePath("/app/groups");
+  redirect("/app/groups");
+}
+
+type Storage = SupabaseClient["storage"];
+
+/** Every object path under `prefix` in the receipts bucket (receipts/ and settlements/ folders), paged. */
+async function listReceipts(storage: Storage, prefix: string): Promise<string[]> {
+  const bucket = storage.from("receipts");
+  const paths: string[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await bucket.list(prefix, { limit: 1000, offset });
+    if (error) throw error;
+    for (const o of data) {
+      if (o.id) paths.push(`${prefix}/${o.name}`);
+      else paths.push(...(await listReceipts(storage, `${prefix}/${o.name}`)));
+    }
+    if (data.length < 1000) return paths;
+  }
+}
+
+/**
+ * Owner-only; refused until every balance is ₱0.00 and no payment is pending. Storage RLS needs the group to
+ * still exist, so the checks run first (dry run), then the files go, then the group row (which cascades the rest).
+ */
+export async function deleteGroup(groupId: string): Promise<ActionResult> {
+  if (!id.safeParse(groupId).success) return { ok: false, error: deleteCopy.errors.generic };
+  const { supabase } = await requireUser();
+  const fail = (message?: string) => {
+    const known = (Object.keys(deleteCopy.errors) as (keyof typeof deleteCopy.errors)[]).find((k) => message?.includes(k));
+    return { ok: false, error: deleteCopy.errors[known ?? "generic"] } as const;
+  };
+  const check = await supabase.rpc("delete_group", { p_group: groupId, p_check_only: true });
+  if (check.error) return fail(check.error.message);
+  try {
+    const paths = await listReceipts(supabase.storage, groupId);
+    if (paths.length) {
+      const { error } = await supabase.storage.from("receipts").remove(paths);
+      if (error) throw error;
+    }
+  } catch {
+    return fail();
+  }
+  const { error } = await supabase.rpc("delete_group", { p_group: groupId });
+  if (error) return fail(error.message);
   revalidatePath("/app/groups");
   redirect("/app/groups");
 }
