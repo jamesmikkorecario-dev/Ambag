@@ -1,10 +1,11 @@
 import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BalanceTiles } from "@/components/app/balance-tiles";
+import { BalanceTiles, SettledPanel } from "@/components/app/balance-tiles";
 import { GroupSearch } from "@/components/app/group-search";
 import { InstallCard } from "@/components/app/install-card";
 import { PageHeader } from "@/components/app/page-header";
+import { SetupChecklist } from "@/components/app/setup-checklist";
 import { Mascot } from "@/components/brand/mascot";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -16,17 +17,34 @@ export const metadata: Metadata = { title: `${copy.title} · Ambag` };
 export default async function GroupsPage() {
   const { supabase, user } = await requireUser();
   // My membership rows (RLS shows co-members too, so filter to mine) with their groups; balances come from the view.
-  const { data: mine, error } = await supabase
-    .from("group_members")
-    .select("id, display_name, groups(id, name, kind, created_at)")
-    .eq("user_id", user.id);
-  const { data: balances } = await supabase.from("member_balances").select("member_id, balance").in("member_id", (mine ?? []).map((m) => m.id));
+  const [{ data: mine, error }, { data: profile }] = await Promise.all([
+    supabase.from("group_members").select("id, display_name, groups(id, name, kind, created_at)").eq("user_id", user.id),
+    supabase.from("profiles").select("gcash_number, maya_number, qr_payload, setup_dismissed_at").eq("user_id", user.id).maybeSingle(),
+  ]);
+  const myGroupIds = (mine ?? []).flatMap((m) => (m.groups ? [m.groups.id] : []));
+  // Checklist facts: someone besides me in a group (guest or another account), and any live expense. Skipped without groups.
+  const [{ data: balances }, { data: others }, { data: spent }] = await Promise.all([
+    supabase.from("member_balances").select("member_id, balance").in("member_id", (mine ?? []).map((m) => m.id)),
+    myGroupIds.length ? supabase.from("group_members").select("id").in("group_id", myGroupIds).or(`user_id.is.null,user_id.neq.${user.id}`).limit(1) : { data: [] },
+    myGroupIds.length ? supabase.from("expenses").select("id").in("group_id", myGroupIds).is("deleted_at", null).limit(1) : { data: [] },
+  ]);
   const balanceOf = new Map(balances?.map((b) => [b.member_id, b.balance]));
   const rows = (mine ?? [])
     .flatMap((m) => (m.groups ? [{ ...m.groups, balance: balanceOf.get(m.id) ?? 0 }] : []))
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
   const owed = rows.reduce((sum, g) => sum + Math.max(g.balance, 0), 0);
   const owe = rows.reduce((sum, g) => sum + Math.max(-g.balance, 0), 0);
+  const firstGroup = rows[0] ? `/app/groups/${rows[0].id}` : null;
+  const checklist = profile && !profile.setup_dismissed_at && (
+    <SetupChecklist
+      pay={!!(profile.gcash_number || profile.maya_number || profile.qr_payload)}
+      invite={!!others?.length}
+      expense={!!spent?.length}
+      payHref="/app/profile"
+      inviteHref={firstGroup ? `${firstGroup}/members` : "/app/groups/new"}
+      expenseHref={firstGroup ? `${firstGroup}/expenses/new` : "/app/groups/new"}
+    />
+  );
   const firstName = mine?.[0]?.display_name.trim().split(/\s+/)[0];
 
   return (
@@ -41,7 +59,8 @@ export default async function GroupsPage() {
           </Link>
         }
       />
-      <InstallCard variant="banner" />
+      {/* The checklist carries its own install step; the banner only stands in once it is hidden. */}
+      {!checklist && <InstallCard variant="banner" />}
       {error ? (
         <p role="alert" className="text-danger">
           {copy.loadError}
@@ -54,8 +73,10 @@ export default async function GroupsPage() {
           </Link>
         </section>
       ) : (
-        <GroupSearch rows={rows} tiles={<BalanceTiles owed={owed} owe={owe} owedLabel={copy.balance.owedTotal} oweLabel={copy.balance.oweTotal} />} />
+        <GroupSearch rows={rows} tiles={owed || owe ? <BalanceTiles owed={owed} owe={owe} owedLabel={copy.balance.owedTotal} oweLabel={copy.balance.oweTotal} /> : <SettledPanel />} />
       )}
+      {/* Under the list: the page is one narrow column, so there is no beside; groups come first, setup is a nudge. */}
+      {checklist}
     </div>
   );
 }

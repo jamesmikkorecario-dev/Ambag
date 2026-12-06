@@ -300,6 +300,20 @@ export const push = {
   error: "Couldn’t change reminders. Try again.",
 };
 
+export const setup = {
+  title: "Get set up",
+  progress: (done: number, total: number) => `${done} of ${total} done`,
+  hide: "Hide",
+  allSet: "You’re all set",
+  items: {
+    pay: "Add your GCash or Maya details",
+    invite: "Invite friends to a group",
+    expense: "Add your first expense",
+    install: "Add Ambag to your Home Screen",
+  },
+  settled: { title: "All settled", body: "Nobody owes anyone in your groups." },
+};
+
 export const install = {
   title: "Install Ambag",
   lede: "Open it from your home screen like an app, full screen, with reminders.",

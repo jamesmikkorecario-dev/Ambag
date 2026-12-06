@@ -2,7 +2,7 @@ import { analyzeAxe } from "./axe";
 import type { Page } from "@playwright/test";
 import { expect, prepare, test } from "./fixtures";
 import { createClient } from "@supabase/supabase-js";
-import { deleteGroup, group, groupSearch, groups, invite, join, members, signIn } from "../src/lib/app-content";
+import { deleteGroup, group, groupSearch, groups, invite, join, members, profile, setup, signIn } from "../src/lib/app-content";
 
 // Needs local Supabase (`npx supabase start`) with Mailpit on :54324, and the app built with its env vars.
 test.skip(process.env.SUPABASE_E2E !== "1", "set SUPABASE_E2E=1 with local Supabase running");
@@ -207,4 +207,48 @@ test("search appears from six groups, filters ignoring case and accents, Escape 
   await page.getByRole("button", { name: groupSearch.clear }).click();
   await expect(field).toHaveValue("");
   await expect(items).toHaveCount(6);
+});
+
+test("a new user sees the setup checklist, ticks payment details, hides it for good, and sees All settled", async ({ page }, info) => {
+  const stamp = `${Date.now()}-${info.project.name}-${info.parallelIndex}`;
+  const email = `e2e-setup-${stamp}@example.com`;
+  const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+  expect((await sb.auth.signUp({ email, password: "password123" })).error).toBeNull();
+  expect((await sb.from("groups").insert({ name: `Setup ${stamp}` })).error).toBeNull();
+  const panel = page.getByRole("region", { name: setup.title });
+  // Chromium cannot install, so the Home Screen item is hidden there: 3 items, or 4 where the browser can install.
+  const progress = (n: number) => new RegExp(`${n} of [34] done`);
+
+  await page.goto("/sign-in");
+  await signInHere(page, email);
+  await expect(page).toHaveURL(/\/app\/groups$/);
+  await expect(panel).toBeVisible();
+  await expect(panel.getByText(progress(0))).toBeVisible();
+  await expect(panel.getByRole("link", { name: setup.items.pay })).toHaveAttribute("href", "/app/profile");
+  await expect(panel.getByRole("link", { name: setup.items.invite })).toHaveAttribute("href", /\/app\/groups\/[^/]+\/members$/);
+  await expect(panel.getByRole("link", { name: setup.items.expense })).toHaveAttribute("href", /\/app\/groups\/[^/]+\/expenses\/new$/);
+  // One group and nobody owes anything.
+  await expect(page.getByText(setup.settled.title)).toBeVisible();
+  await expect(page.getByText(setup.settled.body)).toBeVisible();
+
+  await panel.getByRole("link", { name: setup.items.pay }).click();
+  await page.getByLabel(profile.payment.gcashLabel).fill("917 123 4567");
+  await page.getByRole("button", { name: profile.payment.save }).click();
+  await expect(page.getByText(profile.payment.saved)).toBeVisible();
+  await page.goto("/app/groups");
+  await expect(panel.getByText(progress(1))).toBeVisible();
+  await expect(panel.getByRole("link", { name: setup.items.pay })).toHaveCount(0);
+
+  const hide = panel.getByRole("button", { name: setup.hide });
+  if (!(await hide.isVisible())) await panel.getByRole("button", { name: setup.title }).click(); // mobile collapses once an item is done
+  await hide.click();
+  await expect(panel).toHaveCount(0);
+  await page.reload();
+  await expect(panel).toHaveCount(0);
+});
+
+test("a user with balances sees the normal totals, not All settled", async ({ page }) => {
+  await signInAna(page);
+  await expect(page.getByText(groups.balance.owedTotal, { exact: true })).toBeVisible();
+  await expect(page.getByText(setup.settled.title)).toHaveCount(0);
 });

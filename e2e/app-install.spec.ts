@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, prepare, test } from "./fixtures";
-import { groups, install, profile, signIn } from "../src/lib/app-content";
+import { install, profile, setup, signIn } from "../src/lib/app-content";
 
 test.skip(process.env.SUPABASE_E2E !== "1", "set SUPABASE_E2E=1 with local Supabase running");
 
@@ -34,7 +34,7 @@ test("iPhone Safari sees the Home Screen steps on Profile", async ({ browser }) 
   await context.close();
 });
 
-test("install prompt button calls prompt(), and the Groups banner stays dismissed", async ({ browser }) => {
+test("install prompt button calls prompt(), also from the Groups checklist", async ({ browser }) => {
   const context = await browser.newContext();
   await prepare(context);
   const page = await context.newPage();
@@ -45,19 +45,19 @@ test("install prompt button calls prompt(), and the Groups banner stays dismisse
   await page.getByRole("button", { name: install.action }).click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { __prompted?: boolean }).__prompted)).toBe(true);
 
-  const showBanner = () => expect(async () => {
-    await fire(page); // the app's listener may attach a moment after hydration, so retry
-    await expect(page.getByRole("region", { name: install.title })).toBeVisible({ timeout: 1000 });
-  }).toPass();
+  // Groups: the checklist carries the install step (no second banner); it appears once the browser offers install.
   await page.goto("/app/groups");
-  const banner = page.getByRole("region", { name: install.title });
-  await showBanner();
-  await banner.getByRole("button", { name: install.dismiss }).click();
-  await expect(banner).toBeHidden();
-  await page.reload();
-  await expect(page.getByRole("heading", { level: 1, name: groups.title })).toBeVisible();
-  await fire(page);
-  await expect(banner).toBeHidden();
+  const panel = page.getByRole("region", { name: setup.title });
+  const item = panel.getByRole("button", { name: setup.items.install });
+  await expect(async () => {
+    await fire(page); // the app's listener may attach a moment after hydration, so retry
+    await expect(panel.getByText(/of 4 done/)).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  if (!(await item.isVisible())) await panel.getByRole("button", { name: setup.title }).click(); // mobile collapses once an item is done
+  await expect(page.getByRole("region", { name: install.title })).toHaveCount(0);
+  await item.click();
+  await page.getByRole("button", { name: install.action }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __prompted?: boolean }).__prompted)).toBe(true);
   await page.goto("/app/profile");
   await fire(page);
   await expect(page.getByRole("heading", { name: profile.title })).toBeVisible();

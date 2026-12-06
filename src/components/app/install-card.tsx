@@ -35,8 +35,10 @@ function subscribe(l: () => void) {
   return () => void listeners.delete(l);
 }
 
+const isInstalled = () => installed || matchMedia("(display-mode: standalone)").matches || !!(navigator as { standalone?: boolean }).standalone;
+
 function getMode(): Mode {
-  if (installed || matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone) return "none";
+  if (isInstalled()) return "none";
   if (deferred) return "native";
   const ua = navigator.userAgent;
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -46,7 +48,7 @@ function getMode(): Mode {
 
 const isDismissed = () => localStorage.getItem(DISMISS_KEY) === "1";
 
-function Steps() {
+export function Steps() {
   const icons = [Share, SquarePlus];
   return (
     <div className="space-y-3">
@@ -69,22 +71,32 @@ function Steps() {
   );
 }
 
+/** Live install state for other UI: installed (standalone) and how this browser can install ("none" = it cannot). */
+export function useInstallState() {
+  const mode = useSyncExternalStore(subscribe, getMode, () => "none" as Mode);
+  const installed = useSyncExternalStore(subscribe, isInstalled, () => false);
+  return { mode, installed };
+}
+
+/** Shows the browser's install prompt; the "appinstalled" event updates every subscriber. */
+export async function promptInstall() {
+  const event = deferred;
+  if (!event) return;
+  await event.prompt();
+  if ((await event.userChoice).outcome === "accepted") {
+    deferred = null;
+    installed = true;
+    notify();
+  }
+}
+
 export function InstallCard({ variant }: { variant: "card" | "banner" }) {
   const banner = variant === "banner";
   const mode = useSyncExternalStore(subscribe, () => (banner && isDismissed() ? "none" : getMode()), () => "none" as Mode);
   const [open, setOpen] = useState(false);
   if (mode === "none") return null;
 
-  const install = async () => {
-    const event = deferred;
-    if (!event) return;
-    await event.prompt();
-    if ((await event.userChoice).outcome === "accepted") {
-      deferred = null;
-      installed = true;
-      notify();
-    }
-  };
+  const install = promptInstall;
   const dismiss = () => {
     localStorage.setItem(DISMISS_KEY, "1");
     notify();
