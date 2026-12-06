@@ -290,7 +290,7 @@ export const faq = {
   items: [
     { q: "Does Ambag hold my money?", a: "No. You pay each other in GCash or Maya, outside Ambag. It shows the receiver's QR and number, and keeps the record." },
     { q: "Does everyone need the app?", a: "No. Add friends without Ambag as guests. The owner records their payments, and they can join later with an invite link." },
-    { q: "What if someone never pays?", a: "Send a friendly reminder in one tap. If they use Ambag, you can also schedule a push reminder. On iPhone they need to add Ambag to the Home Screen first." },
+    { q: "What if someone never pays?", a: "Send a friendly reminder in one tap, or forgive the debt if it isn’t worth chasing. If they use Ambag, you can also schedule a push reminder. On iPhone they need to add Ambag to the Home Screen first." },
     { q: "Does it work offline?", a: "You can add and edit expenses offline, and they sync when you're back online. Settling up, invites and receipt scan need a connection. The first scan also downloads a few MB of reading data." },
     { q: "Can we split unevenly?", a: "Yes. Split equally, by item from the receipt, by shares, or by exact amounts." },
     { q: "Is it free?", a: "Yes. Ambag is free while it's in beta." },

@@ -464,6 +464,9 @@ isOneToOne: false
               "amount": number,"creditor_name": string,"debtor_name": string,"every_days": number,"group_id": string,"group_name": string,"id": string,"user_id": string
             }[]
                            },
+"forgive_debt":
+{ Args: { "p_amount"?: number,"p_creditor": string,"p_debtor": string,"p_group": string }; Returns: number
+                           },
 "has_role":
 { Args: { "p_group": string,"p_roles": (string)[] }; Returns: boolean
                            },
@@ -496,7 +499,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "approval_status": "not_needed"|"pending"|"approved"|"rejected","group_kind": "barkada"|"org","member_role": "owner"|"treasurer"|"officer"|"member","settlement_method": "gcash"|"maya"|"cash","settlement_status": "pending"|"confirmed"|"rejected","split_mode": "equal"|"item"|"share"|"exact"
+            "approval_status": "not_needed"|"pending"|"approved"|"rejected","group_kind": "barkada"|"org","member_role": "owner"|"treasurer"|"officer"|"member","settlement_method": "gcash"|"maya"|"cash"|"forgiven","settlement_status": "pending"|"confirmed"|"rejected","split_mode": "equal"|"item"|"share"|"exact"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -616,7 +619,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "approval_status": ["not_needed", "pending", "approved", "rejected"],"group_kind": ["barkada", "org"],"member_role": ["owner", "treasurer", "officer", "member"],"settlement_method": ["gcash", "maya", "cash"],"settlement_status": ["pending", "confirmed", "rejected"],"split_mode": ["equal", "item", "share", "exact"]
+            "approval_status": ["not_needed", "pending", "approved", "rejected"],"group_kind": ["barkada", "org"],"member_role": ["owner", "treasurer", "officer", "member"],"settlement_method": ["gcash", "maya", "cash", "forgiven"],"settlement_status": ["pending", "confirmed", "rejected"],"split_mode": ["equal", "item", "share", "exact"]
           }
         }
 } as const

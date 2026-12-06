@@ -35,6 +35,13 @@ export const settle = {
   noDetails: (name: string) => `${name} hasn’t added GCash or Maya details yet. Ask them, or pay in cash.`,
   methodLegend: "How did you pay?",
   methods: { gcash: "GCash", maya: "Maya", cash: "Cash" },
+  /** Every settlement method, including the one only the creditor can create. */
+  allMethods: { gcash: "GCash", maya: "Maya", cash: "Cash", forgiven: "Forgiven" },
+  forgive: "Forgive",
+  forgiveLabel: (name: string) => `Forgive ${name}`,
+  forgivePrompt: (name: string, amount: string) => `Forgive ${name}’s ${amount}? They won’t owe you this anymore. This can’t be undone.`,
+  forgiveYes: (amount: string) => `Forgive ${amount}`,
+  forgivePromptFor: (debtor: string, creditor: string, amount: string) => `Forgive ${debtor}’s ${amount} to ${creditor}? ${debtor} won’t owe ${creditor} this anymore. This can’t be undone.`,
   proofLabel: "Proof of payment (optional)",
   proofHint: "A screenshot of the receipt. JPG, PNG or WebP, up to 5 MB.",
   paid: (amount: string) => `I paid ${amount}`,
@@ -64,6 +71,7 @@ export const settle = {
     duplicate: "A payment for this is already waiting to be confirmed.",
     cashOnly: "This person doesn’t use Ambag, so only cash can be recorded.",
     gone: "That payment was already confirmed, rejected or withdrawn.",
+    forgivePending: "A payment between you is waiting to be confirmed. Confirm or reject it first.",
     generic: "Couldn’t save that. Try again.",
   },
 };

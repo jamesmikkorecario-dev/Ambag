@@ -6,13 +6,14 @@ import { members as copy } from "@/lib/app-content";
 import type { ActionResult } from "./group-rpc";
 import { useAction } from "./group-use-action";
 
-/** Destructive action behind a confirm step (DESIGN: danger colour, explicit confirm). */
+/** Action behind a confirm step. Destructive by default (DESIGN: danger colour, explicit confirm); `neutral` for ones that are not (e.g. forgiving an utang). */
 export function GroupConfirmAction({
   label,
   ariaLabel,
   variant = "soft",
   prompt,
   confirmLabel,
+  neutral = false,
   action,
 }: {
   label: string;
@@ -21,6 +22,7 @@ export function GroupConfirmAction({
   variant?: "soft" | "danger";
   prompt: string;
   confirmLabel: string;
+  neutral?: boolean;
   action: () => Promise<ActionResult>;
 }) {
   const [open, setOpen] = useState(false);
@@ -30,7 +32,7 @@ export function GroupConfirmAction({
 
   if (!open) {
     return (
-      <Button ref={trigger} variant={variant} size="sm" aria-label={ariaLabel} className={variant === "soft" ? "min-w-21 text-danger!" : "min-w-21"} onClick={() => setOpen(true)}>
+      <Button ref={trigger} variant={variant} size="sm" aria-label={ariaLabel} className={variant === "soft" && !neutral ? "min-w-21 text-danger!" : "min-w-21"} onClick={() => setOpen(true)}>
         {label}
       </Button>
     );
@@ -55,7 +57,7 @@ export function GroupConfirmAction({
         >
           {copy.cancel}
         </Button>
-        <Button size="sm" variant="danger" disabled={pending} onClick={() => run()}>
+        <Button size="sm" variant={neutral ? "primary" : "danger"} disabled={pending} onClick={() => run()}>
           {confirmLabel}
         </Button>
       </div>

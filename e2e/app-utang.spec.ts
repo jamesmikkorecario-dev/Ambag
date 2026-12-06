@@ -3,6 +3,8 @@ import { createServerClient } from "@supabase/ssr";
 import type { BrowserContext, Page, TestInfo } from "@playwright/test";
 import { expect, prepare, test } from "./fixtures";
 import { profile, push, reminder, utang } from "../src/lib/app-content";
+import { exportCopy } from "../src/lib/app-content-export";
+import { settle } from "../src/lib/app-content-settle";
 import { formatCentavos } from "../src/lib/money/format";
 import { reminderText } from "../src/lib/reminder";
 
@@ -149,10 +151,56 @@ test("utang: owed to you, remind, schedule; the debtor sees what they owe", asyn
   await page.reload();
   await expect(row(page, "Migs")).toContainText(utang.pending);
   await expect(row(page, "Carlo")).not.toContainText(utang.pending);
+  await expect(row(page, "Migs").getByRole("button", { name: settle.forgiveLabel("Migs") })).toHaveCount(0);
   await axe(page);
   await page.getByRole("tab", { name: utang.tabs[1] }).click();
   await expect(page.getByRole("heading", { name: utang.oweEmptyTitle })).toBeVisible();
   await axe(page);
+});
+test("utang: forgive from the utang page and the settle page; the debtor no longer owes", async ({ page, context, browser, baseURL }, info) => {
+  const { ana, migs, groupId } = await seed(info);
+  await context.addCookies(ana.cookies);
+  await page.goto("/app/utang");
+  const migsRow = row(page, "Migs");
+  await expect(page.getByText(`+${formatCentavos(124000)}`).first()).toBeVisible();
+
+  // Cancel keeps the debt; confirming names the amount.
+  await migsRow.getByRole("button", { name: settle.forgiveLabel("Migs") }).click();
+  await expect(migsRow.getByText(settle.forgivePrompt("Migs", amount))).toBeVisible();
+  await axe(page);
+  await migsRow.getByRole("button", { name: "Cancel" }).click();
+  await expect(migsRow).toContainText(`+${amount}`);
+  await migsRow.getByRole("button", { name: settle.forgiveLabel("Migs") }).click();
+  await migsRow.getByRole("button", { name: settle.forgiveYes(amount) }).click();
+  await expect(migsRow).toHaveCount(0);
+  await expect(page.getByText(`+${formatCentavos(124000)}`)).toHaveCount(0);
+  await expect(page.getByText(`+${formatCentavos(62000)}`).first()).toBeVisible();
+
+  // The record stays: a confirmed 'forgiven' settlement from debtor to creditor.
+  const { data: rows } = await ana.sb.from("settlements").select("method, status, amount").eq("group_id", groupId);
+  expect(rows).toEqual([{ method: "forgiven", status: "confirmed", amount: 62000 }]);
+
+  // Migs owes nothing now.
+  const migsContext = await browser.newContext({ baseURL });
+  await prepare(migsContext);
+  const migsPage = await open(migsContext, migs);
+  await migsPage.goto("/app/utang");
+  await migsPage.getByRole("tab", { name: utang.tabs[1] }).click();
+  await expect(migsPage.getByRole("heading", { name: utang.oweEmptyTitle })).toBeVisible();
+  await migsContext.close();
+
+  // Settle page: the owner forgives a guest's debt from "Coming to you".
+  await page.goto(`/app/groups/${groupId}/settle`);
+  const carlo = page.getByRole("listitem").filter({ hasText: "Carlo" });
+  await carlo.getByRole("button", { name: settle.forgiveLabel("Carlo") }).click();
+  await carlo.getByRole("button", { name: settle.forgiveYes(amount) }).click();
+  await expect(page.getByText(settle.position.even)).toBeVisible();
+  await expect(carlo).toHaveCount(0);
+
+  // The printable report lists it as forgiven.
+  await page.goto(`/app/groups/${groupId}/report`);
+  await expect(page.getByText(exportCopy.report.forgaveRow("Ana", "Migs"))).toBeVisible();
+  await expect(page.getByText(exportCopy.report.forgaveRow("Ana", "Carlo"))).toBeVisible();
 });
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==", "base64");

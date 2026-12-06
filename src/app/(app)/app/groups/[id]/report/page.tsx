@@ -159,7 +159,9 @@ export default async function ReportPage({ params }: PageProps<"/app/groups/[id]
             <tbody>
               {data.settlements.map((s, i) => (
                 <tr key={i}>
-                  <td className={td}>{copy.settlementRow(name(s.from_member), name(s.to_member))}</td>
+                  <td className={td}>
+                    {s.method === "forgiven" ? copy.forgaveRow(name(s.to_member), name(s.from_member)) : copy.settlementRow(name(s.from_member), name(s.to_member))}
+                  </td>
                   <td className={`${td} ${num}`}>{formatCentavos(s.amount)}</td>
                 </tr>
               ))}

@@ -100,3 +100,20 @@ export async function withdrawPayment(raw: unknown): Promise<Result> {
   refresh(groupId);
   return { ok: true };
 }
+
+const forgiveSchema = z.object({ groupId: z.guid(), debtorId: z.guid(), creditorId: z.guid(), amount: z.number().int().positive() });
+
+/**
+ * Creditor (or owner/treasurer for a guest creditor) forgives what the debtor owes, as shown on the row they tapped.
+ * `forgive_debt` recomputes the owed amount and refuses more than that, so a stale row can't forgive extra.
+ */
+export async function forgiveDebt(raw: unknown): Promise<Result> {
+  const parsed = forgiveSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: msg.generic };
+  const { groupId, debtorId, creditorId, amount } = parsed.data;
+  const { supabase } = await requireUser();
+  const { error } = await supabase.rpc("forgive_debt", { p_group: groupId, p_debtor: debtorId, p_creditor: creditorId, p_amount: amount });
+  if (error) return { ok: false, error: error.code === "42501" ? msg.notAllowed : error.code === "22023" ? msg.stale : error.code === "55000" ? msg.forgivePending : msg.generic };
+  refresh(groupId);
+  return { ok: true };
+}

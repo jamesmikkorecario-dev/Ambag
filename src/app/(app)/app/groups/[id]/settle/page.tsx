@@ -15,7 +15,7 @@ import { formatCentavos } from "@/lib/money/format";
 import { loadPlans, type PendingSettlement, type PlanMember, type PlanTransfer } from "@/lib/settle/plan";
 import { requireUser } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/types";
-import { recordPayment, resolvePayment } from "./actions";
+import { forgiveDebt, recordPayment, resolvePayment } from "./actions";
 import { BackLink } from "@/components/app/page-header";
 
 const SIGNED_URL_SECONDS = 600;
@@ -92,7 +92,7 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{copy.incomingRow(name(p.from), money)}</span>
                       <span className="block text-sm text-muted-foreground">
-                        {copy.incomingVia(copy.methods[p.method])}
+                        {copy.incomingVia(copy.allMethods[p.method])}
                         {p.to.id === me.id ? "" : ` · ${copy.incomingFor(p.to.name)}`}
                       </span>
                     </span>
@@ -154,6 +154,8 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
               const money = formatCentavos(r.amount);
               // Owner/treasurer records cash a guest handed over; guests have no app to say "I paid" from.
               const canRecord = privileged && r.from.userId === null && !r.pending;
+              // Creditor forgives; for a guest creditor the owner/treasurer does. A waiting payment is resolved first.
+              const canForgive = actsFor(r.to) && !r.pending;
               return (
                 <li key={`${r.from.id}-${r.to.id}`} className="flex flex-col gap-3 py-2">
                   <div className="flex min-h-14 items-center gap-3">
@@ -163,16 +165,28 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
                     </span>
                     <span className="shrink-0 font-semibold">{money}</span>
                   </div>
-                  {canRecord ? (
-                    <div>
-                      <SettleAction
-                        label={copy.recordCash}
-                        ariaLabel={`${copy.recordCash}: ${copy.restRow(r.from.name, name(r.to))} ${money}`}
-                        variant="soft"
-                        prompt={copy.recordCashPrompt(money, r.from.name, name(r.to))}
-                        confirmLabel={copy.recordCashYes}
-                        action={recordPayment.bind(null, { groupId: id, fromMember: r.from.id, toMember: r.to.id, method: "cash" })}
-                      />
+                  {canRecord || canForgive ? (
+                    <div className="flex flex-wrap items-start gap-3">
+                      {canRecord ? (
+                        <SettleAction
+                          label={copy.recordCash}
+                          ariaLabel={`${copy.recordCash}: ${copy.restRow(r.from.name, name(r.to))} ${money}`}
+                          variant="soft"
+                          prompt={copy.recordCashPrompt(money, r.from.name, name(r.to))}
+                          confirmLabel={copy.recordCashYes}
+                          action={recordPayment.bind(null, { groupId: id, fromMember: r.from.id, toMember: r.to.id, method: "cash" })}
+                        />
+                      ) : null}
+                      {canForgive ? (
+                        <GroupConfirmAction
+                          neutral
+                          label={copy.forgive}
+                          ariaLabel={copy.forgiveLabel(r.from.name)}
+                          prompt={r.to.id === me.id ? copy.forgivePrompt(r.from.name, money) : copy.forgivePromptFor(r.from.name, r.to.name, money)}
+                          confirmLabel={copy.forgiveYes(money)}
+                          action={forgiveDebt.bind(null, { groupId: id, debtorId: r.from.id, creditorId: r.to.id, amount: r.amount })}
+                        />
+                      ) : null}
                     </div>
                   ) : null}
                 </li>

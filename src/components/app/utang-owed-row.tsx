@@ -2,9 +2,11 @@
 
 import { useId, useState } from "react";
 import { deleteReminder, saveReminder, setReminderPaused } from "@/app/(app)/app/utang/actions";
+import { forgiveDebt } from "@/app/(app)/app/groups/[id]/settle/actions";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { reminder as copy, utang } from "@/lib/app-content";
+import { settle } from "@/lib/app-content-settle";
 import { formatCentavos } from "@/lib/money/format";
 import { formatReminderDate, REMINDER_EVERY_DAYS, reminderText } from "@/lib/reminder";
 import { GroupConfirmAction } from "./group-confirm-action";
@@ -62,6 +64,16 @@ export function UtangOwedActions({ row }: { row: UtangRow }) {
         >
           {utang.schedule}
         </Button>
+        {row.pending ? null : (
+          <GroupConfirmAction
+            neutral
+            label={settle.forgive}
+            ariaLabel={settle.forgiveLabel(row.personName)}
+            prompt={settle.forgivePrompt(row.personName, formatCentavos(row.amount))}
+            confirmLabel={settle.forgiveYes(formatCentavos(row.amount))}
+            action={() => forgiveDebt({ groupId: row.groupId, debtorId: row.personId, creditorId: row.meId, amount: row.amount })}
+          />
+        )}
       </div>
       <p role="status" className={`text-sm ${note === "failed" ? "text-danger" : "text-muted-foreground"}`}>
         {note ? { shared: utang.shared, copied: utang.copied, failed: utang.copyFailed }[note] : null}

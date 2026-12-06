@@ -41,7 +41,7 @@ describe("buildExportCsv", () => {
         expense_shares: [{ member_id: "a", amount: 15000 }, { member_id: "b", amount: 15000 }],
       },
     ],
-    settlements: [{ from_member: "b", to_member: "a", amount: 5000 }],
+    settlements: [{ from_member: "b", to_member: "a", amount: 5000, method: "cash" }],
     budgets: new Map(),
     dues: [],
   };

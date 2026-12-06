@@ -16,7 +16,7 @@ export type ExportExpense = {
   expense_shares: { member_id: string; amount: number }[];
 };
 export type ExportMember = { id: string; user_id: string | null; display_name: string; role: string };
-export type ExportSettlement = { from_member: string; to_member: string; amount: number };
+export type ExportSettlement = { from_member: string; to_member: string; amount: number; method: string };
 export type ExportData = {
   group: { name: string; kind: string };
   members: ExportMember[];
@@ -42,7 +42,7 @@ export async function loadExport(db: SupabaseClient<Database>, groupId: string):
       .in("approval_status", ["not_needed", "approved"])
       .order("spent_on")
       .order("created_at"),
-    db.from("settlements").select("from_member, to_member, amount").eq("group_id", groupId).eq("status", "confirmed"),
+    db.from("settlements").select("from_member, to_member, amount, method").eq("group_id", groupId).eq("status", "confirmed"),
     org ? db.from("budget_usage").select("category, budget").eq("group_id", groupId) : null,
     org ? db.from("dues").select("id, title, amount, due_on").eq("group_id", groupId).order("created_at") : null,
     org ? db.from("dues_payments").select("dues_id, dues!inner(group_id)").eq("dues.group_id", groupId) : null,
