@@ -274,3 +274,15 @@ export const push = {
   notConfigured: "Reminders on this device aren’t set up on this server yet.",
   error: "Couldn’t change reminders. Try again.",
 };
+
+export const install = {
+  title: "Install Ambag",
+  lede: "Open it from your home screen like an app, full screen, with reminders.",
+  action: "Install Ambag",
+  iosTitle: "Add Ambag to your Home Screen",
+  iosLede: "On iPhone, reminders only work once Ambag is on your Home Screen.",
+  iosSteps: ["Tap Share in Safari’s toolbar.", "Choose Add to Home Screen."],
+  iosOther: "Open Ambag in Safari to add it to your Home Screen.",
+  how: "How?",
+  dismiss: "Dismiss",
+};

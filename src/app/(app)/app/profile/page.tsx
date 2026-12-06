@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { InstallCard } from "@/components/app/install-card";
 import { PageHeader } from "@/components/app/page-header";
 import { ProfileForm } from "@/components/app/profile-form";
 import { ProfilePaymentForm } from "@/components/app/profile-payment-form";
@@ -51,6 +52,8 @@ export default async function ProfilePage() {
           <ProfileQr userId={user.id} path={qrPath} url={qrUrl} />
         </div>
       </Card>
+
+      <InstallCard variant="card" />
 
       <Card as="section" aria-labelledby="push-heading" className="p-5 sm:p-6">
         <h2 id="push-heading" className={heading}>

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BalanceTiles } from "@/components/app/balance-tiles";
 import { BalanceAmount } from "@/components/app/group-balance";
+import { InstallCard } from "@/components/app/install-card";
 import { PageHeader } from "@/components/app/page-header";
 import { Mascot } from "@/components/brand/mascot";
 import { Avatar } from "@/components/ui/avatar";
@@ -41,6 +42,7 @@ export default async function GroupsPage() {
           </Link>
         }
       />
+      <InstallCard variant="banner" />
       {error ? (
         <p role="alert" className="text-danger">
           {copy.loadError}

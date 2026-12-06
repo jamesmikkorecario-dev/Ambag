@@ -12,7 +12,7 @@ import { supabaseEnv } from "@/lib/supabase/client";
 
 // Dynamic: every page reads the user's cookies. Without it a no-env build would prerender these routes.
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+export const metadata: Metadata = { robots: { index: false, follow: false }, appleWebApp: { capable: true, title: "Ambag", statusBarStyle: "default" } };
 // Lets the tab bar pad for the home-indicator inset.
 export const viewport: Viewport = { viewportFit: "cover" };
 
