@@ -164,6 +164,8 @@ test("deleting a group that is not settled up shows why", async ({ page }) => {
   await expect(page.getByRole("alert").filter({ hasText: deleteGroup.errors.balance_not_settled })).toBeVisible();
   await page.goto("/app/groups");
   await expect(page.getByRole("link", { name: /Baguio trip/ })).toBeVisible();
+});
+
 test("search appears from six groups, filters ignoring case and accents, Escape clears", async ({ page }, info) => {
   const stamp = `${Date.now()}-${info.project.name}-${info.parallelIndex}`;
   const email = `e2e-search-${stamp}@example.com`;
