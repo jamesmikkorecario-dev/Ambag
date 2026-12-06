@@ -209,7 +209,7 @@ Personality: warm, helpful, and never judgy about debt. Baryada nudges; it never
 | `coin` | Utang copy column (lg and up). |
 | `sleepy` | Utang empty state for "You owe". |
 | `idle` | Utang empty state when nothing is owed to you. Footer (static). |
-| `cheer` | Pricing aside, settle-up empty state. |
+| `cheer` | Settle-up empty state, the app's All settled panel. |
 | `idle` + `cheer` (scene) | Start splitting section (lg and up): `SplitScene` (`src/components/brand/split-scene.tsx`). |
 | `hold` + `cheer` (peek) | Start splitting section (below lg): `SplitPeek`, same file. `hold` reaches the left arm out, smiling; he is the only pose with the arm out. |
 

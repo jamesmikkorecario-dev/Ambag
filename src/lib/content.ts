@@ -278,27 +278,44 @@ export const utang = {
 
 export const pricing = {
   id: "pricing",
-  title: "Free while Ambag is in beta.",
-  body: "One plan with everything in it, org tools included.",
-  plan: {
-    name: "Ambag",
-    price: "₱0",
-    period: "while in beta",
-    // Planned post-beta price, shown struck through. Keep in step with the FAQ "Is it free?" answer.
-    later: "₱50",
-    laterLabel: "Planned price after beta: ₱50 per month.",
-    laterNote: "₱50/month planned after beta. Free for everyone who joins during beta.",
-    blurb: "For trips, dinners, dorm bills and org events.",
-    features: [
-      "Groups and expenses for every barkada",
-      "Receipt scan",
-      "QR and number settle-up for GCash and Maya",
-      "Utang tracker and reminders",
-      "Org tools: budgets, dues and approvals",
-      "CSV and printable report",
-    ],
-    cta: { label: "Start splitting", href: "/app" },
-  },
+  title: "Free for barkadas. Orgs free in beta.",
+  body: "Splitting with friends stays free. Org tools are free while Ambag is in beta.",
+  // Two plans. `later` is the planned post-beta price, shown struck through; keep it in step with the FAQ "Is it free?" answer.
+  plans: [
+    {
+      id: "barkada",
+      name: "Barkada",
+      price: "₱0",
+      period: "free",
+      blurb: "For trips, dinners and dorm bills with friends.",
+      features: [
+        "Groups, expenses and four ways to split",
+        "Receipt scan",
+        "QR and number settle-up for GCash and Maya",
+        "Utang tracker and reminders",
+        "CSV and printable report",
+      ],
+      cta: { label: "Start a barkada", href: "/app" },
+    },
+    {
+      id: "org",
+      name: "Org",
+      price: "₱0",
+      period: "while in beta",
+      later: "₱50",
+      laterLabel: "Planned price after beta: ₱50 per month.",
+      laterNote: "₱50/month per org planned after beta. Orgs that join during beta stay free.",
+      blurb: "For student orgs and their events.",
+      features: [
+        "Everything in Barkada",
+        "Treasurer and officer roles",
+        "Budgets per category",
+        "Dues tracking",
+        "Approvals for big expenses",
+      ],
+      cta: { label: "Start an org", href: "/app" },
+    },
+  ],
 } as const;
 
 export const faq = {
@@ -311,7 +328,7 @@ export const faq = {
     { q: "What if someone never pays?", a: "Send a friendly reminder in one tap, or forgive the debt if it isn’t worth chasing. If they use Ambag, you can also schedule a push reminder. On iPhone they need to add Ambag to the Home Screen first." },
     { q: "Does it work offline?", a: "You can add and edit expenses offline, and they sync when you're back online. Settling up, invites and receipt scan need a connection. The first scan also downloads a few MB of reading data." },
     { q: "Can we split unevenly?", a: "Yes. Split equally, by item from the receipt, by shares, or by exact amounts." },
-    { q: "Is it free?", a: "Yes, while it's in beta. We plan to charge ₱50 a month after beta, and everyone who joins during beta stays free." },
+    { q: "Is it free?", a: "Barkada groups are free. Org groups are free while Ambag is in beta; after beta we plan to charge ₱50 a month per org, and orgs that join during beta stay free." },
     { q: "Can I reset my password?", a: "Not yet. Pick a password you'll remember, or continue with Google." },
     { q: "Is my data private?", a: "Only people in a group see its expenses. Receipt photos stay in that group." },
   ],

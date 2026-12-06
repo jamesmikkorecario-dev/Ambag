@@ -138,13 +138,16 @@ test.describe("faq", () => {
 });
 
 test.describe("pricing", () => {
-  test("one free plan that opens the app", async ({ page }) => {
-    const { plan } = pricing;
+  test("free barkada plan and an org plan free in beta; both open the app", async ({ page }) => {
     const cards = page.locator("#pricing article");
-    await expect(cards).toHaveCount(1);
-    await expect(cards.getByRole("heading", { level: 3, name: plan.name })).toBeAttached();
-    await expect(cards.getByText(plan.price)).toBeVisible();
-    await expect(cards.getByRole("listitem")).toHaveCount(plan.features.length);
-    await expect(cards.getByRole("link", { name: plan.cta.label })).toHaveAttribute("href", plan.cta.href);
+    await expect(cards).toHaveCount(pricing.plans.length);
+    for (const [i, plan] of pricing.plans.entries()) {
+      const card = cards.nth(i);
+      await expect(card.getByRole("heading", { level: 3, name: plan.name })).toBeAttached();
+      await expect(card.getByText(plan.price, { exact: true })).toBeVisible();
+      await expect(card.getByRole("listitem")).toHaveCount(plan.features.length);
+      await expect(card.getByRole("link", { name: plan.cta.label })).toHaveAttribute("href", plan.cta.href);
+    }
+    await expect(cards.nth(1).getByText(pricing.plans[1].laterLabel)).toBeAttached();
   });
 });

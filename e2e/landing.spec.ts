@@ -39,7 +39,7 @@ test("header links into the app: Open Ambag and Sign in", async ({ page }) => {
 test("hero, pricing and the final section lead into the app", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("main").getByRole("link", { name: hero.primary.label, exact: true }).first()).toHaveAttribute("href", "/app");
-  await expect(page.locator("#pricing").getByRole("link", { name: pricing.plan.cta.label })).toHaveAttribute("href", "/app");
+  for (const plan of pricing.plans) await expect(page.locator("#pricing").getByRole("link", { name: plan.cta.label })).toHaveAttribute("href", "/app");
   const s = page.locator(`#${start.id}`);
   await expect(s.getByRole("link", { name: start.primary.label })).toHaveAttribute("href", signUpHref);
   await expect(s.getByRole("link", { name: start.secondary.label })).toHaveAttribute("href", "/sign-in");
