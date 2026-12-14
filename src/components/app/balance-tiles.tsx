@@ -25,10 +25,7 @@ export function SettledPanel() {
   return (
     <div className="flex items-center gap-4 rounded-[20px] bg-success-soft p-4 sm:p-5 lg:gap-6">
       <Mascot pose="cheer" size={96} animated={false} className="size-16 shrink-0 lg:size-24" />
-      <div>
-        <p className="text-xl font-extrabold tracking-tight text-success sm:text-2xl">{setup.settled.title}</p>
-        <p className="mt-1 text-muted-foreground">{setup.settled.body}</p>
-      </div>
+      <p className="text-xl font-extrabold tracking-tight text-success sm:text-2xl">{setup.settled.title}</p>
     </div>
   );
 }

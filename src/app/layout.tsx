@@ -8,7 +8,7 @@ const schibsted = Schibsted_Grotesk({ variable: "--font-schibsted", subsets: ["l
 export const metadata: Metadata = {
   metadataBase: new URL("https://ambag-ph.vercel.app"),
   title: "Ambag — split the bill, not the barkada",
-  description: "Split group expenses with your barkada or org: scan receipts, settle up with GCash or Maya, track utang.",
+  description: "Split group expenses with your barkada or org. Scan receipts and settle up by GCash or Maya.",
 };
 
 export const viewport: Viewport = {

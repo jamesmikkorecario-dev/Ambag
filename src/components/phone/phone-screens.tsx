@@ -307,7 +307,7 @@ function Utang() {
   return (
     <>
       <Row>
-        <Header title={s.title} sub={s.lede} />
+        <Header title={s.title} />
       </Row>
       <Row className="grid grid-cols-2 gap-3">
         {tiles.map((t) => (

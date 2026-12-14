@@ -10,22 +10,21 @@ export const appNav = {
 
 export const notConfigured = {
   title: "App not configured",
-  body: "This deployment has no backend yet, so sign-in and groups are switched off. The landing page works as usual.",
+  body: "Sign-in and groups are off because this deployment has no backend.",
 };
 
 export const notFound = {
   title: "We couldn’t find that page",
-  body: "The link may be old or mistyped, or the group isn’t one you’re in.",
+  body: "The link may be old, or the group isn’t one you’re in.",
   home: "Go to Ambag",
   app: "Open your groups",
 };
 
 export const signIn = {
   title: "Sign in to Ambag",
-  lede: "New here? Continue with Google and your account is ready in a few seconds.",
-  passwordLede: "Sign in with your email and password. New accounts are created with Google.",
-  passwordNote: "Already have an Ambag account with a password? Sign in here.",
-  linkLede: "Enter your email and we’ll send you a link. No password to remember.",
+  lede: "New here? Continue with Google.",
+  passwordNote: "Have a password? Sign in below.",
+  linkLede: "We’ll email you a sign-in link.",
   emailLabel: "Email",
   emailPlaceholder: "you@example.com",
   emailInvalid: "Enter a valid email, like juan@example.com.",
@@ -46,18 +45,12 @@ export const signIn = {
   devTip: "Local dev: open the mail at http://127.0.0.1:54324.",
   error: "Something went wrong. Check your connection and try again.",
   linkError: "That link is expired or was already used. Request a new one.",
-  /** Brand panel beside the form; one line per thing the app really does. */
-  reasons: [
-    "Split four ways: equal, shares, items or exact amounts.",
-    "Settle by GCash or Maya with the receiver’s QR and number.",
-    "Track utang and send friendly reminders.",
-  ] as const,
 };
 
 export const groups = {
   title: "Groups",
   emptyTitle: "No groups yet",
-  emptyBody: "Create a group for your trip, dinner or org, then share the invite link with your friends. Got an invite link? Open it to join.",
+  emptyBody: "Create one, or open an invite link to join.",
   emptyAction: "Create your first group",
   kind: { barkada: "Barkada", org: "Org" },
   loadError: "Couldn’t load your groups. Refresh to try again.",
@@ -97,14 +90,13 @@ export const group = {
   addExpense: "Add expense",
   expensesTitle: "Expenses",
   expensesEmptyTitle: "No expenses yet",
-  expensesEmptyBody: "Add the first one and everyone’s balance updates here.",
   paidBy: (name: string) => `Paid by ${name}`,
   paidByAndOthers: (name: string, others: number) => `Paid by ${name} and ${others} ${others === 1 ? "other" : "others"}`,
   peopleTitle: "Balances",
   memberCount: (n: number) => `${n} ${n === 1 ? "member" : "members"}`,
   manageMembers: "Members",
   inviteTitle: "Invite your barkada",
-  inviteBody: "It’s just you here so far. Share an invite link so friends can join and split with you.",
+  inviteBody: "Share an invite link so friends can join.",
   inviteAction: "Invite people",
   you: "you",
   loadError: "Couldn’t load this group. Refresh to try again.",
@@ -119,7 +111,7 @@ export const members = {
   you: "you",
   roleLabel: (name: string) => `Role for ${name}`,
   addGuestTitle: "Add a guest",
-  addGuestHint: "For friends without Ambag. They can claim their spot later with an invite.",
+  addGuestHint: "For friends without Ambag. They can claim the spot later.",
   guestNameLabel: "Guest name",
   guestNameInvalid: "Enter a name of 60 characters or fewer.",
   addGuest: "Add guest",
@@ -132,7 +124,7 @@ export const members = {
   leaveConfirmAction: "Yes, leave",
   remove: "Remove",
   removeLabel: (name: string) => `Remove ${name}`,
-  removeConfirm: (name: string) => `Remove ${name} from the group? Their balance is settled, so nothing changes for the others.`,
+  removeConfirm: (name: string) => `Remove ${name} from the group? Their balance is settled.`,
   removeConfirmAction: "Yes, remove",
   cancel: "Cancel",
   errors: {
@@ -173,7 +165,7 @@ export const invite = {
 
 export const join = {
   title: "Join this group?",
-  body: "You were invited to share expenses in a group. You’ll see its balances and expenses once you join. If the link has expired, we’ll tell you right after you tap Join.",
+  body: "You were invited to a group. You’ll see its expenses and balances once you join.",
   submit: "Join group",
   joining: "Joining…",
   back: "Not now",
@@ -205,7 +197,7 @@ export const utang = {
   copyFailed: "Couldn’t copy the message. Try again.",
   schedule: "Schedule",
   scheduleLabel: (name: string) => `Schedule reminders for ${name}`,
-  guestNote: "Guests don’t have the app, so they can’t get scheduled reminders. Use Remind to send a message.",
+  guestNote: "Guests can’t get scheduled reminders. Use Remind.",
 };
 
 export const reminder = {
@@ -221,14 +213,13 @@ export const reminder = {
   stop: "Stop reminders",
   stopPrompt: (name: string, amount: string) => `Stop reminding ${name} about ${amount}?`,
   stopConfirm: "Yes, stop",
-  pushNote: "They get a push notification if they turned reminders on in their profile.",
+  pushNote: "They get a push if they turned on reminders in their profile.",
   error: "Couldn’t update the reminder. Try again.",
 };
 
 export const profile = {
   title: "Profile",
   nameLabel: "Display name",
-  nameHint: "Friends see this in groups.",
   nameInvalid: "Enter a name between 1 and 60 characters.",
   save: "Save name",
   saving: "Saving…",
@@ -247,10 +238,10 @@ export const profile = {
   accountTitle: "Account",
   payment: {
     title: "Payment details",
-    lede: "Friends see these when they pay you. Ambag never moves money. They send it in GCash or Maya themselves.",
+    lede: "Friends see these when they pay you.",
     gcashLabel: "GCash number",
     mayaLabel: "Maya number",
-    hint: "Optional. Enter the 10 digits after +63, like 917 123 4567.",
+    hint: "Optional",
     invalid: "Enter the 10 digits after +63, starting with 9, like 917 123 4567.",
     save: "Save details",
     saving: "Saving…",
@@ -259,7 +250,7 @@ export const profile = {
   },
   qr: {
     title: "QR Ph code",
-    lede: "In GCash or Maya, open your QR and take a screenshot, then upload it here. We read the code on your phone and keep only the payment code, not the picture.",
+    lede: "Upload a screenshot of your GCash or Maya QR. It’s read on your phone, and only the payment code is kept.",
     alt: "Your QR Ph code",
     accountName: (name: string) => `Account name: ${name}`,
     upload: "Upload QR",
@@ -279,12 +270,12 @@ export const profile = {
 
 export const push = {
   title: "Reminders on this device",
-  lede: "Get a nudge here when a friend schedules a reminder for something you owe.",
+  lede: "Get a push when a friend schedules a reminder.",
   on: "Turn on reminders",
   off: "Turn off reminders",
   working: "Working…",
-  isOn: "Reminders are on for this device.",
-  isOff: "Reminders are off for this device.",
+  isOn: "Reminders are on.",
+  isOff: "Reminders are off.",
   unsupported: "This browser can’t show reminders. Try Chrome, Edge, Firefox or Safari 16.4 or later.",
   ios: "On iPhone, add Ambag to your Home Screen first (iOS 16.4+).",
   denied: "Notifications are blocked for Ambag. Allow them in your browser’s site settings, then try again.",
@@ -303,12 +294,12 @@ export const setup = {
     expense: "Add your first expense",
     install: "Add Ambag to your Home Screen",
   },
-  settled: { title: "All settled", body: "Nobody owes anyone in your groups." },
+  settled: { title: "All settled" },
 };
 
 export const install = {
   title: "Install Ambag",
-  lede: "Open it from your home screen like an app, full screen, with reminders.",
+  lede: "Open it full screen from your home screen.",
   action: "Install Ambag",
   iosTitle: "Add Ambag to your Home Screen",
   iosLede: "On iPhone, reminders only work once Ambag is on your Home Screen.",

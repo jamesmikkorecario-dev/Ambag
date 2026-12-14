@@ -51,7 +51,6 @@ test.describe("utang tracker", () => {
     const second = tabs(page).getByRole("tab", { name: utang.tabs[1] });
     await expect(second).toHaveAttribute("aria-selected", "true");
     await expect(section(page).getByRole("tabpanel")).toContainText(utang.empty.youOwe.title);
-    await expect(section(page).getByRole("tabpanel")).toContainText(utang.empty.youOwe.body);
     await first.click();
     await expect(section(page).getByRole("tabpanel")).toContainText("Migs");
   });

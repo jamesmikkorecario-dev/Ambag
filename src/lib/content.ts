@@ -39,7 +39,7 @@ export const hero = {
   title: "Split the bill, not the barkada.",
   /** Rendered with "not" in accent colour. */
   titleParts: ["Split the bill, ", "not", " the barkada."] as const,
-  body: "Track who paid, scan the resibo, and settle up by GCash or Maya. No awkward chats.",
+  body: "Track who paid, scan the resibo, and settle up by GCash or Maya.",
   primary: { label: "Start splitting", href: "/app" },
   secondary: { label: "See how it works", href: "#how-it-works" },
   chipsLabel: "Built in",
@@ -56,7 +56,6 @@ export type ChapterId = Exclude<StopId, "overview">;
 export const storyHeading = {
   id: "how-it-works",
   title: "How Ambag works.",
-  body: "Add the expense, scan the receipt, settle up, and see who still owes.",
 };
 
 export const chapters: ReadonlyArray<{
@@ -72,15 +71,15 @@ export const chapters: ReadonlyArray<{
     step: 1,
     label: "Add expense",
     title: "Add an expense",
-    body: "Log who paid and split it your way. No signal? Add it anyway and it syncs later.",
-    points: ["Equal, by item, by share or exact", "Multiple payers", "Add and edit expenses offline"],
+    body: "Log who paid and split it your way. No signal? It syncs later.",
+    points: ["Equal, by item, by share or exact", "Multiple payers", "Works offline"],
   },
   {
     id: "scan",
     step: 2,
     label: "Scan receipt",
     title: "Scan the receipt",
-    body: "Ambag reads the receipt on your phone. Check the items, fix any line, then assign.",
+    body: "Photograph the receipt, check the items, then assign them.",
     points: ["Items, service charge and tax", "Reads on your phone", "Fix any line before you save"],
   },
   {
@@ -88,7 +87,7 @@ export const chapters: ReadonlyArray<{
     step: 3,
     label: "Settle up",
     title: "Settle up with GCash or Maya",
-    body: "Ambag finds the fewest payments, then shows the receiver's QR and number. You send it in GCash or Maya.",
+    body: "Ambag finds the fewest payments and shows the receiver's QR and number. You send it in GCash or Maya.",
     points: ["Fewer transfers", "QR and number, with a Copy button", "Receiver confirms in one tap"],
   },
   {
@@ -96,7 +95,7 @@ export const chapters: ReadonlyArray<{
     step: 4,
     label: "Utang tracker",
     title: "Track who still owes",
-    body: "See who owes what in every group, and send a friendly reminder in one tap.",
+    body: "See who still owes you, and for how long.",
     points: ["Every group, one list", "One-tap reminder message", "Scheduled push if they use Ambag"],
   },
 ];
@@ -152,7 +151,7 @@ export const screens = {
     sub: "in Baguio trip",
     scan: "Scan receipt",
     panelTitle: "Check what we found",
-    hint: "You can fix any line after you tap “Use these items”.",
+    hint: "Fix any line after you tap “Use these items”.",
     lines: [
       { item: "Samgyup set A", qty: 1, amount: 1899 },
       { item: "Unli rice", qty: 4, amount: 260 },
@@ -183,7 +182,6 @@ export const screens = {
   },
   utang: {
     title: "Utang",
-    lede: "Who owes you and who you owe, across all your groups.",
     owedLabel: "Friends owe you",
     owed: 1870,
     oweLabel: "You owe",
@@ -204,26 +202,26 @@ export const screens = {
 export const orgs = {
   id: "for-orgs",
   title: "Built for PUP orgs, too.",
-  body: "Treasurer tools for student org events, plus the paperwork.",
+  body: "Treasurer tools for student org events.",
   features: [
     {
       id: "budgets",
       title: "Event budgets",
       summary: "See what's left as expenses come in.",
-      detail: "Set a budget per category. See what's spent against each limit, and what's over.",
+      detail: "Set a limit per category. See what's spent against each one.",
       stat: "Per-category limits",
     },
     {
       id: "dues",
       title: "Collect dues",
       summary: "Add the amount, tick off who's paid.",
-      detail: "Add a dues amount, like a monthly fee, then tick off who has paid.",
+      detail: "Add an amount, like a monthly fee, then tick off who has paid.",
       stat: "Tick-off checklist",
     },
     {
       id: "export",
       title: "Treasurer export",
-      summary: "Liquidation report without the screenshot hunt.",
+      summary: "Liquidation report, ready to print.",
       detail: "Download every expense as CSV, or open a printable report you can save as PDF. Expenses still waiting for approval aren't in the report.",
       stat: "CSV and printable report",
     },
@@ -240,7 +238,7 @@ export const orgs = {
 export const utang = {
   id: "utang-tracker",
   title: "Your utang tracker.",
-  body: "Who owes what across every group, with a one-tap reminder. Try it with sample data.",
+  body: "Try it with sample data.",
   tabs: ["Owed to you", "You owe"] as const,
   owedToYou: [
     { id: "migs", name: "Migs", group: "Baguio trip", days: 5, amount: 1240 },
@@ -248,14 +246,8 @@ export const utang = {
     { id: "paolo", name: "Paolo", group: "Thesis printing", days: 9, amount: 180, remindedToday: true },
   ],
   empty: {
-    owedToYou: {
-      title: "Nobody owes you right now.",
-      body: "When a friend owes you from any group, they show up here.",
-    },
-    youOwe: {
-      title: "You're all paid up.",
-      body: "Nothing to pay anyone in your groups.",
-    },
+    owedToYou: { title: "Nobody owes you right now." },
+    youOwe: { title: "You're all paid up." },
   },
   remindLabel: (name: string) => `Remind ${name}`,
   remindedNote: (name: string) => `You reminded ${name} today.`,
@@ -277,7 +269,6 @@ export const utang = {
 export const pricing = {
   id: "pricing",
   title: "Free for barkadas. Orgs free in beta.",
-  body: "Splitting with friends stays free. Org tools are free while Ambag is in beta.",
   // Two plans. `later` is the planned post-beta price, shown struck through; keep it in step with the FAQ "Is it free?" answer.
   plans: [
     {
@@ -285,7 +276,7 @@ export const pricing = {
       name: "Barkada",
       price: "FREE",
       period: "for every barkada",
-      blurb: "For trips, dinners and dorm bills with friends.",
+      blurb: "For trips and shared bills with friends.",
       features: [
         "Groups, expenses and four ways to split",
         "Receipt scan",
@@ -322,16 +313,15 @@ export const pricing = {
 
 export const faq = {
   id: "faq",
-  title: "Questions, answered.",
-  body: "The things people ask before they trust an app with money.",
+  title: "Common questions.",
   items: [
-    { q: "Does Ambag hold my money?", a: "No. You pay each other in GCash or Maya, outside Ambag. It shows the receiver's QR and number, and keeps the record." },
-    { q: "Does everyone need the app?", a: "No. Add friends without Ambag as guests. The owner records their payments, and they can join later with an invite link." },
-    { q: "What if someone never pays?", a: "Send a friendly reminder in one tap, or forgive the debt if it isn’t worth chasing. If they use Ambag, you can also schedule a push reminder. On iPhone they need to add Ambag to the Home Screen first." },
-    { q: "Does it work offline?", a: "You can add and edit expenses offline, and they sync when you're back online. Settling up, invites and receipt scan need a connection. The first scan also downloads a few MB of reading data." },
-    { q: "Can we split unevenly?", a: "Yes. Split equally, by item from the receipt, by shares, or by exact amounts." },
+    { q: "Does Ambag hold my money?", a: "No. You pay each other in GCash or Maya, outside Ambag. It shows the receiver's QR and number and keeps the record." },
+    { q: "Does everyone need the app?", a: "No. Add friends as guests. The owner records their payments, and they can join later with an invite link." },
+    { q: "What if someone never pays?", a: "Send a reminder in one tap, or forgive the debt. If they use Ambag, you can schedule push reminders (on iPhone, Ambag must be on the Home Screen)." },
+    { q: "Does it work offline?", a: "Adding and editing expenses works offline and syncs later. Settling up, invites and receipt scan need a connection, and the first scan downloads a few MB." },
+    { q: "Can we split unevenly?", a: "Yes: equally, by item from the receipt, by shares, or by exact amounts." },
     { q: "Is it free?", a: "Barkada groups are free. Org groups are free while Ambag is in beta; after beta we plan to charge ₱49.99 a month per org, and orgs that join during beta stay free." },
-    { q: "Can I reset my password?", a: "Not yet. New accounts use Google, so there’s no password to forget. If you made an account with a password earlier, keep it somewhere safe." },
+    { q: "Can I reset my password?", a: "Not yet. New accounts use Google, so there’s no password. If you have an older password account, keep the password safe." },
     { q: "Is my data private?", a: "Only people in a group see its expenses. Receipt photos stay in that group." },
   ],
 } as const;
@@ -339,7 +329,7 @@ export const faq = {
 export const start = {
   id: "start-splitting",
   title: "Split your next bill with Ambag.",
-  body: "Built for PUP orgs and barkadas. Sign up free with your Google account.",
+  body: "Sign up free with your Google account.",
   primary: { label: "Get started free", href: signInLink.href },
   secondary: { label: "I already have an account", href: signInLink.href },
 };

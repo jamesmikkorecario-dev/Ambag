@@ -15,7 +15,7 @@ export function Story() {
       <div className={`lg:col-start-1 lg:row-start-1 ${storyEndPad}`}>
         <StoryHero />
         <section id={storyHeading.id} aria-labelledby={`${storyHeading.id}-heading`} className="py-10">
-          <SectionHeading id={storyHeading.id} title={storyHeading.title} body={storyHeading.body} />
+          <SectionHeading id={storyHeading.id} title={storyHeading.title} />
         </section>
         {chapters.map((c) => (
           <StoryChapter key={c.id} chapter={c} />

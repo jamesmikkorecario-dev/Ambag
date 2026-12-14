@@ -62,7 +62,6 @@ export const settle = {
   recordCashYes: "Record payment",
   no: "Back",
   emptyTitle: "Everyone’s even",
-  emptyBody: "Nobody owes anybody in this group. New expenses show up here.",
   loadError: "Couldn’t load settle up. Refresh to try again.",
   errors: {
     proofInvalid: "That file isn’t a picture we can read. Use a JPEG, PNG or WebP.",

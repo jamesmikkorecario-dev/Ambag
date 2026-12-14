@@ -18,7 +18,6 @@ export function ProfileForm({ displayName }: { displayName: string }) {
         ref={input}
         name="display_name"
         label={profile.nameLabel}
-        hint={profile.nameHint}
         defaultValue={displayName}
         autoComplete="name"
         maxLength={60}

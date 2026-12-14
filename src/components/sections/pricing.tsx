@@ -10,7 +10,7 @@ import { reveal } from "@/lib/motion";
 
 export function Pricing() {
   return (
-    <Section id={pricing.id} title={pricing.title} body={pricing.body} className="cv [--cv-h:1441px] sm:[--cv-h:1323px] md:[--cv-h:920px] lg:[--cv-h:915px]">
+    <Section id={pricing.id} title={pricing.title} className="cv [--cv-h:1441px] sm:[--cv-h:1323px] md:[--cv-h:920px] lg:[--cv-h:915px]">
       <div className="grid gap-6 md:grid-cols-2">
         {pricing.plans.map((plan, i) => {
           const headingId = `plan-${plan.id}`;

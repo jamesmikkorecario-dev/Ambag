@@ -98,14 +98,14 @@ export function SignInForm({ next, linkFailed, emailLinks, google }: { next: str
     );
   }
 
-  const lede = mode === "link" ? copy.linkLede : google ? copy.lede : copy.passwordLede;
+  const lede = mode === "link" ? copy.linkLede : google ? copy.lede : undefined;
   const submit = busy ? (mode === "link" ? copy.sending : copy.signingIn) : mode === "link" ? copy.submit : copy.signInSubmit;
   const linkButton = "min-h-11 self-start text-sm font-semibold underline underline-offset-4 hover:text-accent";
 
   return (
     <div>
-      <h1 className="text-2xl font-extrabold tracking-tight">{copy.title}</h1>
-      <p className="mt-2 mb-4 max-w-[46ch] text-muted-foreground">{lede}</p>
+      <h1 className={`text-2xl font-extrabold tracking-tight ${lede ? "" : "mb-4"}`}>{copy.title}</h1>
+      {lede ? <p className="mt-2 mb-4 max-w-[46ch] text-muted-foreground">{lede}</p> : null}
       {google && mode !== "link" && (
         <>
           <Button type="button" disabled={busy || !hydrated} onClick={withGoogle} className="w-full">

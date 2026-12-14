@@ -9,7 +9,7 @@ export function EmptyState({
   className = "",
 }: {
   title: string;
-  body: string;
+  body?: string;
   art?: ReactNode;
   headingRef?: Ref<HTMLHeadingElement>;
   className?: string;
@@ -20,7 +20,7 @@ export function EmptyState({
       <h3 ref={headingRef} tabIndex={-1} className="text-[1.25rem] font-bold tracking-[-0.02em]">
         {title}
       </h3>
-      <p className="max-w-[40ch] text-muted-foreground">{body}</p>
+      {body ? <p className="max-w-[40ch] text-muted-foreground">{body}</p> : null}
     </div>
   );
 }

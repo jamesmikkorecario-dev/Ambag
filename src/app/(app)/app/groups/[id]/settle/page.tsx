@@ -198,7 +198,7 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
         </section>
       ))}
 
-      {!rows.length ? <EmptyState title={copy.emptyTitle} body={copy.emptyBody} art={<Mascot pose="cheer" size={96} />} /> : null}
+      {!rows.length ? <EmptyState title={copy.emptyTitle} art={<Mascot pose="cheer" size={96} />} /> : null}
     </>
   );
 }

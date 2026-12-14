@@ -235,7 +235,6 @@ test("a new user sees the setup checklist, ticks payment details, hides it for g
   await expect(panel.getByRole("link", { name: setup.items.expense })).toHaveAttribute("href", /\/app\/groups\/[^/]+\/expenses\/new$/);
   // One group and nobody owes anything.
   await expect(page.getByText(setup.settled.title)).toBeVisible();
-  await expect(page.getByText(setup.settled.body)).toBeVisible();
 
   await panel.getByRole("link", { name: setup.items.pay }).click();
   await page.getByLabel(profile.payment.gcashLabel).fill("917 123 4567");

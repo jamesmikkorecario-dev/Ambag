@@ -1,15 +1,11 @@
-import { BellRing, QrCode, Users } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Mascot } from "@/components/brand/mascot";
 import { AuthHeader } from "@/components/sections/site-header";
-import { signIn } from "@/lib/app-content";
 import { hero } from "@/lib/content";
 
 // Sign-in is for people already using Ambag: keep it out of search.
 export const metadata: Metadata = { robots: { index: false, follow: false } };
-
-const reasonIcons = [Users, QrCode, BellRing];
 
 /** Desktop: brand panel left, form right, all inside the viewport. Phones: form first, panel below. */
 export default function AuthLayout({ children }: { children: ReactNode }) {
@@ -25,17 +21,6 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             <span className="text-accent">{hero.titleParts[1]}</span>
             {hero.titleParts[2]}
           </p>
-          <ul className="flex flex-col gap-3">
-            {signIn.reasons.map((reason, i) => {
-              const Icon = reasonIcons[i];
-              return (
-                <li key={reason} className="flex items-start gap-3 text-muted-foreground">
-                  <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" />
-                  {reason}
-                </li>
-              );
-            })}
-          </ul>
         </aside>
       </main>
     </div>

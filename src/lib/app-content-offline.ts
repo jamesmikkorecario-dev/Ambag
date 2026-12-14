@@ -15,7 +15,7 @@ export const offline = {
   discardLabel: (title: string) => `Discard ${title}`,
   page: {
     title: "You’re offline",
-    body: "This page isn’t saved on this device yet. Open it once with a connection and it will be here next time.",
+    body: "This page isn’t saved offline yet. Open it once online to save it.",
     groups: "Go to groups",
   },
 };

@@ -136,7 +136,7 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
       <section className="space-y-2">
         <h2 className="text-lg font-bold">{copy.expensesTitle}</h2>
         {expenses.data.length === 0 ? (
-          <EmptyState title={copy.expensesEmptyTitle} body={copy.expensesEmptyBody} art={<Mascot pose="sleepy" size={72} />} className="py-6!" />
+          <EmptyState title={copy.expensesEmptyTitle} art={<Mascot pose="sleepy" size={72} />} className="py-6!" />
         ) : (
           <List label={copy.expensesTitle}>
             {expenses.data.map((e) => {

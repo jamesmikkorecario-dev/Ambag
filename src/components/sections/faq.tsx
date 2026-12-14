@@ -12,8 +12,6 @@ export function Faq() {
     <Section
       id={faq.id}
       title={faq.title}
-      body={faq.body}
-      bodyClassName="max-w-[46ch]"
       layout="split"
       className="cv [--cv-h:900px] sm:[--cv-h:830px] md:[--cv-h:903px] lg:[--cv-h:780px]"
       aside={<Mascot pose="idle" size={220} className="pointer-events-none size-[180px] xl:size-[220px]" />}
