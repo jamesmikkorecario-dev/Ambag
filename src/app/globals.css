@@ -99,6 +99,8 @@ body {
   --scroll-thumb: color-mix(in oklab, var(--muted-foreground) 70%, var(--background)); /* ~3:1 against the track */
   --scroll-thumb-hover: color-mix(in oklab, var(--accent) 70%, var(--background));
   scrollbar-color: var(--scroll-thumb) var(--background);
+  /* Reserve the scrollbar's space on every page, so short pages (sign-in) don't shift the header sideways. */
+  scrollbar-gutter: stable;
 }
 @supports not (scrollbar-color: auto) {
   ::-webkit-scrollbar { width: 12px; height: 12px; background: var(--background); }
