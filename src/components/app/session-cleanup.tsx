@@ -48,6 +48,8 @@ async function unsubscribePush(deleteRow: boolean) {
  */
 export async function clearDeviceData({ outbox }: { outbox: boolean }) {
   sessionStorage.removeItem(NOTICE_KEY);
+  // Tab memory (tab-memory.tsx): scroll positions, the groups search and the utang sub-tab belong to this user.
+  for (const key of Object.keys(sessionStorage)) if (key.startsWith("ambag:")) sessionStorage.removeItem(key);
   const steps = [
     async () => Promise.all((await caches.keys()).filter((n) => n.startsWith(PAGES_PREFIX)).map((n) => caches.delete(n))),
     () => unsubscribePush(outbox),
