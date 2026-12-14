@@ -135,13 +135,13 @@ Content max width 72rem (`max-w-6xl`), gutters `px-5 sm:px-6 lg:px-8`. Spacing b
 
 | Breakpoint | Width | Layout |
 |---|---|---|
-| base | 320–639 | One column. Story: phone canvas sticky at top (`top: var(--header-h)`, height `var(--story-canvas-h)` = `min(42svh, 24rem)`); chapter text cards scroll below it with a solid surface background so text never sits on the canvas. |
+| base | 320–639 | One column, nothing sticky in the story. Each chapter card holds step number, title, text and checklist, then that chapter's own screen: `StepPhone` (`src/components/phone/step-phone.tsx`), a static upright phone peeking up from the bottom of an inset well (`h-[22rem]`, `.cv`, `aria-hidden`). No progress bar or step-number rail. |
 | `sm` | ≥ 640 | Same, wider cards, 2-up grids. |
-| `md` | ≥ 768 | Same as `sm`; canvas `min(48svh, 30rem)`. |
-| `lg` | ≥ 1024 | Two columns: text column scrolls (left), canvas column sticky (right, `top: var(--header-h)`, `height: calc(100svh - var(--header-h))`). |
+| `md` | ≥ 768 | Same as `sm`; chapter card is two columns: text left, phone well right. |
+| `lg` | ≥ 1024 | Two columns: text column scrolls (left), `StoryCanvas` sticky (right, `top: var(--header-h)`, `height: calc(100svh - var(--header-h))`) with the 3D phone and the progress rail; the per-chapter phones are hidden and the canvas mounts only here. |
 | `xl+` | ≥ 1280 | Same as `lg`; max width caps growth up to 1920+. |
 
-Short landscape phones (height < 500px): canvas is not sticky; it sits inline above the chapters at `70svh`.
+Short landscape screens (height < 500px) on lg+: the canvas is not sticky; it sits inline above the chapters at `70svh`.
 
 Hard rules: no horizontal scroll at any width from 320px up (`scrollWidth <= innerWidth`); touch targets ≥ 44px; hover styles only inside `@media (hover: hover)`; `svh`/`dvh` instead of `vh` for heights.
 

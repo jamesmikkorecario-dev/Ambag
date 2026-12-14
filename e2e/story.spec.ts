@@ -4,6 +4,12 @@ import { chapters, hero, nav, storyHeading } from "../src/lib/content";
 
 const rail = (page: import("@playwright/test").Page) => page.getByRole("navigation", { name: "Story progress" });
 
+// The sticky phone and its rail exist only on lg+; below that every chapter carries its own phone.
+const lgOnly = ({ viewport }: { viewport: { width: number } | null }) => (viewport?.width ?? 0) < 1024;
+
+test.describe("story rail (lg+)", () => {
+test.skip(lgOnly, "rail is lg+ only");
+
 test("no rail link is current at the top", async ({ page }) => {
   await page.goto("/");
   await expect(rail(page).getByRole("link")).toHaveCount(chapters.length);
@@ -32,7 +38,6 @@ for (const c of chapters) {
   });
 }
 
-// Regression: below lg the sticky phone covered the heading, so the jump overshot to step 2.
 test("See how it works lands on step 1 with the heading visible", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: hero.secondary.label }).click();
@@ -40,10 +45,40 @@ test("See how it works lands on step 1 with the heading visible", async ({ page 
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
   await page.waitForTimeout(1200); // let the smooth scroll settle, then the step must still be 1
   await expect(rail(page).locator("a[aria-current=step]")).toHaveText(new RegExp(chapters[0].label));
-  const canvasBottom = await page.locator("[data-story-canvas]").evaluate((el) => el.getBoundingClientRect().bottom);
-  const headingTop = await page.locator(`#${storyHeading.id}-heading`).evaluate((el) => el.getBoundingClientRect().top);
-  // Below lg the canvas sits on top of the text column; on lg it is beside it.
-  if ((page.viewportSize()?.width ?? 0) < 1024) expect(headingTop).toBeGreaterThanOrEqual(canvasBottom);
+  await expect(page.locator(`#${storyHeading.id}-heading`)).toBeInViewport();
+});
+});
+
+test.describe("story on phones", () => {
+  test.use({ viewport: { width: 440, height: 956 } });
+
+  // Regression: a sticky phone + step numbers covered the steps and looked like a broken page.
+  test("nothing is sticky; each step shows its heading, then its own phone, in order", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("[data-story-canvas]")).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Story progress" })).toHaveCount(0);
+    const sticky = await page.evaluate(() =>
+      [...document.querySelectorAll("[data-story], [data-story] *")].filter((el) => getComputedStyle(el).position === "sticky").length,
+    );
+    expect(sticky).toBe(0);
+    let prevBottom = 0;
+    for (const c of chapters) {
+      const article = page.locator(`#chapter-${c.id}`);
+      const h = await article.getByRole("heading", { level: 3, name: c.title }).evaluate((el) => el.getBoundingClientRect().top + scrollY);
+      const phone = await article.locator("[data-step-phone]").evaluate((el) => el.getBoundingClientRect().top + scrollY);
+      expect(h).toBeGreaterThan(prevBottom);
+      expect(phone).toBeGreaterThan(h);
+      prevBottom = phone;
+    }
+  });
+
+  test("See how it works lands on the heading, not past it", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: hero.secondary.label }).click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await page.waitForTimeout(1200);
+    await expect(page.locator(`#${storyHeading.id}-heading`)).toBeInViewport();
+  });
 });
 
 test.describe("header nav active state", () => {

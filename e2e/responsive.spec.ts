@@ -39,12 +39,15 @@ for (const [w, h] of sizes) {
         expect(box.x + box.width).toBeLessThanOrEqual(w + 1);
       }
 
-      const canvas = page.locator("[data-story-canvas]");
-      const cb = (await canvas.boundingBox())!;
-      expect(cb.width).toBeGreaterThan(0);
-      expect(cb.height).toBeGreaterThan(0);
-      expect(cb.x).toBeGreaterThanOrEqual(-1);
-      expect(cb.x + cb.width).toBeLessThanOrEqual(w + 1);
+      // Sticky canvas on lg+; below lg every chapter carries its own phone instead.
+      const phones = page.locator(w >= 1024 ? "[data-story-canvas]" : "[data-step-phone]");
+      for (const p of await phones.all()) {
+        const cb = (await p.boundingBox())!;
+        expect(cb.width).toBeGreaterThan(0);
+        expect(cb.height).toBeGreaterThan(0);
+        expect(cb.x).toBeGreaterThanOrEqual(-1);
+        expect(cb.x + cb.width).toBeLessThanOrEqual(w + 1);
+      }
 
       for (const id of sections) {
         await page.locator(`#${id}`).evaluate((el) => el.scrollIntoView());
@@ -55,7 +58,7 @@ for (const [w, h] of sizes) {
 
       const wide = await page.evaluate(() =>
         [...document.querySelectorAll("main *")]
-          .filter((el) => !el.closest("[data-story-canvas], [aria-hidden=true]"))
+          .filter((el) => !el.closest("[data-story-canvas], [data-step-phone], [aria-hidden=true]"))
           .filter((el) => el.getBoundingClientRect().right > innerWidth + 1)
           .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 60)}`),
       );

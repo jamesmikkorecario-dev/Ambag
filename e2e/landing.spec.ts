@@ -21,7 +21,7 @@ async function scrollThrough(page: Page) {
 test("renders hero, phone and every section heading", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: hero.title })).toBeVisible();
-  await expect(page.locator("[data-story-canvas] [data-story-phone]")).toBeVisible();
+  await expect(page.locator("[data-story-phone]:visible, [data-step-phone]:visible").first()).toBeVisible();
   for (const title of [storyHeading.title, orgs.title, utang.title, pricing.title, faq.title, start.title]) {
     await expect(page.getByRole("heading", { level: 2, name: title })).toBeAttached();
   }
@@ -84,7 +84,7 @@ test("theme toggle flips html class and aria-pressed", async ({ page }) => {
 test("reduced motion keeps the phone and shows all chapter content", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator("[data-story-canvas] [data-story-phone]")).toBeVisible();
+  await expect(page.locator("[data-story-phone]:visible, [data-step-phone]:visible").first()).toBeVisible();
   const chapters = page.locator("article[data-chapter]");
   await expect(chapters).toHaveCount(4);
   for (const el of await chapters.all()) {
