@@ -36,7 +36,7 @@ export function SectionHeading({
   );
 }
 
-const frame = "mx-auto max-w-6xl px-5 py-20 sm:px-6 md:py-28 lg:px-8";
+const frame = "mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28 lg:px-8";
 const splits = {
   split: "grid gap-12 lg:grid-cols-2 lg:items-stretch lg:gap-16",
   "split-wide": "grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-16",

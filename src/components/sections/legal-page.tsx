@@ -7,7 +7,7 @@ type Doc = (typeof legal)["privacy"] | (typeof legal)["terms"];
 /** Plain reading page for Privacy and Terms: no motion, 65ch measure, same tokens as the landing page. */
 export function LegalPage({ doc }: { doc: Doc }) {
   return (
-    <main className="mx-auto max-w-[65ch] px-5 py-10 sm:py-16">
+    <main className="mx-auto max-w-[65ch] px-4 py-10 sm:py-16">
       <Link href="/" aria-label={legal.back} className="inline-flex min-h-11 items-center">
         <Logo size={28} />
       </Link>

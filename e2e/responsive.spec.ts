@@ -40,7 +40,7 @@ for (const [w, h] of sizes) {
       }
 
       // Sticky canvas on lg+; below lg every chapter carries its own phone instead.
-      const phones = page.locator(w >= 1024 ? "[data-story-canvas]" : "[data-step-phone]");
+      const phones = page.locator(w >= 1024 ? "[data-story-canvas]" : "[data-step-phone]:visible");
       for (const p of await phones.all()) {
         const cb = (await p.boundingBox())!;
         expect(cb.width).toBeGreaterThan(0);

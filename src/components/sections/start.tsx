@@ -5,7 +5,7 @@ import { start } from "@/lib/content";
 
 export function Start() {
   return (
-    <div className="cv [--cv-h:542px] min-[400px]:[--cv-h:454px] min-[500px]:[--cv-h:456px] sm:[--cv-h:460px] md:[--cv-h:442px] lg:[--cv-h:459px] px-3 pb-6 sm:px-6 lg:px-8">
+    <div className="cv [--cv-h:500px] min-[400px]:[--cv-h:403px] min-[500px]:[--cv-h:431px] sm:[--cv-h:436px] md:[--cv-h:410px] lg:[--cv-h:430px] px-4 pb-6 sm:px-6 lg:px-8">
       <div className="relative mx-auto max-w-[72rem] overflow-hidden rounded-[2.5rem] bg-[color-mix(in_oklab,var(--accent)_6%,var(--background))] shadow-[var(--neu-inset)]">
         <Section
           id={start.id}
@@ -15,7 +15,8 @@ export function Start() {
           headingClassName="max-w-[18ch]"
           className="!py-14 !pb-36 min-[400px]:max-[499px]:!pb-14 md:!py-20"
         >
-          <div className="flex flex-wrap items-center gap-3">
+          {/* Grid until the buttons fit one row: stacked buttons share the widest one's width. */}
+          <div className="grid w-fit gap-3 min-[500px]:flex min-[500px]:items-center">
             <ButtonLink href={start.primary.href}>{start.primary.label}</ButtonLink>
             <ButtonLink href={start.secondary.href} variant="soft">
               {start.secondary.label}

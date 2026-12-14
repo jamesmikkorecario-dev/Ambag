@@ -51,7 +51,7 @@ export function UtangTracker() {
                       <div className="flex min-w-0 flex-1 basis-32 items-center justify-between gap-3 sm:basis-auto">
                         <div className="min-w-0">
                           <p className="font-semibold">{r.name}</p>
-                          <p className="truncate text-sm text-muted-foreground" title={`${r.group} · ${r.days} days`}>
+                          <p className="text-sm text-muted-foreground">
                             {r.group} · {r.days} days
                           </p>
                         </div>
@@ -64,8 +64,8 @@ export function UtangTracker() {
                         onClick={() => remind(r.name, r.id)}
                         className={
                           done
-                            ? "neu-inset inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[color-mix(in_oklab,var(--accent)_10%,var(--background))] px-3.5 text-sm font-semibold text-accent aria-disabled:cursor-not-allowed sm:w-56"
-                            : `${buttonClass("soft", "sm", "w-full justify-center sm:w-56")} aria-disabled:cursor-not-allowed`
+                            ? "neu-inset inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[color-mix(in_oklab,var(--accent)_10%,var(--background))] px-3.5 text-sm font-semibold text-accent aria-disabled:cursor-not-allowed sm:w-48"
+                            : `${buttonClass("soft", "sm", "w-full justify-center sm:w-48")} aria-disabled:cursor-not-allowed`
                         }
                       >
                         <span className="relative grid size-4 place-items-center">

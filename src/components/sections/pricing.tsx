@@ -10,7 +10,7 @@ import { reveal } from "@/lib/motion";
 
 export function Pricing() {
   return (
-    <Section id={pricing.id} title={pricing.title} className="cv [--cv-h:1441px] sm:[--cv-h:1323px] md:[--cv-h:920px] lg:[--cv-h:915px]">
+    <Section id={pricing.id} title={pricing.title} className="cv [--cv-h:1350px] sm:[--cv-h:1290px] md:[--cv-h:870px] lg:[--cv-h:872px]">
       <div className="grid gap-6 md:grid-cols-2">
         {pricing.plans.map((plan, i) => {
           const headingId = `plan-${plan.id}`;
@@ -26,7 +26,7 @@ export function Pricing() {
                   <h3 id={headingId} className="text-xl font-bold tracking-tight">
                     {plan.name}
                   </h3>
-                  <p className="flex flex-wrap items-baseline gap-x-2">
+                  <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     {"later" in plan ? (
                       <del className="text-2xl font-bold text-muted-foreground decoration-accent decoration-2">
                         <span className="sr-only">{plan.laterLabel}</span>

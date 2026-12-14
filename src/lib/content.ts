@@ -42,7 +42,6 @@ export const hero = {
   body: "Track who paid, scan the resibo, and settle up by GCash or Maya.",
   primary: { label: "Start splitting", href: "/app" },
   secondary: { label: "See how it works", href: "#how-it-works" },
-  chipsLabel: "Built in",
   chips: ["QR Ph settle-up", "Receipt scan", "Offline expenses"] as const,
   /** Mobile (below sm) labels for the same chips, so all three fit on one row. */
   chipsShort: ["QR Ph", "Receipt scan", "Offline"] as const,

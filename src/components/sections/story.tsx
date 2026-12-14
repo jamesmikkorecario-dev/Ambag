@@ -8,7 +8,7 @@ import { storyEndPad } from "./story-layout";
 
 export function Story() {
   return (
-    <StoryProvider className="mx-auto max-w-6xl px-5 sm:px-6 lg:grid lg:grid-cols-2 lg:gap-10 lg:px-8">
+    <StoryProvider className="mx-auto max-w-6xl px-4 sm:px-6 lg:grid lg:grid-cols-2 lg:gap-10 lg:px-8">
       {/* lg+: sticky phone column spanning the whole story, pinned from hero to last chapter. Below lg: nothing sticky, each chapter carries its own phone. */}
       <StoryCanvas />
 

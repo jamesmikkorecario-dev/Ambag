@@ -13,7 +13,7 @@ export function Faq() {
       id={faq.id}
       title={faq.title}
       layout="split"
-      className="cv [--cv-h:900px] sm:[--cv-h:830px] md:[--cv-h:903px] lg:[--cv-h:780px]"
+      className="cv [--cv-h:830px] sm:[--cv-h:788px] md:[--cv-h:860px] lg:[--cv-h:775px]"
       aside={<Mascot pose="idle" size={220} className="pointer-events-none size-[180px] xl:size-[220px]" />}
     >
       <Accordion items={items} defaultOpen="q0" />

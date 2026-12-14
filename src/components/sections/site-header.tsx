@@ -88,7 +88,7 @@ function HeaderShell({ logoHref, nav: navSlot, actions, menu }: { logoHref: stri
   useMotionValueEvent(useScroll().scrollY, "change", (y) => setScrolled(y > 8));
 
   return (
-    <header id="top" className="sticky top-0 z-40 h-(--header-h) bg-background px-3 sm:px-6 lg:px-8">
+    <header id="top" className="sticky top-0 z-40 h-(--header-h) bg-background px-4 sm:px-6 lg:px-8">
       <div className="relative mx-auto flex h-full max-w-6xl items-center">
         <div className="relative w-full">
           {/* One elevation at a time: resting and scrolled layers cross-fade by opacity only, never box-shadow. */}
