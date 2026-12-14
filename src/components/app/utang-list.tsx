@@ -80,7 +80,6 @@ export function UtangList({ owed, owe }: { owed: UtangRow[]; owe: UtangRow[] }) 
       {rows.length === 0 ? (
         <EmptyState
           title={tab === 0 ? copy.owedEmptyTitle : copy.oweEmptyTitle}
-          body={tab === 0 ? copy.owedEmptyBody : copy.oweEmptyBody}
           art={<Mascot pose={tab === 0 ? "idle" : "sleepy"} size={72} />}
           className="py-6!"
         />

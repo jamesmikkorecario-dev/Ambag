@@ -51,7 +51,7 @@ export default async function GroupsPage() {
     <div className="space-y-6">
       <PageHeader
         title={copy.title}
-        subtitle={firstName ? copy.greeting(firstName) : copy.listLede}
+        subtitle={firstName ? copy.greeting(firstName) : undefined}
         action={
           <Link href="/app/groups/new" className={buttonClass("primary", "sm")}>
             <Plus aria-hidden className="size-4" />

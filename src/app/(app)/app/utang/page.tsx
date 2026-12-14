@@ -45,7 +45,7 @@ export default async function UtangPage() {
   } catch {
     return (
       <div className="space-y-6">
-        <PageHeader title={copy.title} subtitle={copy.lede} />
+        <PageHeader title={copy.title} />
         <p role="alert" className="text-danger">
           {copy.loadError}
         </p>
@@ -57,7 +57,7 @@ export default async function UtangPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={copy.title} subtitle={copy.lede} />
+      <PageHeader title={copy.title} />
       <BalanceTiles owed={sum(owed)} owe={sum(owe)} owedLabel={copy.friendsOweYou} oweLabel={copy.youOweTotal} />
       <UtangList owed={owed.sort(byAmount)} owe={owe.sort(byAmount)} />
     </div>
