@@ -3,6 +3,7 @@
 import { HandCoins, UserRound, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTabMemory } from "@/components/app/tab-memory";
 import { SlidingIndicator } from "@/components/ui/sliding-indicator";
 import { appNav } from "@/lib/app-content";
 
@@ -12,9 +13,12 @@ const items = [
   { href: "/app/profile", label: appNav.profile, Icon: UserRound },
 ];
 
+const roots = items.map((i) => i.href);
+
 /** The nav links: tab row on phones, column on lg. The layout wraps them in the bottom bar / rail. */
 export function AppNav() {
   const pathname = usePathname();
+  useTabMemory(roots);
   return (
     <nav data-app-chrome aria-label={appNav.label}>
       <ul className="flex gap-1 lg:flex-col">
@@ -24,6 +28,7 @@ export function AppNav() {
             <li key={href} className="flex-1">
               <Link
                 href={href}
+                data-app-tab={href}
                 aria-current={active ? "page" : undefined}
                 className={`neu-item flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-semibold whitespace-nowrap lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-[15px] ${active ? "text-accent" : "text-muted-foreground hover:text-foreground"}`}
               >

@@ -2,8 +2,9 @@
 
 import { Search, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { BalanceAmount } from "@/components/app/group-balance";
+import { useSessionState } from "@/components/app/tab-memory";
 import { Avatar } from "@/components/ui/avatar";
 import { groups as copy, groupSearch as t } from "@/lib/app-content";
 
@@ -16,9 +17,11 @@ const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCas
 
 /** Groups list with an iOS-style search field under the title. It sits in the page flow, so it scrolls away with the title and is back at the top. */
 export function GroupSearch({ rows, tiles }: { rows: Row[]; tiles: ReactNode }) {
-  const [query, setQuery] = useState("");
+  // Kept across tab switches. A stored query is ignored while the field is hidden (fewer than MIN_GROUPS groups).
+  const [stored, setQuery] = useSessionState("ambag:groups-q", "");
   const input = useRef<HTMLInputElement>(null);
   const searchable = rows.length >= MIN_GROUPS;
+  const query = searchable ? stored : "";
 
   useEffect(() => {
     if (!searchable) return;

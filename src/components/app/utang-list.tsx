@@ -2,7 +2,6 @@
 
 import { Clock } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 import { Mascot } from "@/components/brand/mascot";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
@@ -13,6 +12,7 @@ import { utang as copy } from "@/lib/app-content";
 import { formatCentavos } from "@/lib/money/format";
 import type { ReminderRow } from "@/app/(app)/app/utang/db";
 import { BalanceAmount } from "./group-balance";
+import { useSessionState } from "./tab-memory";
 import { UtangOwedActions } from "./utang-owed-row";
 
 export type UtangRow = {
@@ -71,7 +71,9 @@ function Row({ row, owed }: { row: UtangRow; owed: boolean }) {
 
 /** "Owed to you" / "You owe" tabs over the cross-group rows computed on the server. */
 export function UtangList({ owed, owe }: { owed: UtangRow[]; owe: UtangRow[] }) {
-  const [tab, setTab] = useState(0);
+  const [stored, setStored] = useSessionState("ambag:utang-tab", "0");
+  const tab = stored === "1" ? 1 : 0;
+  const setTab = (i: number) => setStored(String(i));
   const rows = tab === 0 ? owed : owe;
   return (
     <Tabs label={copy.tabsLabel} tabs={copy.tabs} value={tab} onChange={setTab} indicatorId="utang-tabs" panelClassName="mt-3">
