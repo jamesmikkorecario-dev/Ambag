@@ -78,106 +78,113 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
   const tint = mine > 0 ? "bg-success-soft" : mine < 0 ? "bg-accent-soft" : "neu-raised";
 
   return (
-    <div className="space-y-6">
+    // xl: summary, actions and expenses on the left; balances and exports in a side column. DOM order is the phone order.
+    <div data-wide className="space-y-6 xl:grid xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start xl:gap-x-8 xl:space-y-0 xl:gap-y-6">
       <RealtimeRefresh groupId={id} />
-      <PageHeader
-        back={{ href: "/app/groups", label: copy.back }}
-        title={group.data.name}
-        subtitle={groups.kind[group.data.kind]}
-        action={
-          <Link href={`/app/groups/${id}/members`} className={buttonClass("soft", "sm")}>
-            <Users aria-hidden />
-            {copy.manageMembers}
-          </Link>
-        }
-      />
+      <div className="xl:col-span-2">
+        <PageHeader
+          back={{ href: "/app/groups", label: copy.back }}
+          title={group.data.name}
+          subtitle={groups.kind[group.data.kind]}
+          action={
+            <Link href={`/app/groups/${id}/members`} className={buttonClass("soft", "sm")}>
+              <Users aria-hidden />
+              {copy.manageMembers}
+            </Link>
+          }
+        />
+      </div>
 
-      <section className="space-y-4">
-        <div className={`rounded-[28px] p-5 sm:p-6 ${tint}`}>
-          <p className={`text-3xl font-extrabold tracking-tight ${mine > 0 ? "text-success" : mine < 0 ? "text-accent" : ""}`}>{headline}</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {copy.totalSpent(formatCentavos(total))} · {copy.memberCount(members.data.length)}
-          </p>
-          {waiting ? (
-            <p className="mt-3 text-sm font-semibold">
-              <Link href={`/app/groups/${id}/settle`} className="underline underline-offset-2 hover:text-accent">
-                {settle.waitingOnYou(waiting)}
-              </Link>
+      <div className="space-y-6">
+        <section className="space-y-4">
+          <div className={`rounded-[28px] p-5 sm:p-6 ${tint}`}>
+            <p className={`text-3xl font-extrabold tracking-tight ${mine > 0 ? "text-success" : mine < 0 ? "text-accent" : ""}`}>{headline}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {copy.totalSpent(formatCentavos(total))} · {copy.memberCount(members.data.length)}
             </p>
-          ) : null}
-        </div>
-        {members.data.length === 1 ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent-soft p-4">
-            <div className="min-w-0 flex-1 basis-56">
-              <p className="font-semibold">{copy.inviteTitle}</p>
-              <p className="text-sm text-muted-foreground">{copy.inviteBody}</p>
-            </div>
-            <Link href={`/app/groups/${id}/members`} className={buttonClass("primary", "sm")}>
-              {copy.inviteAction}
-            </Link>
+            {waiting ? (
+              <p className="mt-3 text-sm font-semibold">
+                <Link href={`/app/groups/${id}/settle`} className="underline underline-offset-2 hover:text-accent">
+                  {settle.waitingOnYou(waiting)}
+                </Link>
+              </p>
+            ) : null}
           </div>
-        ) : null}
-        <div className="flex flex-wrap gap-3">
-          <Link href={`/app/groups/${id}/expenses/new`} className={buttonClass("primary", "md", "flex-1 sm:flex-none")}>
-            <Plus aria-hidden />
-            {copy.addExpense}
-          </Link>
-          <Link href={`/app/groups/${id}/settle`} className={buttonClass("soft", "md", "flex-1 sm:flex-none")}>
-            {settle.entry}
-          </Link>
-          {isOrg ? (
-            <Link href={`/app/groups/${id}/org`} className={buttonClass("soft", "md", "flex-1 sm:flex-none")}>
-              {org.entry}
-            </Link>
+          {members.data.length === 1 ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent-soft p-4">
+              <div className="min-w-0 flex-1 basis-56">
+                <p className="font-semibold">{copy.inviteTitle}</p>
+                <p className="text-sm text-muted-foreground">{copy.inviteBody}</p>
+              </div>
+              <Link href={`/app/groups/${id}/members`} className={buttonClass("primary", "sm")}>
+                {copy.inviteAction}
+              </Link>
+            </div>
           ) : null}
-        </div>
-      </section>
+          <div className="flex flex-wrap gap-3">
+            <Link href={`/app/groups/${id}/expenses/new`} className={buttonClass("primary", "md", "flex-1 sm:flex-none")}>
+              <Plus aria-hidden />
+              {copy.addExpense}
+            </Link>
+            <Link href={`/app/groups/${id}/settle`} className={buttonClass("soft", "md", "flex-1 sm:flex-none")}>
+              {settle.entry}
+            </Link>
+            {isOrg ? (
+              <Link href={`/app/groups/${id}/org`} className={buttonClass("soft", "md", "flex-1 sm:flex-none")}>
+                {org.entry}
+              </Link>
+            ) : null}
+          </div>
+        </section>
 
-      <section className="space-y-2">
-        <h2 className="text-lg font-bold">{copy.expensesTitle}</h2>
-        {expenses.data.length === 0 ? (
-          <EmptyState title={copy.expensesEmptyTitle} art={<Mascot pose="sleepy" size={72} />} className="py-6!" />
-        ) : (
-          <List label={copy.expensesTitle}>
-            {expenses.data.map((e) => {
-              const payer = payerOf(e.expense_payers);
-              return (
-                <ListRow
-                  key={e.id}
-                  href={`/app/groups/${id}/expenses/${e.id}`}
-                  leading={<Avatar name={payer.name} size="sm" />}
-                  title={e.title}
-                  subtitle={`${shortDate(e.spent_on)} · ${payer.line}`}
-                  trailing={
-                    <>
-                      <span className="block font-semibold">{formatCentavos(e.total)}</span>
-                      {held.has(e.id) ? <span className="block text-xs font-semibold text-muted-foreground">{org.badges[held.get(e.id)!]}</span> : null}
-                    </>
-                  }
-                />
-              );
-            })}
+        <section className="space-y-2">
+          <h2 className="text-lg font-bold">{copy.expensesTitle}</h2>
+          {expenses.data.length === 0 ? (
+            <EmptyState title={copy.expensesEmptyTitle} art={<Mascot pose="sleepy" size={72} />} className="py-6!" />
+          ) : (
+            <List label={copy.expensesTitle}>
+              {expenses.data.map((e) => {
+                const payer = payerOf(e.expense_payers);
+                return (
+                  <ListRow
+                    key={e.id}
+                    href={`/app/groups/${id}/expenses/${e.id}`}
+                    leading={<Avatar name={payer.name} size="sm" />}
+                    title={e.title}
+                    subtitle={`${shortDate(e.spent_on)} · ${payer.line}`}
+                    trailing={
+                      <>
+                        <span className="block font-semibold">{formatCentavos(e.total)}</span>
+                        {held.has(e.id) ? <span className="block text-xs font-semibold text-muted-foreground">{org.badges[held.get(e.id)!]}</span> : null}
+                      </>
+                    }
+                  />
+                );
+              })}
+            </List>
+          )}
+        </section>
+      </div>
+
+      <div className="space-y-6">
+        <section className="space-y-2">
+          <h2 className="text-lg font-bold">{copy.peopleTitle}</h2>
+          <List label={copy.peopleTitle}>
+            {members.data.map((m) => (
+              <ListRow
+                key={m.id}
+                leading={<Avatar name={m.display_name} size="sm" />}
+                title={m.id === me?.id ? `${m.display_name} (${copy.you})` : m.display_name}
+                trailing={<BalanceAmount cents={balanceOf.get(m.id) ?? 0} />}
+              />
+            ))}
           </List>
-        )}
-      </section>
+        </section>
 
-      <section className="space-y-2">
-        <h2 className="text-lg font-bold">{copy.peopleTitle}</h2>
-        <List label={copy.peopleTitle}>
-          {members.data.map((m) => (
-            <ListRow
-              key={m.id}
-              leading={<Avatar name={m.display_name} size="sm" />}
-              title={m.id === me?.id ? `${m.display_name} (${copy.you})` : m.display_name}
-              trailing={<BalanceAmount cents={balanceOf.get(m.id) ?? 0} />}
-            />
-          ))}
-        </List>
-      </section>
-
-      {/* Records for treasurers and anyone who wants a copy: secondary, so below the day-to-day content. */}
-      <div className="flex flex-wrap gap-3 border-t border-dashed border-border pt-5">
-        <ExportLinks groupId={id} />
+        {/* Records for treasurers and anyone who wants a copy: secondary, so below the day-to-day content. */}
+        <div className="flex flex-wrap gap-3 border-t border-dashed border-border pt-5">
+          <ExportLinks groupId={id} />
+        </div>
       </div>
     </div>
   );

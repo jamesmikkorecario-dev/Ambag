@@ -19,29 +19,31 @@ export const viewport: Viewport = { viewportFit: "cover" };
 export default function AppLayout({ children }: { children: ReactNode }) {
   const configured = supabaseEnv();
   return (
-    <div className={`flex min-h-dvh flex-col ${configured ? "lg:flex-row lg:gap-2 lg:p-3" : ""}`}>
-      {/* One theme toggle in the DOM (a second one broke hydration of the offline page). On lg the bar leaves the flow and the
-          toggle floats beside the rail's logo: rail inset 12px + padding 16px, logo row 48px tall, rail 240px wide, toggle 44px. */}
-      <header data-app-chrome className={`flex items-center justify-between px-4 pt-[env(safe-area-inset-top)] sm:px-6 ${configured ? "lg:fixed lg:top-[30px] lg:left-[192px] lg:z-30 lg:p-0" : ""}`}>
-        <Link href="/app/groups" aria-label="Ambag" className={`inline-flex min-h-14 items-center ${configured ? "lg:hidden" : ""}`}>
+    <div className={`flex min-h-dvh flex-col ${configured ? "md:flex-row md:gap-2 md:p-3" : ""}`}>
+      {/* One theme toggle in the DOM (a second one broke hydration of the offline page). From md the top bar leaves the flow and the
+          toggle floats over the rail: centred at its foot while it is 88px wide (inset 12px, toggle 44px), beside the logo on lg
+          (rail inset 12px + padding 16px, logo row 48px tall, rail 240px wide). */}
+      <header data-app-chrome className={`flex items-center justify-between px-4 pt-[env(safe-area-inset-top)] sm:px-6 ${configured ? "md:fixed md:bottom-7 md:left-[34px] md:z-30 md:p-0 lg:top-[30px] lg:bottom-auto lg:left-[192px]" : ""}`}>
+        <Link href="/app/groups" aria-label="Ambag" className={`inline-flex min-h-14 items-center ${configured ? "md:hidden" : ""}`}>
           <Logo size={28} />
         </Link>
         <ThemeToggle />
       </header>
       {configured ? (
         <>
-          {/* Floating bottom tab bar on phones; on lg a separated rail (own `bg-panel` layer) with logo, nav and theme toggle. */}
+          {/* Floating bottom tab bar on phones; from md a separated rail (own `bg-panel` layer) with logo, nav and theme toggle: icons over labels at 88px, full width on lg. */}
           <div
             data-app-chrome
-            className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-20 rounded-[24px] border border-border bg-panel p-1.5 shadow-[0_6px_20px_var(--shade)] sm:inset-x-6 lg:sticky lg:inset-x-auto lg:top-3 lg:bottom-auto lg:flex lg:h-[calc(100dvh-1.5rem)] lg:w-60 lg:shrink-0 lg:flex-col lg:rounded-[28px] lg:p-4 lg:shadow-none"
+            className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-20 rounded-[24px] border border-border bg-panel p-1.5 shadow-[0_6px_20px_var(--shade)] sm:inset-x-6 md:sticky md:inset-x-auto md:top-3 md:bottom-auto md:flex md:h-[calc(100dvh-1.5rem)] md:w-22 md:shrink-0 md:flex-col md:rounded-[28px] md:p-2 md:shadow-none lg:w-60 lg:p-4"
           >
-            <Link href="/app/groups" aria-label="Ambag" className="mb-4 hidden min-h-12 items-center px-3 lg:inline-flex">
-              <Logo size={32} />
+            <Link href="/app/groups" aria-label="Ambag" className="mb-4 hidden min-h-12 items-center justify-center md:inline-flex lg:justify-start lg:px-3">
+              <Logo size={32} wordmarkClassName="max-lg:hidden" />
             </Link>
             <AppNav />
           </div>
-          <main className="min-w-0 flex-1 px-4 pt-2 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
-            <div className="mx-auto w-full max-w-3xl">
+          <main className="min-w-0 flex-1 px-4 pt-2 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 md:pt-8 md:pb-12 lg:px-10">
+            {/* Readable column; a page that wants the width at xl (two columns) marks its root `data-wide`. */}
+            <div className="mx-auto w-full max-w-2xl xl:has-data-wide:max-w-5xl">
               <div data-app-chrome>
                 <OfflineStatus />
                 <OfflineQueuedRows />

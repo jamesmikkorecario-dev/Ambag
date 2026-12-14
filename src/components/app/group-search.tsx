@@ -82,7 +82,7 @@ export function GroupSearch({ rows, tiles }: { rows: Row[]; tiles: ReactNode }) 
         <p className="neu-inset rounded-2xl px-6 py-6 text-center text-muted-foreground">{t.none(query.trim())}</p>
       ) : (
         /* Each group is its own pressable card: raised at rest, sinks when pressed (DESIGN §4 neu-pressable). */
-        <ul aria-label={copy.title} className="flex flex-col gap-3">
+        <ul aria-label={copy.title} className="flex flex-col gap-3 @3xl:grid @3xl:grid-cols-2">
           {shown.map((g) => (
             <li key={g.id}>
               <Link href={`/app/groups/${g.id}`} className="neu-pressable flex min-h-[72px] items-center gap-3 rounded-[20px] px-4 py-3">

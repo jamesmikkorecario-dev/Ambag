@@ -48,34 +48,39 @@ export default async function GroupsPage() {
   const firstName = mine?.[0]?.display_name.trim().split(/\s+/)[0];
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title={copy.title}
-        subtitle={firstName ? copy.greeting(firstName) : undefined}
-        action={
-          <Link href="/app/groups/new" className={buttonClass("primary", "sm")}>
-            <Plus aria-hidden className="size-4" />
-            {copy.newGroup}
-          </Link>
-        }
-      />
-      {/* The checklist carries its own install step; the banner only stands in once it is hidden. */}
-      {!checklist && <InstallCard variant="banner" />}
-      {error ? (
-        <p role="alert" className="text-danger">
-          {copy.loadError}
-        </p>
-      ) : rows.length === 0 ? (
-        <section className="space-y-4">
-          <EmptyState title={copy.emptyTitle} body={copy.emptyBody} art={<Mascot pose="idle" size={72} />} className="py-6!" />
-          <Link href="/app/groups/new" className={buttonClass("primary", "md", "w-full sm:w-auto")}>
-            {copy.emptyAction}
-          </Link>
-        </section>
-      ) : (
-        <GroupSearch rows={rows} tiles={owed || owe ? <BalanceTiles owed={owed} owe={owe} owedLabel={copy.balance.owedTotal} oweLabel={copy.balance.oweTotal} /> : <SettledPanel />} />
-      )}
-      {/* Under the list: the page is one narrow column, so there is no beside; groups come first, setup is a nudge. */}
+    // xl: the checklist moves beside the groups; once hidden, the groups use the full width (two columns of cards).
+    <div data-wide className={`space-y-6 ${checklist ? "xl:grid xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start xl:gap-x-8 xl:gap-y-6 xl:space-y-0" : ""}`}>
+      <div className="xl:col-span-2">
+        <PageHeader
+          title={copy.title}
+          subtitle={firstName ? copy.greeting(firstName) : undefined}
+          action={
+            <Link href="/app/groups/new" className={buttonClass("primary", "sm")}>
+              <Plus aria-hidden className="size-4" />
+              {copy.newGroup}
+            </Link>
+          }
+        />
+      </div>
+      <div className="@container space-y-6">
+        {/* The checklist carries its own install step; the banner only stands in once it is hidden. */}
+        {!checklist && <InstallCard variant="banner" />}
+        {error ? (
+          <p role="alert" className="text-danger">
+            {copy.loadError}
+          </p>
+        ) : rows.length === 0 ? (
+          <section className="space-y-4">
+            <EmptyState title={copy.emptyTitle} body={copy.emptyBody} art={<Mascot pose="idle" size={72} />} className="py-6!" />
+            <Link href="/app/groups/new" className={buttonClass("primary", "md", "w-full sm:w-auto")}>
+              {copy.emptyAction}
+            </Link>
+          </section>
+        ) : (
+          <GroupSearch rows={rows} tiles={owed || owe ? <BalanceTiles owed={owed} owe={owe} owedLabel={copy.balance.owedTotal} oweLabel={copy.balance.oweTotal} /> : <SettledPanel />} />
+        )}
+      </div>
+      {/* After the groups in the DOM: setup is a nudge, not the first thing read. */}
       {checklist}
     </div>
   );
