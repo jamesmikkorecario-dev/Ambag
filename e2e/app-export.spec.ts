@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { expect, test } from "./fixtures";
+import { adminSignUp } from "./admin";
 import { exportCopy } from "../src/lib/app-content-export";
 
 // Needs local Supabase (`npx supabase start`) with the R4 migration applied, and the app built with its env vars.
@@ -18,7 +19,7 @@ test("CSV export and printable report", async ({ page }, info) => {
       setAll: (list) => list.forEach((c) => (c.value ? jar.set(c.name, c.value) : jar.delete(c.name))),
     },
   });
-  const { error: authError } = await sb.auth.signUp({ email: `e2e-export-${stamp}@example.com`, password: "password123", options: { data: { full_name: "Ana" } } });
+  const { error: authError } = await adminSignUp(sb, { email: `e2e-export-${stamp}@example.com`, password: "password123", options: { data: { full_name: "Ana" } } });
   expect(authError).toBeNull();
   await sb.auth.getSession();
   const baseURL = info.project.use.baseURL!;

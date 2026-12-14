@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import type { Page, TestInfo } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { adminSignUp } from "./admin";
 import { expense as copy } from "../src/lib/app-content-expense";
 import { scan } from "../src/lib/app-content-scan";
 
@@ -21,7 +22,7 @@ async function signUp(name: string, stamp: string) {
       setAll: (list) => list.forEach((c) => (c.value ? jar.set(c.name, c.value) : jar.delete(c.name))),
     },
   });
-  const { error } = await sb.auth.signUp({ email: `e2e-scan-${stamp}-${name.toLowerCase()}@example.com`, password: "password123", options: { data: { full_name: name } } });
+  const { error } = await adminSignUp(sb, { email: `e2e-scan-${stamp}-${name.toLowerCase()}@example.com`, password: "password123", options: { data: { full_name: name } } });
   expect(error).toBeNull();
   await sb.auth.getSession();
   return { sb, cookies: [...jar].map(([name, value]) => ({ name, value })) };

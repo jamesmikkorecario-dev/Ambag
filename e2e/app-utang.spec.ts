@@ -2,6 +2,7 @@ import { analyzeAxe } from "./axe";
 import { createServerClient } from "@supabase/ssr";
 import type { BrowserContext, Page, TestInfo } from "@playwright/test";
 import { expect, prepare, test } from "./fixtures";
+import { adminSignUp } from "./admin";
 import { profile, push, reminder, utang } from "../src/lib/app-content";
 import { exportCopy } from "../src/lib/app-content-export";
 import QRCode from "qrcode";
@@ -33,7 +34,7 @@ async function newUser(info: TestInfo, tag: string, name: string) {
       setAll: (list) => list.forEach(({ name, value }) => jar.set(name, value)),
     },
   });
-  const { data, error } = await sb.auth.signUp({
+  const { data, error } = await adminSignUp(sb, {
     email: `e2e-utang-${tag}-${Date.now()}-${info.project.name}-${info.parallelIndex}@example.com`,
     password: "password123",
     options: { data: { full_name: name } },

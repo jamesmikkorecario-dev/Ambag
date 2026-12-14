@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import type { Page } from "@playwright/test";
 import { expect, prepare, test } from "./fixtures";
+import { adminSignUp } from "./admin";
 import { expense } from "../src/lib/app-content-expense";
 import { offline as copy } from "../src/lib/app-content-offline";
 
@@ -19,7 +20,7 @@ async function signUp(stamp: string) {
       setAll: (list) => list.forEach((c) => (c.value ? jar.set(c.name, c.value) : jar.delete(c.name))),
     },
   });
-  const { error } = await sb.auth.signUp({ email: `e2e-offline-${stamp}@example.com`, password: "password123", options: { data: { full_name: "Ana" } } });
+  const { error } = await adminSignUp(sb, { email: `e2e-offline-${stamp}@example.com`, password: "password123", options: { data: { full_name: "Ana" } } });
   expect(error).toBeNull();
   await sb.auth.getSession();
   return { sb, cookies: [...jar].map(([name, value]) => ({ name, value })) };

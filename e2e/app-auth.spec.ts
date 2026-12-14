@@ -1,12 +1,16 @@
+import { createClient } from "@supabase/supabase-js";
+import { adminSignUp } from "./admin";
 import { analyzeAxe } from "./axe";
 import { expect, test } from "./fixtures";
 import { appNav, groups, profile, signIn } from "../src/lib/app-content";
-import { legal, signUpHref } from "../src/lib/content";
+import { legal } from "../src/lib/content";
 
 // Needs local Supabase (`npx supabase start`) with Mailpit on :54324, and the app built with its env vars.
 test.skip(process.env.SUPABASE_E2E !== "1", "set SUPABASE_E2E=1 with local Supabase running");
 
 const MAILPIT = "http://127.0.0.1:54324/api/v1";
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
+const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
 
 async function latestLink(email: string) {
   for (let i = 0; i < 20; i++) {
@@ -21,15 +25,24 @@ async function latestLink(email: string) {
   throw new Error("no magic link in Mailpit");
 }
 
-test("landing's sign-up link opens sign-up mode, and the page links back to the landing page", async ({ page }) => {
-  await page.goto(signUpHref);
-  await expect(page.getByRole("heading", { level: 1, name: signIn.signupTitle })).toBeVisible();
+test("old sign-up links open the sign-in page, which links back to the landing page", async ({ page }) => {
+  await page.goto("/sign-in?mode=signup");
+  await expect(page.getByRole("heading", { level: 1, name: signIn.title })).toBeVisible();
   await page.getByRole("link", { name: legal.back }).click();
   await expect(page).toHaveURL(/\/$/);
 });
 
+test("an email link for an address with no account is refused: new accounts use Google", async ({ page }, info) => {
+  await page.goto("/sign-in");
+  await page.getByRole("button", { name: signIn.useLink }).click();
+  await page.getByLabel(signIn.emailLabel).fill(`e2e-new-${Date.now()}-${info.project.name}-${info.parallelIndex}@example.com`);
+  await page.getByRole("button", { name: signIn.submit }).click();
+  await expect(page.getByText("New accounts use Continue with Google.")).toBeVisible();
+});
+
 test("magic link sign-in, app shell, sign out", async ({ page }, info) => {
   const email = `e2e-${Date.now()}-${info.project.name}-${info.parallelIndex}@example.com`;
+  await adminSignUp(createClient(SUPABASE_URL, SUPABASE_KEY), { email, password: "password123" });
 
   await page.goto("/app");
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fapp$/);

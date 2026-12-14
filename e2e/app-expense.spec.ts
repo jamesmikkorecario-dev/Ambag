@@ -2,6 +2,7 @@ import { analyzeAxe } from "./axe";
 import { createClient } from "@supabase/supabase-js";
 import type { Page, TestInfo } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { adminSignUp } from "./admin";
 import { signIn } from "../src/lib/app-content";
 import { expense as copy } from "../src/lib/app-content-expense";
 
@@ -31,7 +32,7 @@ async function setup(page: Page, info: TestInfo) {
   const stamp = `${Date.now()}-${info.project.name}-${info.parallelIndex}`;
   const email = `e2e-exp-${stamp}@example.com`;
   const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
-  const { error: upError } = await sb.auth.signUp({ email, password: "password123" });
+  const { error: upError } = await adminSignUp(sb, { email, password: "password123" });
   expect(upError).toBeNull();
   const { data: group, error } = await sb.from("groups").insert({ name: `Trip ${stamp}` }).select("id").single();
   expect(error).toBeNull();

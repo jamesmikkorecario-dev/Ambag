@@ -1,6 +1,7 @@
 import { analyzeAxe } from "./axe";
 import type { Page } from "@playwright/test";
 import { expect, prepare, test } from "./fixtures";
+import { adminSignUp } from "./admin";
 import { createClient } from "@supabase/supabase-js";
 import { deleteGroup, group, groupSearch, groups, invite, join, members, profile, setup, signIn } from "../src/lib/app-content";
 
@@ -26,6 +27,9 @@ async function latestLink(email: string) {
   throw new Error("no magic link in Mailpit");
 }
 
+/** Magic links only sign in existing users (new accounts are Google-only), so create the account first. */
+const createUser = (email: string) => adminSignUp(createClient(SUPABASE_URL, SUPABASE_KEY), { email, password: "password123" });
+
 /** Requests a magic link on the sign-in page the browser is on, then opens it. */
 async function signInHere(page: Page, email: string) {
   await page.getByRole("button", { name: signIn.useLink }).click();
@@ -47,6 +51,7 @@ test("create group, add guest, invite; a second user joins", async ({ page, brow
 
   // A signs in and lands on the groups list; being signed in, /sign-in sends them back.
   await page.goto("/sign-in");
+  await createUser(`${nameA}@example.com`);
   await signInHere(page, `${nameA}@example.com`);
   await expect(page).toHaveURL(/\/app\/groups$/);
   await page.goto("/sign-in?next=%2Fapp%2Fprofile");
@@ -102,6 +107,7 @@ test("create group, add guest, invite; a second user joins", async ({ page, brow
     const b = await second.newPage();
     await b.goto(link);
     await expect(b).toHaveURL(/\/sign-in\?next=%2Fapp%2Fjoin%2F/);
+    await createUser(`${nameB}@example.com`);
     await signInHere(b, `${nameB}@example.com`);
     await expect(b.getByRole("heading", { name: join.title })).toBeVisible();
     await b.getByRole("button", { name: join.submit }).click();
@@ -170,7 +176,7 @@ test("search appears from six groups, filters ignoring case and accents, Escape 
   const stamp = `${Date.now()}-${info.project.name}-${info.parallelIndex}`;
   const email = `e2e-search-${stamp}@example.com`;
   const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
-  expect((await sb.auth.signUp({ email, password: "password123" })).error).toBeNull();
+  expect((await adminSignUp(sb, { email, password: "password123" })).error).toBeNull();
   const add = async (names: string[]) => {
     const { error } = await sb.from("groups").insert(names.map((name) => ({ name })));
     expect(error).toBeNull();
@@ -213,7 +219,7 @@ test("a new user sees the setup checklist, ticks payment details, hides it for g
   const stamp = `${Date.now()}-${info.project.name}-${info.parallelIndex}`;
   const email = `e2e-setup-${stamp}@example.com`;
   const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
-  expect((await sb.auth.signUp({ email, password: "password123" })).error).toBeNull();
+  expect((await adminSignUp(sb, { email, password: "password123" })).error).toBeNull();
   expect((await sb.from("groups").insert({ name: `Setup ${stamp}` })).error).toBeNull();
   const panel = page.getByRole("region", { name: setup.title });
   // Chromium cannot install, so the Home Screen item is hidden there: 3 items, or 4 where the browser can install.

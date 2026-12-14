@@ -34,8 +34,6 @@ export const nav = [
 /** Header and footer: into the app (/app shows the sign-in page when signed out). */
 export const cta = { label: "Open Ambag", href: "/app" } as const;
 export const signInLink = { label: "Sign in", href: "/sign-in" } as const;
-/** Sign-up mode of the sign-in page. */
-export const signUpHref = "/sign-in?mode=signup";
 
 export const hero = {
   title: "Split the bill, not the barkada.",
@@ -333,7 +331,7 @@ export const faq = {
     { q: "Does it work offline?", a: "You can add and edit expenses offline, and they sync when you're back online. Settling up, invites and receipt scan need a connection. The first scan also downloads a few MB of reading data." },
     { q: "Can we split unevenly?", a: "Yes. Split equally, by item from the receipt, by shares, or by exact amounts." },
     { q: "Is it free?", a: "Barkada groups are free. Org groups are free while Ambag is in beta; after beta we plan to charge ₱49.99 a month per org, and orgs that join during beta stay free." },
-    { q: "Can I reset my password?", a: "Not yet. Pick a password you'll remember, or continue with Google." },
+    { q: "Can I reset my password?", a: "Not yet. New accounts use Google, so there’s no password to forget. If you made an account with a password earlier, keep it somewhere safe." },
     { q: "Is my data private?", a: "Only people in a group see its expenses. Receipt photos stay in that group." },
   ],
 } as const;
@@ -341,8 +339,8 @@ export const faq = {
 export const start = {
   id: "start-splitting",
   title: "Split your next bill with Ambag.",
-  body: "Built for PUP orgs and barkadas. Create a free account with your email, or continue with Google.",
-  primary: { label: "Create a free account", href: signUpHref },
+  body: "Built for PUP orgs and barkadas. Sign up free with your Google account.",
+  primary: { label: "Get started free", href: signInLink.href },
   secondary: { label: "I already have an account", href: signInLink.href },
 };
 

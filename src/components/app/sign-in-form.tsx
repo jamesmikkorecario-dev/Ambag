@@ -8,22 +8,22 @@ import { Field } from "@/components/ui/field";
 import { signIn as copy } from "@/lib/app-content";
 import { createClient } from "@/lib/supabase/client";
 
-type Mode = "signin" | "signup" | "link";
-type Errors = Partial<Record<"name" | "email" | "password" | "form", string>>;
+type Mode = "signin" | "link";
+type Errors = Partial<Record<"email" | "password" | "form", string>>;
 
 const schema = {
-  name: z.string().trim().min(1).max(60),
   email: z.email(),
   password: z.string().min(8).max(72), // 72: bcrypt ignores bytes past this
 };
 
 /**
- * Password sign-in and sign-up (works without an email service), plus the magic-link flow when email sending is
- * configured (`emailLinks`). Errors name the fix; the first invalid field gets focus.
+ * New accounts are created with Google only (the database rejects password sign-ups). Existing accounts can still sign
+ * in with their password (works without an email service), plus the magic-link flow when email sending is configured
+ * (`emailLinks`). Errors name the fix; the first invalid field gets focus.
  */
-export function SignInForm({ next, startInSignUp, linkFailed, emailLinks, google }: { next: string; startInSignUp: boolean; linkFailed: boolean; emailLinks: boolean; google: boolean }) {
+export function SignInForm({ next, linkFailed, emailLinks, google }: { next: string; linkFailed: boolean; emailLinks: boolean; google: boolean }) {
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>(startInSignUp ? "signup" : "signin");
+  const [mode, setMode] = useState<Mode>("signin");
   const [errors, setErrors] = useState<Errors>(linkFailed ? { form: copy.linkError } : {});
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string>();
@@ -53,9 +53,7 @@ export function SignInForm({ next, startInSignUp, linkFailed, emailLinks, google
     const data = new FormData(e.currentTarget);
     const email = schema.email.safeParse(String(data.get("email") ?? "").trim());
     const password = schema.password.safeParse(data.get("password") ?? "");
-    const name = schema.name.safeParse(data.get("name") ?? "");
     const next_: Errors = {};
-    if (mode === "signup" && !name.success) next_.name = copy.nameInvalid;
     if (!email.success) next_.email = copy.emailInvalid;
     if (mode !== "link" && !password.success) next_.password = copy.passwordInvalid;
     setErrors(next_);
@@ -72,28 +70,12 @@ export function SignInForm({ next, startInSignUp, linkFailed, emailLinks, google
           email: email.data!,
           options: { emailRedirectTo: `${location.origin}/auth/confirm?next=${encodeURIComponent(next)}` },
         });
-        if (error) return setErrors({ form: copy.error });
+        // A 400 is the server refusing to create an account for an unknown email; its message says to use Google.
+        if (error) return setErrors({ form: error.status === 400 ? error.message : copy.error });
         return setSentTo(email.data);
       }
-      const { data: res, error } =
-        mode === "signup"
-          ? await auth.signUp({ email: email.data!, password: password.data!, options: { data: { full_name: name.data } } })
-          : await auth.signInWithPassword({ email: email.data!, password: password.data! });
-      if (error) {
-        const code = error.code ?? "";
-        return setErrors({
-          form:
-            code === "invalid_credentials"
-              ? copy.wrongPassword
-              : code === "user_already_exists" || code === "email_exists"
-                ? copy.emailTaken
-                : code === "weak_password"
-                  ? copy.passwordInvalid
-                  : copy.error,
-        });
-      }
-      // Sign-up with an existing email returns no session and no error (enumeration protection): treat as taken.
-      if (!res.session) return setErrors({ form: copy.emailTaken });
+      const { error } = await auth.signInWithPassword({ email: email.data!, password: password.data! });
+      if (error) return setErrors({ form: error.code === "invalid_credentials" ? copy.wrongPassword : copy.error });
       router.replace(next);
       router.refresh();
     } catch {
@@ -116,18 +98,17 @@ export function SignInForm({ next, startInSignUp, linkFailed, emailLinks, google
     );
   }
 
-  const title = mode === "signup" ? copy.signupTitle : copy.title;
-  const lede = mode === "signup" ? copy.signupLede : mode === "link" ? copy.linkLede : copy.lede;
-  const submit = busy ? (mode === "link" ? copy.sending : copy.signingIn) : mode === "signup" ? copy.signUpSubmit : mode === "link" ? copy.submit : copy.signInSubmit;
+  const lede = mode === "link" ? copy.linkLede : google ? copy.lede : copy.passwordLede;
+  const submit = busy ? (mode === "link" ? copy.sending : copy.signingIn) : mode === "link" ? copy.submit : copy.signInSubmit;
   const linkButton = "min-h-11 self-start text-sm font-semibold underline underline-offset-4 hover:text-accent";
 
   return (
     <div>
-      <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight">{copy.title}</h1>
       <p className="mt-2 mb-4 max-w-[46ch] text-muted-foreground">{lede}</p>
       {google && mode !== "link" && (
         <>
-          <Button type="button" variant="soft" disabled={busy || !hydrated} onClick={withGoogle} className="w-full">
+          <Button type="button" disabled={busy || !hydrated} onClick={withGoogle} className="w-full">
             <GoogleMark />
             {copy.google}
           </Button>
@@ -136,6 +117,7 @@ export function SignInForm({ next, startInSignUp, linkFailed, emailLinks, google
             {copy.or}
             <span className="h-px flex-1 bg-border" />
           </p>
+          <p className="mb-3 text-sm text-muted-foreground">{copy.passwordNote}</p>
         </>
       )}
       <form ref={form} method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
@@ -144,36 +126,27 @@ export function SignInForm({ next, startInSignUp, linkFailed, emailLinks, google
             {errors.form}
           </p>
         )}
-        {mode === "signup" && (
-          <Field name="name" autoComplete="name" maxLength={60} label={copy.nameLabel} placeholder={copy.namePlaceholder} error={errors.name} />
-        )}
         <Field name="email" type="email" autoComplete="email" maxLength={254} label={copy.emailLabel} placeholder={copy.emailPlaceholder} error={errors.email} />
         {mode !== "link" && (
           <Field
             name="password"
             type="password"
             maxLength={72}
-            autoComplete={mode === "signup" ? "new-password" : "current-password"}
+            autoComplete="current-password"
             label={copy.passwordLabel}
-            hint={mode === "signup" && !errors.password ? copy.passwordHint : undefined}
             error={errors.password}
           />
         )}
-        <Button type="submit" disabled={busy || !hydrated} className="self-end">
+        <Button type="submit" variant={google && mode !== "link" ? "soft" : "primary"} disabled={busy || !hydrated} className="self-end">
           {submit}
         </Button>
-        <div className="mt-1 flex flex-col gap-0.5 border-t border-dashed border-border pt-2">
-          {mode !== "link" && (
-            <button type="button" className={linkButton} onClick={() => switchTo(mode === "signin" ? "signup" : "signin")}>
-              {mode === "signin" ? copy.toSignUp : copy.toSignIn}
-            </button>
-          )}
-          {emailLinks && (
+        {emailLinks && (
+          <div className="mt-1 flex flex-col gap-0.5 border-t border-dashed border-border pt-2">
             <button type="button" className={linkButton} onClick={() => switchTo(mode === "link" ? "signin" : "link")}>
               {mode === "link" ? copy.usePassword : copy.useLink}
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </form>
     </div>
   );

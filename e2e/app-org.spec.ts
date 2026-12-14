@@ -2,6 +2,7 @@ import { analyzeAxe } from "./axe";
 import { createServerClient } from "@supabase/ssr";
 import type { Page } from "@playwright/test";
 import { expect, prepare, test } from "./fixtures";
+import { adminSignUp } from "./admin";
 import { group as homeCopy } from "../src/lib/app-content";
 import { expense } from "../src/lib/app-content-expense";
 import { formatCentavos } from "../src/lib/money/format";
@@ -22,7 +23,7 @@ async function signUp(name: string, stamp: string) {
       setAll: (list) => list.forEach((c) => (c.value ? jar.set(c.name, c.value) : jar.delete(c.name))),
     },
   });
-  const { error } = await sb.auth.signUp({ email: `e2e-org-${stamp}-${name.toLowerCase()}@example.com`, password: "password123", options: { data: { full_name: name } } });
+  const { error } = await adminSignUp(sb, { email: `e2e-org-${stamp}-${name.toLowerCase()}@example.com`, password: "password123", options: { data: { full_name: name } } });
   expect(error).toBeNull();
   await sb.auth.getSession();
   return { sb, cookies: [...jar].map(([name, value]) => ({ name, value })) };
