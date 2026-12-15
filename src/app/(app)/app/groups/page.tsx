@@ -49,7 +49,7 @@ export default async function GroupsPage() {
 
   return (
     // xl: the checklist moves beside the groups; once hidden, the groups use the full width (two columns of cards).
-    <div data-wide className={`space-y-6 ${checklist ? "xl:grid xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start xl:gap-x-8 xl:gap-y-6 xl:space-y-0" : ""}`}>
+    <div className={`space-y-6 ${checklist ? "xl:grid xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start xl:gap-x-8 xl:gap-y-6 xl:space-y-0" : ""}`}>
       <div className="xl:col-span-2">
         <PageHeader
           title={copy.title}

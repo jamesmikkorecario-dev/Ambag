@@ -55,7 +55,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
   if (!canEdit) {
     const date = new Date(`${e.spent_on}T00:00:00Z`).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
     return (
-      <>
+      <div className="xl:max-w-2xl">
         <h1 className="text-2xl font-extrabold tracking-tight">{e.title}</h1>
         <p className="text-muted-foreground">
           {copy.inGroup(group.name)} · {date}
@@ -78,7 +78,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
         <Link href={back} className={`${buttonClass("soft")} mt-4`}>
           {copy.backToGroup}
         </Link>
-      </>
+      </div>
     );
   }
 
@@ -98,7 +98,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
   );
   const category = ORG_CATEGORIES.find((c) => c === e.category);
   return (
-    <>
+    <div className="xl:max-w-2xl">
       <ExpenseForm
         initial={{ ...input, category }}
         members={members}
@@ -115,6 +115,6 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
         {receipt}
       </ExpenseForm>
       <ExpenseDelete groupId={id} expenseId={e.id} title={e.title} amount={total} backHref={back} />
-    </>
+    </div>
   );
 }

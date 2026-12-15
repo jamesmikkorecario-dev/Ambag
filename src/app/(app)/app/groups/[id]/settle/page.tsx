@@ -69,7 +69,7 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
   const headline = balance < 0 ? copy.position.owe(-balance) : balance > 0 ? copy.position.owed(balance) : copy.position.even;
 
   return (
-    <>
+    <div className="xl:max-w-2xl">
       <RealtimeRefresh groupId={id} />
       <BackLink href={`/app/groups/${id}`}>{copy.back}</BackLink>
       <h1 className="mt-1 mb-1 text-2xl font-extrabold tracking-tight">{copy.title}</h1>
@@ -199,6 +199,6 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
       ))}
 
       {!rows.length ? <EmptyState title={copy.emptyTitle} art={<Mascot pose="cheer" size={96} />} /> : null}
-    </>
+    </div>
   );
 }

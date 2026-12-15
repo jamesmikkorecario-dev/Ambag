@@ -79,7 +79,7 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
 
   return (
     // xl: summary, actions and expenses on the left; balances and exports in a side column. DOM order is the phone order.
-    <div data-wide className="space-y-6 xl:grid xl:grid-cols-[minmax(0,1fr)_23rem] xl:items-start xl:gap-x-8 xl:space-y-0 xl:gap-y-6">
+    <div className="space-y-6 xl:grid xl:grid-cols-[minmax(0,1fr)_23rem] xl:items-start xl:gap-x-8 xl:space-y-0 xl:gap-y-6">
       <RealtimeRefresh groupId={id} />
       <div className="xl:col-span-2">
         <PageHeader

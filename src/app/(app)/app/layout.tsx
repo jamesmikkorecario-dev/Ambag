@@ -42,8 +42,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <AppNav />
           </div>
           <main className="min-w-0 flex-1 px-4 pt-2 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 md:pt-8 md:pb-12 lg:px-10">
-            {/* Readable column; a page that wants the width at xl (two columns) marks its root `data-wide`. */}
-            <div className="mx-auto w-full max-w-2xl xl:has-data-wide:max-w-5xl">
+            {/* One frame for every page, so titles never shift between pages. Form pages cap their own content with xl:max-w-2xl. */}
+            <div className="mx-auto w-full max-w-2xl xl:max-w-5xl">
               <div data-app-chrome>
                 <OfflineStatus />
                 <OfflineQueuedRows />

@@ -27,7 +27,7 @@ export default async function ProfilePage() {
   const name = data?.display_name || user.email || "";
   return (
     // xl: the settings you edit on the left, install and notifications in a side column. DOM order is the phone order.
-    <div data-wide className="space-y-6 xl:grid xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start xl:gap-x-8 xl:space-y-0 xl:gap-y-6">
+    <div className="space-y-6 xl:grid xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start xl:gap-x-8 xl:space-y-0 xl:gap-y-6">
       <div className="xl:col-span-2">
         <PageHeader title={copy.title} subtitle={name === user.email ? name : `${name} · ${user.email}`} action={<SignOutForm label={copy.signOut} />} />
       </div>
