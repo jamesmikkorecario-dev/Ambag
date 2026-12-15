@@ -19,7 +19,7 @@ export const viewport: Viewport = { viewportFit: "cover" };
 export default function AppLayout({ children }: { children: ReactNode }) {
   const configured = supabaseEnv();
   return (
-    <div className={`flex min-h-dvh flex-col ${configured ? "md:flex-row md:gap-2 md:p-3" : ""}`}>
+    <div className={`flex min-h-dvh flex-col ${configured ? "md:flex-row md:p-3" : ""}`}>
       {/* One theme toggle in the DOM (a second one broke hydration of the offline page). From md the top bar leaves the flow and the
           toggle floats over the rail: centred at its foot while it is 88px wide (inset 12px, toggle 44px), beside the logo on lg
           (rail inset 12px + padding 16px, logo row 48px tall, rail 240px wide). */}
@@ -31,17 +31,19 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       </header>
       {configured ? (
         <>
-          {/* Floating bottom tab bar on phones; from md a separated rail (own `bg-panel` layer) with logo, nav and theme toggle: icons over labels at 88px, full width on lg. */}
+          {/* Floating bottom tab bar on phones; from md a separated rail (own `bg-panel` layer) with logo, nav and theme toggle: icons over labels at 88px, full width on lg.
+              Fixed, not sticky: a sticky rail moved with touchpad overscroll and got nudged at fractional zoom at the end of a page. */}
           <div
             data-app-chrome
-            className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-20 rounded-[24px] border border-border bg-panel p-1.5 shadow-[0_6px_20px_var(--shade)] sm:inset-x-6 md:sticky md:inset-x-auto md:top-3 md:bottom-auto md:flex md:h-[calc(100dvh-1.5rem)] md:w-22 md:shrink-0 md:flex-col md:rounded-[28px] md:p-2 md:shadow-none lg:w-60 lg:p-4"
+            className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-20 rounded-[24px] border border-border bg-panel p-1.5 shadow-[0_6px_20px_var(--shade)] sm:inset-x-6 md:top-3 md:right-auto md:bottom-auto md:left-3 md:flex md:h-[calc(100dvh-1.5rem)] md:w-22 md:flex-col md:rounded-[28px] md:p-2 md:shadow-none lg:w-60 lg:p-4"
           >
             <Link href="/app/groups" aria-label="Ambag" className="mb-4 hidden min-h-12 items-center justify-center md:inline-flex lg:justify-start lg:px-3">
               <Logo size={32} wordmarkClassName="max-lg:hidden" />
             </Link>
             <AppNav />
           </div>
-          <main className="min-w-0 flex-1 px-4 pt-2 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 md:pt-8 md:pb-12 lg:px-10">
+          {/* Clears the fixed rail: rail width + 8px gap (88+8 on md, 240+8 on lg). */}
+          <main className="min-w-0 flex-1 px-4 pt-2 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 md:ml-24 md:pt-8 md:pb-12 lg:ml-62 lg:px-10">
             {/* One frame for every page, so titles never shift between pages. Form pages cap their own content with xl:max-w-2xl. */}
             <div className="mx-auto w-full max-w-2xl xl:max-w-5xl">
               <div data-app-chrome>
