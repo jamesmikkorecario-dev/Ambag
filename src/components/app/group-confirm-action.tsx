@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { members as copy } from "@/lib/app-content";
 import type { ActionResult } from "./group-rpc";
@@ -14,6 +14,7 @@ export function GroupConfirmAction({
   prompt,
   confirmLabel,
   neutral = false,
+  success,
   action,
 }: {
   label: string;
@@ -23,11 +24,18 @@ export function GroupConfirmAction({
   prompt: string;
   confirmLabel: string;
   neutral?: boolean;
+  /** Announced in the page's status region once the action works. */
+  success?: string;
   action: () => Promise<ActionResult>;
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const { run, pending, result } = useAction(action);
+  const { run, pending, result } = useAction(action, success);
+  const promptId = useId();
+  const close = () => {
+    setOpen(false);
+    requestAnimationFrame(() => trigger.current?.focus());
+  };
   const error = result && !result.ok ? result.error : undefined;
 
   if (!open) {
@@ -38,26 +46,27 @@ export function GroupConfirmAction({
     );
   }
   return (
-    <div role="group" aria-label={ariaLabel ?? label} className="flex w-full flex-col gap-3">
-      <p className="text-sm">{prompt}</p>
+    <div
+      role="group"
+      aria-label={ariaLabel ?? label}
+      className="flex w-full flex-col gap-3"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") close();
+      }}
+    >
+      <p id={promptId} className="text-sm">
+        {prompt}
+      </p>
       {error ? (
         <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       ) : null}
       <div className="flex items-center gap-3">
-        <Button
-          size="sm"
-          variant="soft"
-          autoFocus
-          onClick={() => {
-            setOpen(false);
-            requestAnimationFrame(() => trigger.current?.focus());
-          }}
-        >
+        <Button size="sm" variant="soft" autoFocus onClick={close}>
           {copy.cancel}
         </Button>
-        <Button size="sm" variant={neutral ? "primary" : "danger"} disabled={pending} onClick={() => run()}>
+        <Button size="sm" variant={neutral ? "primary" : "danger"} disabled={pending} aria-describedby={promptId} onClick={() => run()}>
           {confirmLabel}
         </Button>
       </div>

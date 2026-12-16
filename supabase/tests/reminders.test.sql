@@ -63,28 +63,29 @@ select throws_ok($$select * from public.due_reminders()$$, '42501', null, 'authe
 
 -- push subscriptions: own rows only
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000bb02","role":"authenticated"}', true);
-select lives_ok($$insert into public.push_subscriptions (endpoint, p256dh, auth) values ('https://push.test/ben', 'k', 'a')$$,
+select lives_ok($$insert into public.push_subscriptions (endpoint, p256dh, auth) values ('https://fcm.googleapis.com/fcm/send/ben', 'k', 'a')$$,
   'user stores own subscription');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000cc03","role":"authenticated"}', true);
 select is((select count(*) from public.push_subscriptions), 0::bigint, 'others cannot read it');
 select throws_ok($$insert into public.push_subscriptions (user_id, endpoint, p256dh, auth)
-  values ('00000000-0000-4000-8000-00000000bb02', 'https://push.test/x', 'k', 'a')$$,
+  values ('00000000-0000-4000-8000-00000000bb02', 'https://fcm.googleapis.com/fcm/send/x', 'k', 'a')$$,
   '42501', null, 'cannot store a subscription for someone else');
 
 -- due_reminders as service_role
 reset role;
 select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 set local role service_role;
-select is((select count(*) from public.due_reminders()), 0::bigint, 'paused reminder is skipped');
-update public.reminders set paused = false;
-select results_eq($$select amount, debtor_name, creditor_name, group_name from public.due_reminders()$$,
+select is((select count(*) from public.due_reminders() where group_id = '00000000-0000-4000-8000-000000000091'), 0::bigint, 'paused reminder is skipped');
+-- users cannot set the schedule (SEC-04), so the sender side puts it in the past
+update public.reminders set paused = false, next_at = now();
+select results_eq($$select amount, debtor_name, creditor_name, group_name from public.due_reminders() where group_id = '00000000-0000-4000-8000-000000000091'$$,
   $$values (5000::bigint, 'ben', 'ana', 'G')$$, 'due amount is what the debtor owes the creditor');
 update public.reminders set next_at = now() + interval '1 day';
-select is((select count(*) from public.due_reminders()), 0::bigint, 'not yet due is skipped');
+select is((select count(*) from public.due_reminders() where group_id = '00000000-0000-4000-8000-000000000091'), 0::bigint, 'not yet due is skipped');
 update public.reminders set next_at = now();
 insert into public.settlements (group_id, from_member, to_member, amount, method, status, created_by)
 values ('00000000-0000-4000-8000-000000000091', current_setting('t.ben')::uuid, current_setting('t.ana')::uuid,
         5000, 'cash', 'confirmed', '00000000-0000-4000-8000-00000000bb02');
-select is((select count(*) from public.due_reminders()), 0::bigint, 'settled debt is skipped');
+select is((select count(*) from public.due_reminders() where group_id = '00000000-0000-4000-8000-000000000091'), 0::bigint, 'settled debt is skipped');
 select * from finish();
 rollback;

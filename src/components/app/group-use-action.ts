@@ -12,10 +12,20 @@ export function callAction<T extends object>(promise: Promise<ActionResult<T>>):
   return promise.catch(() => ({ ok: false as const, error: navigator.onLine ? offline.actionFailed : offline.actionOffline }));
 }
 
-/** Calls a Server Action inside a transition: `pending` while it runs, `result` after. Keeps typed field values (no form reset). */
-export function useAction<A extends unknown[], T extends object = object>(action: (...args: A) => Promise<ActionResult<T>>) {
+export const STATUS_EVENT = "ambag:status";
+
+/** Says `message` in the page's `StatusRegion`, which outlives the row that was just removed by the refresh. */
+export const announce = (message: string) => window.dispatchEvent(new CustomEvent(STATUS_EVENT, { detail: message }));
+
+/** Calls a Server Action inside a transition: `pending` while it runs, `result` after. Keeps typed field values (no form reset). `success` is announced when it works. */
+export function useAction<A extends unknown[], T extends object = object>(action: (...args: A) => Promise<ActionResult<T>>, success?: string) {
   const [pending, start] = useTransition();
   const [result, setResult] = useState<ActionResult<T>>();
-  const run = (...args: A) => start(async () => setResult(await callAction(action(...args))));
+  const run = (...args: A) =>
+    start(async () => {
+      const r = await callAction(action(...args));
+      setResult(r);
+      if (r.ok && success) announce(success);
+    });
   return { run, pending, result };
 }

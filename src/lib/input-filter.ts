@@ -1,8 +1,8 @@
-const MAX_INT = 10_000_000;
+const MAX_PESO = 10_000_000;
 
 /**
  * Keystroke/paste filter for peso inputs. Keeps what `parsePeso` accepts: digits, thousands commas, one decimal point,
- * at most 2 decimals, at most ₱10,000,000. A pasted "₱" is dropped (the field is already in pesos).
+ * at most 2 decimals, no cap (see `overMax`: an amount over the limit is reported, never silently changed). A pasted "₱" is dropped (the field is already in pesos).
  * Valid text comes back unchanged, so the caret stays where the user put it.
  */
 export function sanitizeMoney(input: string): string {
@@ -13,8 +13,14 @@ export function sanitizeMoney(input: string): string {
   // Leading zeros go ("007" → "7"); commas only live in the whole-peso part.
   const whole = head.replace(/^[0,]+(?=\d)/, "").replace(/^,+/, "");
   const out = frac === null ? whole : `${whole}.${frac}`;
-  const n = Number(whole.replace(/,/g, "")) * 100 + Number((frac ?? "").padEnd(2, "0"));
-  return n > MAX_INT * 100 ? String(MAX_INT) : out;
+  return out;
+}
+
+/** True when a typed peso amount is above ₱10,000,000.00 (what the database accepts). */
+export function overMax(input: string): boolean {
+  const s = input.replace(/[₱,\s]/g, "");
+  if (!/^\d*(\.\d*)?$/.test(s) || s === "" || s === ".") return false;
+  return Number(s) > MAX_PESO;
 }
 
 /** Digits only, at most `digits` long. Used for counts typed into steppers. */

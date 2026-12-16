@@ -15,9 +15,11 @@ export const metadata: Metadata = { title: `${copy.title} · Ambag` };
 export default async function MembersPage({ params }: PageProps<"/app/groups/[id]/members">) {
   const { id } = await params;
   const { supabase, user } = await requireUser();
-  const [group, members] = await Promise.all([
+  const [group, members, balance] = await Promise.all([
     supabase.from("groups").select("id, name").eq("id", id).maybeSingle(),
-    supabase.from("group_members").select("id, user_id, display_name, role").eq("group_id", id).order("created_at"),
+    // Seats of people who left keep the history only; they are not members any more.
+    supabase.from("group_members").select("id, user_id, display_name, role").eq("group_id", id).is("left_at", null).order("created_at"),
+    supabase.from("member_balances").select("member_id, balance").eq("group_id", id),
   ]);
   const me = members.data?.find((m) => m.user_id === user.id);
   if (!group.data || !me) notFound();
@@ -28,13 +30,13 @@ export default async function MembersPage({ params }: PageProps<"/app/groups/[id
       <PageHeader back={{ href: `/app/groups/${id}`, label: copy.back }} title={copy.title} subtitle={groupCopy.memberCount(members.data!.length)} />
       <List label={copy.listLabel}>
         {[me, ...members.data!.filter((m) => m.id !== me.id)].map((m) => (
-          <GroupMemberRow key={m.id} groupId={id} member={m} isSelf={m.id === me.id} viewerRole={role} />
+          <GroupMemberRow key={m.id} groupId={id} member={m} isSelf={m.id === me.id} viewerRole={role} balance={balance.data?.find((b) => b.member_id === me.id)?.balance ?? 0} />
         ))}
       </List>
 
       <section className="space-y-3">
         <h2 className="text-lg font-bold">{copy.inviteTitle}</h2>
-        {role === "member" ? <p className="text-muted-foreground">{copy.inviteOnlyStaff}</p> : <InvitePanel groupId={id} />}
+        {role === "member" ? <p className="text-muted-foreground">{copy.inviteOnlyStaff}</p> : <InvitePanel groupId={id} canReset={role === "owner" || role === "treasurer"} />}
       </section>
 
       {role === "owner" || role === "treasurer" ? (

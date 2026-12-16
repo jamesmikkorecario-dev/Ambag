@@ -17,20 +17,20 @@ export const metadata: Metadata = { title: `${copy.editTitle} · Ambag` };
 
 export default async function ExpensePage({ params }: { params: Promise<{ id: string; expenseId: string }> }) {
   const { id, expenseId } = await params;
-  const { supabase, user, group, members, me } = await loadGroup(id);
-  const [{ data: e }, { data: kind }] = await Promise.all([
-    supabase
-      .from("expenses")
-      .select(
-        "id, title, total, spent_on, split_mode, created_by, receipt_path, category, expense_payers(member_id, amount), expense_shares(member_id, amount), expense_items(label, amount, qty, expense_item_members(member_id))",
-      )
-      .eq("id", expenseId)
-      .eq("group_id", id)
-      .is("deleted_at", null)
-      .maybeSingle(),
-    supabase.from("groups").select("kind").eq("id", id).single(),
-  ]);
+  const { supabase, user, group, members: all, me } = await loadGroup(id);
+  const { data: e } = await supabase
+    .from("expenses")
+    .select(
+      "id, updated_at, title, total, spent_on, split_mode, created_by, receipt_path, category, expense_payers(member_id, amount), expense_shares(member_id, amount), expense_items(label, amount, qty, expense_item_members(member_id))",
+    )
+    .eq("id", expenseId)
+    .eq("group_id", id)
+    .is("deleted_at", null)
+    .maybeSingle();
   if (!e) notFound();
+  // Seats of people who left stay only where this expense already uses them.
+  const used = new Set([...e.expense_payers, ...e.expense_shares].map((r) => r.member_id));
+  const members = all.filter((m) => !m.left || used.has(m.id));
 
   const back = `/app/groups/${id}`;
   const total = formatCentavos(e.total);
@@ -100,11 +100,11 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
   return (
     <div className="xl:max-w-2xl">
       <ExpenseForm
-        initial={{ ...input, category }}
+        initial={{ ...input, category, expectedUpdatedAt: e.updated_at }}
         members={members}
         backHref={back}
         note={approximated ? copy.shareNote : undefined}
-        isOrg={kind?.kind === "org"}
+        isOrg={group.kind === "org"}
         header={
           <>
             <h1 className="text-2xl font-extrabold tracking-tight">{copy.editTitle}</h1>

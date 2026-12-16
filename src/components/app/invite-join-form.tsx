@@ -6,7 +6,8 @@ import { Button, buttonClass } from "@/components/ui/button";
 import { join as copy } from "@/lib/app-content";
 import { useAction } from "./group-use-action";
 
-export function InviteJoinForm({ token }: { token: string }) {
+/** `canJoin` false: the link is dead or the user was removed, so only the way back is offered. */
+export function InviteJoinForm({ token, canJoin = true }: { token: string; canJoin?: boolean }) {
   const { run, pending, result } = useAction(acceptInvite);
   return (
     <>
@@ -19,9 +20,11 @@ export function InviteJoinForm({ token }: { token: string }) {
         <Link href="/app/groups" className={buttonClass("soft")}>
           {copy.back}
         </Link>
-        <Button disabled={pending} onClick={() => run(token)}>
-          {pending ? copy.joining : copy.submit}
-        </Button>
+        {canJoin ? (
+          <Button disabled={pending} onClick={() => run(token)}>
+            {pending ? copy.joining : copy.submit}
+          </Button>
+        ) : null}
       </div>
     </>
   );

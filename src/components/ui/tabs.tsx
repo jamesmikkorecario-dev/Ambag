@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { SlidingIndicator } from "./sliding-indicator";
 
@@ -25,7 +24,6 @@ export function Tabs({
   panelClassName?: string;
   children: ReactNode;
 }) {
-  const reduce = useReducedMotion();
   const uid = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const tabId = (i: number) => `${uid}-tab-${i}`;
@@ -69,21 +67,9 @@ export function Tabs({
         ))}
       </div>
 
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={value}
-          id={`${uid}-panel`}
-          role="tabpanel"
-          aria-labelledby={tabId(value)}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: reduce ? 0.15 : 0.1 }}
-          className={panelClassName}
-        >
-          {children}
-        </motion.div>
-      </AnimatePresence>
+      <div key={value} id={`${uid}-panel`} role="tabpanel" aria-labelledby={tabId(value)} className={`fade-in ${panelClassName}`}>
+        {children}
+      </div>
     </>
   );
 }

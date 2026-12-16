@@ -11,7 +11,7 @@ import { List } from "@/components/ui/list";
 import { Select } from "@/components/ui/select";
 import { expense as copy, expenseErrors } from "@/lib/app-content-expense";
 import { org } from "@/lib/app-content-org";
-import { buildExpense, sumOptional, type ExpenseInput } from "@/lib/expense/build";
+import { buildExpense, expenseInputSchema, sumOptional, type ExpenseInput } from "@/lib/expense/build";
 import { centavosToInput } from "@/lib/expense/form";
 import { formatCentavos } from "@/lib/money/format";
 import { ORG_CATEGORIES } from "@/lib/org/categories";
@@ -50,6 +50,15 @@ export function ExpenseForm({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const form = useRef<HTMLFormElement>(null);
+  const draftKey = `ambag-expense-draft:${initial.groupId}:${initial.id ?? "new"}`;
+
+  // A draft left by a save that never finished (session expired, tab closed) comes back; it is cleared once a save succeeds.
+  useEffect(() => {
+    const saved = sessionStorage.getItem(draftKey);
+    const parsed = saved ? expenseInputSchema.safeParse(JSON.parse(saved)) : null;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage only exists after hydration
+    if (parsed?.success && parsed.data.groupId === initial.groupId) setInput(parsed.data);
+  }, [draftKey, initial.groupId]);
 
   const set = (patch: Partial<ExpenseInput>) => setInput((s) => ({ ...s, ...patch }));
   const built = useMemo(() => buildExpense(input, members.map((m) => m.id)), [input, members]);
@@ -82,11 +91,16 @@ export function ExpenseForm({
     }
     start(async () => {
       const raw = { ...input, id: newId };
+      sessionStorage.setItem(draftKey, JSON.stringify(raw));
       try {
         // undefined = no connection (or the call failed before an answer): keep it on the phone and send it later, same id.
         const r = online ? await saveExpense(raw).catch(() => undefined) : undefined;
-        if (r && !r.ok) return setError(r.error);
+        if (r && !r.ok) {
+          if (r.expired) return router.push(`/sign-in?next=${encodeURIComponent(location.pathname)}`);
+          return setError(r.error);
+        }
         if (!r) await queueExpense(raw);
+        sessionStorage.removeItem(draftKey);
         router.push(backHref);
       } catch {
         setError(expenseErrors.saveFailed);
@@ -94,8 +108,9 @@ export function ExpenseForm({
     });
   }
 
+  // The sticky bar (about 10rem with the tab bar) never covers a focused control: every control scrolls into view clear of it.
   return (
-    <form ref={form} onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
+    <form ref={form} onSubmit={onSubmit} noValidate className="flex flex-col gap-6 [&_:is(input,button,a,select,[tabindex])]:scroll-mb-44">
       <ExpenseScanButton
         groupId={input.groupId}
         expenseId={newId}
@@ -198,8 +213,8 @@ export function ExpenseForm({
       ) : null}
 
       {/* Phones: sticks to the screen bottom and runs behind the floating tab bar (0.5rem inset + 62px bar = 4.375rem), so its
-          own background hides the page under and around the bar; the padding keeps the buttons 1.5rem above it. */}
-      <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t border-border bg-background px-4 pt-3 pb-[calc(5.875rem+env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6 md:pb-3">
+          own background hides the page under and around the bar; the padding keeps the buttons 0.5rem above it. On short screens (landscape, zoom) it scrolls with the page instead. */}
+      <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t border-border bg-background px-4 pt-2 pb-[calc(4.875rem+env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6 md:pb-2 [@media(max-height:40rem)]:static">
         <Link href={backHref} className={buttonClass("soft")}>
           {copy.cancel}
         </Link>

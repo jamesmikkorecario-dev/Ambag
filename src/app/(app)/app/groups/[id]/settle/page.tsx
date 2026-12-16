@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { GroupConfirmAction } from "@/components/app/group-confirm-action";
 import { RealtimeRefresh } from "@/components/app/realtime-refresh";
-import { SettleAction } from "@/components/app/settle-action";
+import { SettleAction, StatusRegion } from "@/components/app/settle-action";
 import { SettlePay } from "@/components/app/settle-pay";
 import { Mascot } from "@/components/brand/mascot";
 import { Avatar } from "@/components/ui/avatar";
@@ -13,7 +13,8 @@ import { List } from "@/components/ui/list";
 import { settle as copy } from "@/lib/app-content-settle";
 import { formatCentavos } from "@/lib/money/format";
 import { qrView } from "@/lib/qr-image";
-import { loadPlans, type PendingSettlement, type PlanMember, type PlanTransfer } from "@/lib/settle/plan";
+import { formatReminderDate } from "@/lib/reminder";
+import { loadPlans, loadRejected, type PendingSettlement, type PlanMember, type PlanTransfer } from "@/lib/settle/plan";
 import { requireUser } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/types";
 import { forgiveDebt, recordPayment, resolvePayment } from "./actions";
@@ -48,13 +49,15 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
   const rows: Row[] = plan.transfers.map((t) => ({ ...t, pending: plan.pending.find((p) => p.from.id === t.from.id && p.to.id === t.to.id) }));
   // A pending payment whose transfer is gone (balances moved) stays visible so it can still be resolved.
   for (const p of plan.pending) if (!rows.some((r) => r.pending === p)) rows.push({ from: p.from, to: p.to, amount: p.amount, pending: p });
+  const incoming = plan.pending.filter((p) => actsFor(p.to));
+  const rejected = await loadRejected(supabase, plan);
   const mine = rows.filter((r) => r.from.id === me.id);
-  const rest = rows.filter((r) => r.from.id !== me.id);
+  // A payment waiting on you is already under "Waiting for you"; don't list it a second time.
+  const rest = rows.filter((r) => r.from.id !== me.id && !(r.pending && incoming.includes(r.pending)));
   const restSections = [
     { title: copy.toYouTitle, rows: rest.filter((r) => r.to.id === me.id) },
     { title: copy.restTitle, rows: rest.filter((r) => r.to.id !== me.id) },
   ].filter((s) => s.rows.length);
-  const incoming = plan.pending.filter((p) => actsFor(p.to));
 
   const receiverIds = mine.map((r) => r.to.userId).filter((u): u is string => !!u);
   const profiles = receiverIds.length
@@ -79,6 +82,25 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
         <p className={`text-3xl font-extrabold tracking-tight ${balance > 0 ? "text-success" : balance < 0 ? "text-accent" : ""}`}>{headline}</p>
       </div>
 
+      <StatusRegion />
+
+      {rejected.length ? (
+        <section className="mb-8">
+          <h2 className="mb-1 text-lg font-bold">{copy.rejectedTitle}</h2>
+          <List label={copy.rejectedTitle}>
+            {rejected.map((r) => (
+              <li key={r.id} className="flex min-h-14 items-center gap-3 py-2">
+                <Avatar name={r.to.name} />
+                <span className="min-w-0 flex-1 break-words">
+                  <span className="block font-semibold">{copy.rejectedRow(r.to.name, formatCentavos(r.amount), formatReminderDate(r.rejectedAt))}</span>
+                  <span className="block text-sm text-muted-foreground">{copy.rejectedHint}</span>
+                </span>
+              </li>
+            ))}
+          </List>
+        </section>
+      ) : null}
+
       {incoming.length ? (
         <section className="mb-8">
           <h2 className="mb-1 text-lg font-bold">{copy.incomingTitle}</h2>
@@ -90,7 +112,7 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
                 <li key={p.id} className="flex flex-col gap-3 py-3">
                   <div className="flex min-h-14 items-center gap-3">
                     <Avatar name={p.from.name} />
-                    <span className="min-w-0 flex-1">
+                    <span className="min-w-0 flex-1 break-words">
                       <span className="block font-semibold">{copy.incomingRow(name(p.from), money)}</span>
                       <span className="block text-sm text-muted-foreground">
                         {copy.incomingVia(copy.allMethods[p.method])}
@@ -106,11 +128,12 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
                     ) : null}
                   </div>
                   <div className="flex flex-wrap items-start gap-3 sm:pl-14">
-                    <SettleAction label={copy.confirm} ariaLabel={copy.confirmLabel(money, p.from.name)} action={resolvePayment.bind(null, { groupId: id, id: p.id, decision: "confirmed" })} />
+                    <SettleAction label={copy.confirm} ariaLabel={copy.confirmLabel(money, p.from.name)} success={copy.confirmDone(money, p.from.name)} action={resolvePayment.bind(null, { groupId: id, id: p.id, decision: "confirmed" })} />
                     <GroupConfirmAction
                       label={copy.reject}
                       prompt={copy.rejectPrompt(money, p.from.name)}
                       confirmLabel={copy.rejectYes}
+                      success={copy.rejectDone(money, p.from.name)}
                       action={resolvePayment.bind(null, { groupId: id, id: p.id, decision: "rejected" })}
                     />
                   </div>
@@ -161,7 +184,7 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
               return (
                 <li key={`${r.from.id}-${r.to.id}`} className="flex flex-col gap-3 py-2">
                   <div className="flex min-h-14 items-center gap-3">
-                    <span className="min-w-0 flex-1">
+                    <span className="min-w-0 flex-1 break-words">
                       <span className="block font-semibold">{copy.restRow(name(r.from), name(r.to))}</span>
                       {r.pending ? <span className="block text-sm text-muted-foreground">{copy.restWaiting}</span> : null}
                     </span>
@@ -176,6 +199,7 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
                           variant="soft"
                           prompt={copy.recordCashPrompt(money, r.from.name, name(r.to))}
                           confirmLabel={copy.recordCashYes}
+                          success={copy.recordCashDone(money, r.from.name)}
                           action={recordPayment.bind(null, { groupId: id, fromMember: r.from.id, toMember: r.to.id, method: "cash" })}
                         />
                       ) : null}
@@ -186,6 +210,7 @@ export default async function SettlePage({ params }: PageProps<"/app/groups/[id]
                           ariaLabel={copy.forgiveLabel(r.from.name)}
                           prompt={r.to.id === me.id ? copy.forgivePrompt(r.from.name, money) : copy.forgivePromptFor(r.from.name, r.to.name, money)}
                           confirmLabel={copy.forgiveYes(money)}
+                          success={copy.forgiveDone(money, r.from.name)}
                           action={forgiveDebt.bind(null, { groupId: id, debtorId: r.from.id, creditorId: r.to.id, amount: r.amount })}
                         />
                       ) : null}

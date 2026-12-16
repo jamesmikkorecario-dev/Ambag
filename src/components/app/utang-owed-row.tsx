@@ -71,6 +71,7 @@ export function UtangOwedActions({ row }: { row: UtangRow }) {
             ariaLabel={settle.forgiveLabel(row.personName)}
             prompt={settle.forgivePrompt(row.personName, formatCentavos(row.amount))}
             confirmLabel={settle.forgiveYes(formatCentavos(row.amount))}
+            success={settle.forgiveDone(formatCentavos(row.amount), row.personName)}
             action={() => forgiveDebt({ groupId: row.groupId, debtorId: row.personId, creditorId: row.meId, amount: row.amount })}
           />
         )}

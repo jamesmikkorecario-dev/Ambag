@@ -19,6 +19,7 @@ export function buildExportCsv(data: ExportData): string {
       nameOfUser.get(e.created_by) ?? "",
       e.receipt_path ? c.yes : c.no,
     ]),
+    ...(data.pending ? [[exportCopy.pendingNote(data.pending)]] : []),
     [],
     [...c.memberHeader],
     ...memberSummary(data).map((m) => [m.name, pesoDecimal(m.paid), pesoDecimal(m.share), pesoDecimal(m.balance)]),

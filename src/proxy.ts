@@ -23,7 +23,9 @@ export async function proxy(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims();
   const { pathname, search } = request.nextUrl;
-  if (!data?.claims && pathname.startsWith("/app")) {
+  // Server Actions answer a missing session themselves (requireUser, or `expired` so a form can keep what was typed).
+  const isAction = request.method === "POST" && request.headers.has("next-action");
+  if (!data?.claims && pathname.startsWith("/app") && !isAction) {
     const url = request.nextUrl.clone();
     url.pathname = "/sign-in";
     url.search = `?next=${encodeURIComponent(pathname + search)}`;

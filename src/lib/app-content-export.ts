@@ -11,6 +11,7 @@ export const exportCopy = {
     no: "no",
     uncategorized: "Uncategorized",
   },
+  pendingNote: (n: number) => (n === 1 ? "1 expense waiting for approval is not included." : `${n} expenses waiting for approval are not included.`),
   approval: { not_needed: "Not needed", approved: "Approved", pending: "Pending", rejected: "Rejected" } as Record<string, string>,
   splitMode: { equal: "Equal", exact: "Exact amounts", percent: "Percent", shares: "Shares", items: "By item" } as Record<string, string>,
   report: {
@@ -43,6 +44,7 @@ export const exportCopy = {
     collected: "Collected",
     settlements: "Payments and forgiven debts",
     settlementRow: (from: string, to: string) => `${from} paid ${to}`,
+    selfConfirmed: "(confirmed by the payer)",
     forgaveRow: (creditor: string, debtor: string) => `${creditor} forgave ${debtor}`,
     balances: "Member balances",
     member: "Member",

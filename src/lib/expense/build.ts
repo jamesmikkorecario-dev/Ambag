@@ -2,11 +2,13 @@ import { z } from "zod";
 import { expenseErrors as msg } from "@/lib/app-content-expense";
 import { splitByItems, splitByShares, splitEqual, validateExact, type Split } from "@/lib/money";
 import { parsePeso } from "@/lib/money/format";
+import { overMax } from "@/lib/input-filter";
 import { ORG_CATEGORIES } from "@/lib/org/categories";
 
 export const MODES = ["equal", "share", "item", "exact"] as const;
 export type Mode = (typeof MODES)[number];
 
+const MAX = 1_000_000_000; // centavos, the database cap (input_limits migration)
 const id = z.guid();
 const text = z.string().max(200);
 
@@ -36,6 +38,8 @@ export const expenseInputSchema = z.object({
   receiptPath: z.string().max(200).optional(),
   /** Org groups only; absent = Uncategorized. */
   category: z.enum(ORG_CATEGORIES).optional(),
+  /** Edits: the `updated_at` the form was opened with; the database rejects the save if the row has moved on. */
+  expectedUpdatedAt: z.string().max(40).optional(),
 }).refine((v) => v.receiptPath === undefined || (v.id !== undefined && RECEIPT_EXT.some((e) => v.receiptPath === receiptPath(v.groupId, v.id!, e))), {
   path: ["receiptPath"],
   message: "Receipt path must be <groupId>/receipts/<expenseId>.(jpg|png|webp)",
@@ -56,6 +60,7 @@ export type SavePayload = {
   items?: PayloadItem[];
   receipt_path?: string;
   category?: string;
+  expected_updated_at?: string;
 };
 
 /** Blank or zero → 0, a valid amount → centavos, anything else → null. */
@@ -67,6 +72,9 @@ export function parseOptional(s: string): number | null {
 
 /** Sum of the valid amounts in `inputs` (invalid ones count as 0): drives the "left to assign" hints. */
 export const sumOptional = (inputs: string[]) => inputs.reduce((a, s) => a + (parseOptional(s) ?? 0), 0);
+
+/** What to tell the user about an amount that did not parse: over the cap, or the usual "enter an amount like…". */
+const bad = (s: string, otherwise: string) => (overMax(s) ? msg.amountMax : otherwise);
 
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
 
@@ -92,33 +100,37 @@ export function buildExpense(input: ExpenseInput, members: readonly string[]) {
   let items: PayloadItem[] | undefined;
 
   if (input.mode === "item") {
+    // Price is per unit; shares, service charge and tax all work on the line total (price × qty).
     const rows: { memberIds: string[]; amount: number; item: PayloadItem }[] = [];
     input.items.forEach((it, i) => {
       const label = it.label.trim();
-      const amount = parsePeso(it.amount);
+      const unit = parsePeso(it.amount);
+      const amount = unit === null ? null : unit * it.qty;
       const memberIds = among(it.members);
       refs.push(...it.members);
       if (!label) err(`item.${i}.label`, msg.itemLabel);
-      if (amount === null) err(`item.${i}.amount`, msg.itemAmount);
+      if (unit === null) err(`item.${i}.amount`, bad(it.amount, msg.itemAmount));
+      else if (amount! > MAX) err(`item.${i}.amount`, msg.amountMax);
       if (!memberIds.length) err(`item.${i}.members`, msg.itemMembers);
-      if (label && amount !== null && memberIds.length) {
+      if (label && amount !== null && amount <= MAX && memberIds.length) {
         rows.push({ memberIds, amount, item: { label, amount, qty: it.qty, member_ids: memberIds } });
       }
     });
     if (!input.items.length) err("item", msg.itemsNone);
     const extras = [input.service, input.tax].map((s, k) => {
       const v = parseOptional(s);
-      if (v === null) err(k === 0 ? "service" : "tax", msg.extraInvalid);
+      if (v === null) err(k === 0 ? "service" : "tax", bad(k === 0 ? input.service : input.tax, msg.extraInvalid));
       return { amount: v ?? 0 };
     });
     if (rows.length) {
       shares = splitByItems(rows, extras);
       total = rows.reduce((a, r) => a + r.amount, 0) + extras[0].amount + extras[1].amount;
       items = rows.map((r) => r.item);
+      if (total > MAX) err("amount", msg.amountMax);
     }
   } else {
     total = parsePeso(input.amount);
-    if (total === null) err("amount", msg.amountInvalid);
+    if (total === null) err("amount", bad(input.amount, msg.amountInvalid));
     if (input.mode === "equal") {
       refs.push(...input.equal);
       const ids = among(input.equal);
@@ -134,7 +146,7 @@ export function buildExpense(input: ExpenseInput, members: readonly string[]) {
       const amounts: Split = {};
       for (const m of members) {
         const v = parseOptional(input.exact[m] ?? "");
-        if (v === null) err(`exact.${m}`, msg.exactAmount);
+        if (v === null) err(`exact.${m}`, bad(input.exact[m] ?? "", msg.exactAmount));
         else if (v > 0) amounts[m] = v;
       }
       shares = amounts;
@@ -157,7 +169,7 @@ export function buildExpense(input: ExpenseInput, members: readonly string[]) {
   } else {
     for (const p of input.payers) {
       const v = parseOptional(p.amount ?? "");
-      if (v === null) err(`payer.${p.memberId}`, msg.payerAmount);
+      if (v === null) err(`payer.${p.memberId}`, bad(p.amount ?? "", msg.payerAmount));
       else if (v > 0) payers.push({ member_id: p.memberId, amount: v });
     }
     const paid = payers.reduce((a, p) => a + p.amount, 0);
@@ -181,6 +193,7 @@ export function buildExpense(input: ExpenseInput, members: readonly string[]) {
           ...(items ? { items } : {}),
           ...(input.receiptPath ? { receipt_path: input.receiptPath } : {}),
           ...(input.category ? { category: input.category } : {}),
+          ...(input.id && input.expectedUpdatedAt ? { expected_updated_at: input.expectedUpdatedAt } : {}),
         }
       : undefined;
   return { errors, total, shares, payload };

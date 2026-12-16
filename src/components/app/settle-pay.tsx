@@ -172,8 +172,8 @@ export function SettlePay({
     <>
       <Avatar name={toName} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">{copy.pay(toName)}</span>
-        {pendingId ? <span className="block truncate text-sm text-muted-foreground">{copy.waitingFor(toName)}</span> : null}
+        <span className="block break-words font-semibold">{copy.pay(toName)}</span>
+        {pendingId ? <span className="block break-words text-sm text-muted-foreground">{copy.waitingFor(toName)}</span> : null}
       </span>
       <span className="shrink-0 font-semibold">{money}</span>
     </>

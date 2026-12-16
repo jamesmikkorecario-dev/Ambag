@@ -7,14 +7,14 @@ import { stopMin } from "./story-layout";
 
 const icons = [Wallet, Receipt, Smartphone];
 
-// One-time staggered entrance in small groups (`hero-rise`, globals.css). CSS rather than motion so the server-rendered h1 paints without waiting for hydration.
+// One-time staggered entrance in small groups (`hero-rise`, globals.css) on everything except the h1: it is the LCP element, so it paints at once.
 export function StoryHero() {
   return (
     // Phones: one column. From 700px (where the text still fits beside it) to lg: text beside a static phone (the 3D phone only exists from lg). lg+: text only, the sticky phone sits beside it.
     <div className={`flex flex-col justify-center gap-6 py-8 min-[700px]:grid min-[700px]:grid-cols-[minmax(0,1fr)_14rem] min-[700px]:items-center min-[700px]:gap-x-8 min-[700px]:py-14 md:grid-cols-[minmax(0,1fr)_16rem] md:gap-x-10 lg:flex lg:py-8 ${stopMin}`}>
       <div className="flex flex-col gap-6">
         <h1
-          className="hero-rise [--i:1] text-[clamp(2.75rem,7vw+0.5rem,5rem)] leading-[1.06] font-extrabold tracking-[-0.045em] min-[700px]:max-lg:text-[clamp(2.5rem,6vw+0.5rem,4rem)]"
+          className="text-[clamp(2.75rem,7vw+0.5rem,5rem)] leading-[1.06] font-extrabold tracking-[-0.045em] min-[700px]:max-lg:text-[clamp(2.5rem,6vw+0.5rem,4rem)]"
         >
           {hero.titleParts[0]}
           <span className="text-accent">{hero.titleParts[1]}</span>

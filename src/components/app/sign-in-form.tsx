@@ -1,20 +1,20 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { signIn as copy } from "@/lib/app-content";
-import { createClient } from "@/lib/supabase/client";
+
+// supabase-js only loads when it is needed (warmed on first focus), so the sign-in page's first paint doesn't wait on it.
+const loadSupabase = () => import("@/lib/supabase/client").then((m) => m.createClient());
 
 type Mode = "signin" | "link";
 type Errors = Partial<Record<"email" | "password" | "form", string>>;
 
-const schema = {
-  email: z.email(),
-  password: z.string().min(8).max(72), // 72: bcrypt ignores bytes past this
-};
+const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const passwordOk = (v: string) => v.length >= 8 && v.length <= 72; // 72: bcrypt ignores bytes past this
 
 /**
  * New accounts are created with Google only (the database rejects password sign-ups). Existing accounts can still sign
@@ -28,13 +28,14 @@ export function SignInForm({ next, linkFailed, emailLinks, google }: { next: str
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string>();
   const form = useRef<HTMLFormElement>(null);
+  const alert = useRef<HTMLParagraphElement>(null);
   // Until React hydrates, a click would submit the form natively as a GET and put the password in the URL.
   const hydrated = useSyncExternalStore(noop, () => true, () => false);
 
   async function withGoogle() {
     setBusy(true);
-    const { error } = await createClient()
-      .auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/auth/confirm?next=${encodeURIComponent(next)}` } })
+    const { error } = await loadSupabase()
+      .then((c) => c.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/auth/confirm?next=${encodeURIComponent(next)}` } }))
       .catch(() => ({ error: true }));
     // On success the browser is already leaving for Google; only a failure lands here.
     if (error) {
@@ -51,11 +52,11 @@ export function SignInForm({ next, linkFailed, emailLinks, google }: { next: str
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    const email = schema.email.safeParse(String(data.get("email") ?? "").trim());
-    const password = schema.password.safeParse(data.get("password") ?? "");
+    const email = String(data.get("email") ?? "").trim();
+    const password = String(data.get("password") ?? "");
     const next_: Errors = {};
-    if (!email.success) next_.email = copy.emailInvalid;
-    if (mode !== "link" && !password.success) next_.password = copy.passwordInvalid;
+    if (!emailOk(email)) next_.email = copy.emailInvalid;
+    if (mode !== "link" && !passwordOk(password)) next_.password = copy.passwordInvalid;
     setErrors(next_);
     if (Object.keys(next_).length) {
       requestAnimationFrame(() => form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
@@ -63,18 +64,18 @@ export function SignInForm({ next, linkFailed, emailLinks, google }: { next: str
     }
 
     setBusy(true);
-    const auth = createClient().auth;
     try {
+      const auth = (await loadSupabase()).auth;
       if (mode === "link") {
         const { error } = await auth.signInWithOtp({
-          email: email.data!,
+          email,
           options: { emailRedirectTo: `${location.origin}/auth/confirm?next=${encodeURIComponent(next)}` },
         });
         // A 400 is the server refusing to create an account for an unknown email; its message says to use Google.
         if (error) return setErrors({ form: error.status === 400 ? error.message : copy.error });
-        return setSentTo(email.data);
+        return setSentTo(email);
       }
-      const { error } = await auth.signInWithPassword({ email: email.data!, password: password.data! });
+      const { error } = await auth.signInWithPassword({ email, password });
       if (error) return setErrors({ form: error.code === "invalid_credentials" ? copy.wrongPassword : copy.error });
       router.replace(next);
       router.refresh();
@@ -82,6 +83,8 @@ export function SignInForm({ next, linkFailed, emailLinks, google }: { next: str
       setErrors({ form: copy.error });
     } finally {
       setBusy(false);
+      // The submit button the focus was on is disabled while busy, so focus fell to <body>: land on the error instead.
+      requestAnimationFrame(() => alert.current?.focus());
     }
   }
 
@@ -120,9 +123,9 @@ export function SignInForm({ next, linkFailed, emailLinks, google }: { next: str
           <p className="mb-3 text-sm text-muted-foreground">{copy.passwordNote}</p>
         </>
       )}
-      <form ref={form} method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
+      <form ref={form} method="post" onSubmit={onSubmit} onFocus={() => void loadSupabase()} noValidate className="flex flex-col gap-3">
         {errors.form && (
-          <p role="alert" className="text-sm text-danger">
+          <p ref={alert} tabIndex={-1} role="alert" className="text-sm text-danger outline-none">
             {errors.form}
           </p>
         )}
@@ -138,6 +141,7 @@ export function SignInForm({ next, linkFailed, emailLinks, google }: { next: str
           />
         )}
         <Button type="submit" variant={google && mode !== "link" ? "soft" : "primary"} disabled={busy || !hydrated} className="self-end">
+          {!hydrated || busy ? <LoaderCircle aria-hidden className="animate-spin motion-reduce:hidden" /> : null}
           {submit}
         </Button>
         {emailLinks && (

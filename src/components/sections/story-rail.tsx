@@ -2,7 +2,7 @@
 
 import { motion, useTransform } from "motion/react";
 import type { MouseEvent } from "react";
-import { scrollToY } from "@/components/smooth-scroll";
+import { scrollToY } from "@/components/scroll-lock";
 import { SlidingIndicator } from "@/components/ui/sliding-indicator";
 import { spring } from "@/lib/motion";
 import { chapters } from "@/lib/content";

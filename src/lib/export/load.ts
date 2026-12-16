@@ -16,7 +16,7 @@ export type ExportExpense = {
   expense_shares: { member_id: string; amount: number }[];
 };
 export type ExportMember = { id: string; user_id: string | null; display_name: string; role: string };
-export type ExportSettlement = { from_member: string; to_member: string; amount: number; method: string };
+export type ExportSettlement = { from_member: string; to_member: string; amount: number; method: string; self_confirmed: boolean };
 export type ExportData = {
   group: { name: string; kind: string };
   members: ExportMember[];
@@ -24,6 +24,8 @@ export type ExportData = {
   settlements: ExportSettlement[];
   budgets: Map<string, number>;
   dues: { id: string; title: string; amount: number; due_on: string | null; paid: number }[];
+  /** Expenses waiting for approval: not counted above, so the report and CSV say how many are left out. */
+  pending: number;
 };
 
 /** Counted = what member_balances counts: not deleted, and approved or never needing approval. */
@@ -32,7 +34,7 @@ export async function loadExport(db: SupabaseClient<Database>, groupId: string):
   const group = await db.from("groups").select("name, kind").eq("id", groupId).maybeSingle();
   if (!group.data) return null;
   const org = group.data.kind === "org";
-  const [members, expenses, settlements, budgets, dues, payments] = await Promise.all([
+  const [members, expenses, settlements, budgets, dues, payments, pending] = await Promise.all([
     db.from("group_members").select("id, user_id, display_name, role").eq("group_id", groupId).order("created_at"),
     db
       .from("expenses")
@@ -42,12 +44,13 @@ export async function loadExport(db: SupabaseClient<Database>, groupId: string):
       .in("approval_status", ["not_needed", "approved"])
       .order("spent_on")
       .order("created_at"),
-    db.from("settlements").select("from_member, to_member, amount, method").eq("group_id", groupId).eq("status", "confirmed"),
+    db.from("settlements").select("from_member, to_member, amount, method, self_confirmed").eq("group_id", groupId).eq("status", "confirmed"),
     org ? db.from("budget_usage").select("category, budget").eq("group_id", groupId) : null,
     org ? db.from("dues").select("id, title, amount, due_on").eq("group_id", groupId).order("created_at") : null,
     org ? db.from("dues_payments").select("dues_id, dues!inner(group_id)").eq("dues.group_id", groupId) : null,
+    org ? db.from("expenses").select("id", { count: "exact", head: true }).eq("group_id", groupId).is("deleted_at", null).eq("approval_status", "pending") : null,
   ]);
-  for (const r of [members, expenses, settlements, budgets, dues, payments]) if (r?.error) throw new Error(r.error.message);
+  for (const r of [members, expenses, settlements, budgets, dues, payments, pending]) if (r?.error) throw new Error(r.error.message);
   const paidCount = new Map<string, number>();
   for (const p of payments?.data ?? []) paidCount.set(p.dues_id, (paidCount.get(p.dues_id) ?? 0) + 1);
   return {
@@ -57,6 +60,7 @@ export async function loadExport(db: SupabaseClient<Database>, groupId: string):
     settlements: settlements.data as ExportSettlement[],
     budgets: new Map((budgets?.data ?? []).filter((b) => b.budget != null).map((b) => [b.category as string, Number(b.budget)])),
     dues: (dues?.data ?? []).map((d) => ({ ...d, paid: paidCount.get(d.id) ?? 0 })),
+    pending: pending?.count ?? 0,
   };
 }
 

@@ -41,14 +41,18 @@ describe("buildExportCsv", () => {
         expense_shares: [{ member_id: "a", amount: 15000 }, { member_id: "b", amount: 15000 }],
       },
     ],
-    settlements: [{ from_member: "b", to_member: "a", amount: 5000, method: "cash" }],
+    settlements: [{ from_member: "b", to_member: "a", amount: 5000, method: "cash", self_confirmed: false }],
     budgets: new Map(),
     dues: [],
+    pending: 0,
   };
   it("lists expenses then per-member paid, share and balance net of settlements", () => {
     const lines = buildExportCsv(data).split("\r\n");
     expect(lines[1]).toBe("2026-12-03,'=Dinner,Uncategorized,300.00,Ana,Equal,Not needed,Ana,no");
     expect(lines[2]).toBe("");
     expect(lines.slice(4, 6)).toEqual(["Ana,300.00,150.00,100.00", "Ben,0.00,150.00,-100.00"]);
+  });
+  it("says how many expenses waiting for approval are left out", () => {
+    expect(buildExportCsv({ ...data, pending: 2 }).split("\r\n")[2]).toBe("2 expenses waiting for approval are not included.");
   });
 });

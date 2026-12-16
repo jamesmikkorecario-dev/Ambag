@@ -6,6 +6,17 @@ const env = (k: string) => Deno.env.get(k) ?? "";
 const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
 webpush.setVapidDetails(env("VAPID_SUBJECT"), env("VAPID_PUBLIC_KEY"), env("VAPID_PRIVATE_KEY"));
 
+/** Same list as the push_subscriptions_shape constraint: a stored endpoint is only ever fetched on a real push service. */
+const PUSH_HOST = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)+push\.apple\.com|([a-z0-9-]+\.)+notify\.windows\.com)$/;
+function isPushEndpoint(endpoint: string) {
+  try {
+    const u = new URL(endpoint);
+    return u.protocol === "https:" && !u.username && !u.password && (u.port === "" || u.port === "443") && PUSH_HOST.test(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 const peso = (centavos: number) =>
@@ -28,6 +39,10 @@ Deno.serve(async (req) => {
     });
     let delivered = 0;
     for (const s of subs ?? []) {
+      if (!isPushEndpoint(s.endpoint)) {
+        console.error("push endpoint not on a known push service, skipped", s.id);
+        continue;
+      }
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload);
         delivered++;

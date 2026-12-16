@@ -11,15 +11,16 @@ const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Man
 
 export default async function NewExpensePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase, group, members, me } = await loadGroup(id);
-  const { data: kind } = await supabase.from("groups").select("kind").eq("id", id).single();
+  const loaded = await loadGroup(id);
+  const { group, me } = loaded;
+  const members = loaded.members.filter((m) => !m.left);
   return (
     <div className="xl:max-w-2xl">
       <ExpenseForm
         initial={blankInput(id, members.map((m) => m.id), me.id, today())}
         members={members}
         backHref={`/app/groups/${id}`}
-        isOrg={kind?.kind === "org"}
+        isOrg={group.kind === "org"}
         header={
           <>
             <h1 className="text-2xl font-extrabold tracking-tight">{copy.newTitle}</h1>

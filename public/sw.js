@@ -1,6 +1,6 @@
 // Ambag service worker: offline caching for the signed-in app, plus reminder pushes.
 // Bump VERSION to drop every cache on the next activate.
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL = `ambag-shell-${VERSION}`; // precached: the offline page and icons
 const PAGES = `ambag-pages-${VERSION}`; // pages and data you opened under /app, network-first
 const STATIC = `ambag-static-${VERSION}`; // /_next/static/*, content-hashed so cache-first is safe
@@ -21,7 +21,9 @@ self.addEventListener("install", (event) => {
         PRECACHE.map(async (url) => {
           try {
             const res = await fetch(url);
-            if (res.ok && !res.redirected) await cache.put(url, res);
+            if (!res.ok || res.redirected) return;
+            if (url === OFFLINE) await precacheAssets(await res.clone().text());
+            await cache.put(url, res);
           } catch {}
         }),
       );
@@ -38,6 +40,13 @@ self.addEventListener("activate", (event) => {
     })(),
   );
 });
+
+// The offline page must hydrate with no network: keep the scripts and styles it references, not only the ones you happened to load.
+async function precacheAssets(html) {
+  const cache = await caches.open(STATIC);
+  const urls = [...new Set(html.match(/\/_next\/static\/[^"'\s\\)]+\.(?:js|css)/g) || [])];
+  await Promise.all(urls.map((u) => cache.add(u).catch(() => {})));
+}
 
 async function trim(cache, max) {
   const keys = await cache.keys();
@@ -57,6 +66,27 @@ async function cacheFirst(event, name, max) {
 // dynamic page "private, no-store", which would switch offline pages off; sign-out clears this cache instead.
 const cacheable = (res, path) => res.ok && !res.redirected && !path.endsWith("/export.csv");
 
+// A document navigation can only render HTML: an RSC payload stored under the page URL shows Chrome's error page.
+const isHtml = (res) => (res.headers.get("content-type") || "").startsWith("text/html");
+const fits = (request, res) => request.mode !== "navigate" || isHtml(res);
+
+const FRESH_MS = 5 * 60 * 1000;
+
+// Client navigations only fetch RSC payloads, so no document would ever exist for a cold open. Keep one per page, refreshed at most every FRESH_MS.
+async function saveDocument(cache, request) {
+  const url = new URL(request.url);
+  url.searchParams.delete("_rsc");
+  const hit = await cache.match(url.href);
+  if (hit && Date.now() - new Date(hit.headers.get("date") || 0) < FRESH_MS) return;
+  try {
+    const res = await fetch(url.href);
+    if (cacheable(res, url.pathname) && isHtml(res)) {
+      await cache.put(url.href, res);
+      await trim(cache, MAX_PAGES);
+    }
+  } catch {}
+}
+
 // Network first so signed-in data is never older than it has to be; the cache only answers when the network can't.
 async function networkFirst(event) {
   const { request } = event;
@@ -64,11 +94,15 @@ async function networkFirst(event) {
   try {
     const res = await fetch(request);
     // Never keep a redirect (e.g. to sign-in) under the page's own URL.
-    if (cacheable(res, new URL(request.url).pathname)) event.waitUntil(cache.put(request, res.clone()).then(() => trim(cache, MAX_PAGES)));
+    if (cacheable(res, new URL(request.url).pathname) && fits(request, res)) {
+      event.waitUntil(cache.put(request, res.clone()).then(() => trim(cache, MAX_PAGES)));
+      // A real navigation (not a prefetch) lands on this page: make sure its document is there for an offline cold open.
+      if (request.headers.get("RSC") && !request.headers.get("Next-Router-Prefetch") && !request.headers.get("Next-Router-Segment-Prefetch")) event.waitUntil(saveDocument(cache, request));
+    }
     return res;
   } catch (err) {
     const hit = await cache.match(request);
-    if (hit) return hit;
+    if (hit && fits(request, hit)) return hit;
     if (request.mode !== "navigate") throw err; // Next falls back to a full page load, which lands here again
     const path = new URL(request.url).pathname;
     // /app only redirects to the groups list.

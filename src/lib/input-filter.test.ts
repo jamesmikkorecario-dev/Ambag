@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parsePeso } from "@/lib/money/format";
-import { sanitizeDigits, sanitizeMoney, sanitizePhone } from "./input-filter";
+import { overMax, sanitizeDigits, sanitizeMoney, sanitizePhone } from "./input-filter";
 
 describe("sanitizeMoney", () => {
   it.each([
@@ -20,14 +20,26 @@ describe("sanitizeMoney", () => {
     ["-5", "5"],
     ["1e3", "13"],
     ["10000000", "10000000"],
-    ["10000001", "10000000"],
-    ["99999999.99", "10000000"],
+    ["10000001", "10000001"],
+    ["99999999.99", "99999999.99"],
     ["10,000,000.00", "10,000,000.00"],
   ])("%j → %j", (input, out) => expect(sanitizeMoney(input)).toBe(out));
 
   it("only ever returns text parsePeso accepts (or a partial one)", () => {
     for (const s of ["₱1,240.50", "300", "1.5", "10000000"]) expect(parsePeso(sanitizeMoney(s))).not.toBeNull();
   });
+});
+
+describe("overMax", () => {
+  it.each([
+    ["10,000,000", false],
+    ["10000000.00", false],
+    ["10000000.01", true],
+    ["99999999.99", true],
+    ["₱ 12,345,678", true],
+    ["", false],
+    ["abc", false],
+  ])("%j → %j", (input, out) => expect(overMax(input)).toBe(out));
 });
 
 describe("sanitizeDigits", () => {

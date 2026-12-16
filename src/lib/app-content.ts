@@ -119,6 +119,9 @@ export const members = {
   inviteOnlyStaff: "Ask an owner, treasurer or officer for an invite link.",
   leave: "Leave",
   leaveLabel: "Leave group",
+  leaveBlockedOwe: (amount: string) => `You still owe ${amount}. Settle up before you leave.`,
+  leaveBlockedOwed: (amount: string) => `You are still owed ${amount}. Settle up before you leave.`,
+  leaveBlockedLink: "Settle up",
   leaveConfirm: "Leave this group? You’ll need a new invite to come back.",
   leaveConfirmAction: "Yes, leave",
   remove: "Remove",
@@ -130,7 +133,7 @@ export const members = {
     generic: "That didn’t work. Try again.",
     forbidden: "You don’t have permission to do that.",
     last_owner: "A group needs at least one owner. Make someone else an owner first.",
-    balance_not_settled: "Settle up first. This person still owes or is owed money in the group.",
+    balance_not_settled: "Settle up first. Your balance in this group has to be ₱0.00 before you leave or are removed.",
     member_has_history: "This person is on past expenses, so they can’t be removed.",
   },
 };
@@ -138,7 +141,7 @@ export const members = {
 export const deleteGroup = {
   title: "Delete group",
   body: "Deletes the group, its expenses, payments and receipts for everyone. This can’t be undone.",
-  confirm: (name: string) => `Delete ${name} for everyone?`,
+  confirm: (name: string) => `Delete ${name} for everyone? Everyone’s balance must be settled first.`,
   confirmAction: "Delete group",
   errors: {
     forbidden: "Only an owner can delete the group.",
@@ -164,7 +167,6 @@ export const invite = {
 
 export const join = {
   title: "Join this group?",
-  body: "You were invited to a group. You’ll see its expenses and balances once you join.",
   submit: "Join group",
   joining: "Joining…",
   back: "Not now",

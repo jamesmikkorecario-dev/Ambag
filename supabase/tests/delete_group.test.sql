@@ -36,9 +36,11 @@ select is((select count(*) from public.groups where id = current_setting('t.g'):
 
 -- Ben settles up (confirmed) and has another payment still pending; plus rows in the other child tables
 reset role;
+-- the pending payment goes in first: while Ben still owes, 100 is within what is owed
 insert into public.settlements (group_id, from_member, to_member, amount, method, status, created_by) values
-  (current_setting('t.g')::uuid, current_setting('t.ben')::uuid, current_setting('t.ana')::uuid, 5000, 'cash', 'confirmed', '00000000-0000-4000-8000-00000000aa01'),
   (current_setting('t.g')::uuid, current_setting('t.ben')::uuid, current_setting('t.ana')::uuid, 100, 'cash', 'pending', '00000000-0000-4000-8000-00000000bb02');
+insert into public.settlements (group_id, from_member, to_member, amount, method, status, created_by) values
+  (current_setting('t.g')::uuid, current_setting('t.ben')::uuid, current_setting('t.ana')::uuid, 5000, 'cash', 'confirmed', '00000000-0000-4000-8000-00000000aa01');
 insert into public.reminders (group_id, debtor_member, creditor_member, every_days, created_by)
   values (current_setting('t.g')::uuid, current_setting('t.ben')::uuid, current_setting('t.ana')::uuid, 3, '00000000-0000-4000-8000-00000000aa01');
 insert into public.budgets (group_id, category, amount) values (current_setting('t.g')::uuid, 'Food', 100000);

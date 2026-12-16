@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { FieldMessages, insetFocus, labelClass } from "./field";
@@ -212,18 +211,15 @@ export function Select<T extends string>({
             className={`absolute top-1/2 right-4 -mt-2 size-4 text-muted-foreground transition-transform duration-200 ease-out motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
           />
         </button>
-        <AnimatePresence>
-          {open ? (
-            <motion.ul
-              layoutScroll
+        {open ? (
+            <ul
               ref={list}
               id={listId}
               role="listbox"
               aria-labelledby={labelId}
               data-lenis-prevent
-              exit={{ opacity: 0, transition: { duration: 0.12 } }}
               onMouseDown={(e) => e.preventDefault()}
-              className={`neu-raised absolute left-0 z-50 max-h-64 overflow-y-auto rounded-2xl p-1.5 ${up ? "bottom-full mb-2" : "top-full mt-2"} ${popupClassName}`}
+              className={`neu-raised fade-in absolute left-0 z-50 max-h-64 overflow-y-auto rounded-2xl p-1.5 ${up ? "bottom-full mb-2" : "top-full mt-2"} ${popupClassName}`}
             >
               {options.map((option, i) => {
                 const detail = option.disabled ? (option.disabledReason ?? option.description) : option.description;
@@ -252,9 +248,8 @@ export function Select<T extends string>({
                   </li>
                 );
               })}
-            </motion.ul>
+            </ul>
           ) : null}
-        </AnimatePresence>
       </div>
       <FieldMessages hintId={hintId} hint={hint} />
     </div>

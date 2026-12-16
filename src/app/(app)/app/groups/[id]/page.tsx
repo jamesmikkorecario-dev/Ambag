@@ -12,39 +12,72 @@ import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { List, ListRow } from "@/components/ui/list";
 import { group as copy, groups } from "@/lib/app-content";
+import { expenseList } from "@/lib/app-content-group";
 import { org } from "@/lib/app-content-org";
 import { settle } from "@/lib/app-content-settle";
 import { formatCentavos } from "@/lib/money/format";
+import { cache } from "react";
 import { requireUser } from "@/lib/supabase/server";
+import type { Database } from "@/lib/supabase/types";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+const LATEST = 50;
+const PAGE = 1000; // PostgREST's default max rows per response
+
+/** Total of the counted expenses (what balances count), summed in pages of one column so the list itself can stay short. */
+async function countedTotal(supabase: SupabaseClient<Database>, groupId: string) {
+  let sum = 0;
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from("expenses")
+      .select("total")
+      .eq("group_id", groupId)
+      .is("deleted_at", null)
+      .in("approval_status", ["not_needed", "approved"])
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error) return null;
+    for (const e of data) sum += e.total;
+    if (data.length < PAGE) return sum;
+  }
+}
 
 const shortDate = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
+// One groups query per request: the page and its metadata share it.
+const loadGroupRow = cache(async (id: string) => {
+  const { supabase } = await requireUser();
+  return supabase.from("groups").select("name, kind").eq("id", id).maybeSingle();
+});
+
 export async function generateMetadata({ params }: PageProps<"/app/groups/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const { supabase } = await requireUser();
-  const { data } = await supabase.from("groups").select("name").eq("id", id).maybeSingle();
+  const { data } = await loadGroupRow(id);
   return { title: `${data?.name ?? copy.back} · Ambag` };
 }
 
-export default async function GroupPage({ params }: PageProps<"/app/groups/[id]">) {
-  const { id } = await params;
+export default async function GroupPage({ params, searchParams }: PageProps<"/app/groups/[id]">) {
+  const [{ id }, { all }] = await Promise.all([params, searchParams]);
   const { supabase, user } = await requireUser();
-  const [group, members, balances, expenses, pending] = await Promise.all([
-    supabase.from("groups").select("name, kind").eq("id", id).maybeSingle(),
+  const [group, members, balances, expenses, pending, total] = await Promise.all([
+    loadGroupRow(id),
     supabase.from("group_members").select("id, user_id, display_name, role").eq("group_id", id).order("created_at"),
     supabase.from("member_balances").select("member_id, balance").eq("group_id", id),
     supabase
       .from("expenses")
-      .select("id, title, total, spent_on, approval_status, expense_payers(member_id, amount)")
+      .select("id, title, total, spent_on, approval_status, expense_payers(member_id, amount)", { count: "exact" })
       .eq("group_id", id)
       .is("deleted_at", null)
       .order("spent_on", { ascending: false })
-      .order("created_at", { ascending: false }),
+      .order("created_at", { ascending: false })
+      // shortcut: "all" is capped by PostgREST max rows (1000), upgrade to keyset paging for bigger groups.
+      .limit(all === "1" ? PAGE : LATEST),
     supabase.from("settlements").select("to_member").eq("group_id", id).eq("status", "pending"),
+    countedTotal(supabase, id),
   ]);
   // A malformed id errors, and RLS hides groups you're not in: both are "not found".
   if (!group.data) notFound();
-  if (members.error || balances.error || expenses.error || pending.error) {
+  if (members.error || balances.error || expenses.error || pending.error || total === null) {
     return (
       <p role="alert" className="text-danger">
         {copy.loadError}
@@ -53,7 +86,8 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
   }
 
   const isOrg = group.data.kind === "org";
-  // Org expenses not counted yet (waiting for approval, or rejected); barkada expenses are always 'not_needed'.
+  const invite = isOrg ? org.invite : { title: copy.inviteTitle, body: copy.inviteBody, action: copy.inviteAction };
+  // Org expenses not counted yet (waiting for approval, or rejected); barkada expenses are always 'not_needed'. Only the listed rows are checked: the total comes from all of them.
   const held = new Map<string, "pending" | "rejected">();
   for (const e of expenses.data) if (e.approval_status === "pending" || e.approval_status === "rejected") held.set(e.id, e.approval_status);
 
@@ -61,7 +95,6 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
   const nameOf = new Map(members.data.map((m) => [m.id, m.display_name]));
   const me = members.data.find((m) => m.user_id === user.id);
   const mine = me ? (balanceOf.get(me.id) ?? 0) : 0;
-  const total = expenses.data.reduce((sum, e) => (held.has(e.id) ? sum : sum + e.total), 0);
   // Pending payments you can confirm: addressed to you, or to a guest you're owner/treasurer for.
   const privileged = me?.role === "owner" || me?.role === "treasurer";
   const waiting = pending.data.filter((s) => {
@@ -113,11 +146,11 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
           {members.data.length === 1 ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent-soft p-4">
               <div className="min-w-0 flex-1 basis-56">
-                <p className="font-semibold">{copy.inviteTitle}</p>
-                <p className="text-sm text-muted-foreground">{copy.inviteBody}</p>
+                <p className="font-semibold">{invite.title}</p>
+                <p className="text-sm text-muted-foreground">{invite.body}</p>
               </div>
               <Link href={`/app/groups/${id}/members`} className={buttonClass("primary", "sm")}>
-                {copy.inviteAction}
+                {invite.action}
               </Link>
             </div>
           ) : null}
@@ -163,6 +196,14 @@ export default async function GroupPage({ params }: PageProps<"/app/groups/[id]"
               })}
             </List>
           )}
+          {all !== "1" && expenses.count && expenses.count > expenses.data.length ? (
+            <p className="text-sm text-muted-foreground">
+              {expenseList.showingLatest(expenses.data.length, expenses.count)}{" "}
+              <Link href={`/app/groups/${id}?all=1`} className="font-semibold underline underline-offset-2 hover:text-accent">
+                {expenseList.showAll(expenses.count)}
+              </Link>
+            </p>
+          ) : null}
         </section>
       </div>
 

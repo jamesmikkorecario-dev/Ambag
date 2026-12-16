@@ -22,6 +22,7 @@ export const org = {
   },
   expenseCategoryLabel: "Category",
   expenseCategoryHint: "Counts toward that category’s budget.",
+  invite: { title: "Invite your members", body: "Share an invite link so members can join the org.", action: "Invite members" },
   badges: { pending: "Waiting for approval", rejected: "Rejected" },
 
   budgets: {

@@ -5,12 +5,13 @@ import { z } from "zod";
 import { expenseErrors as msg } from "@/lib/app-content-expense";
 import { buildExpense, expenseInputSchema } from "@/lib/expense/build";
 import { keepIfImage } from "@/lib/image-verify";
-import { requireUser } from "@/lib/supabase/server";
+import { createClient, requireUser } from "@/lib/supabase/server";
 
-export type ExpenseResult = { ok: true } | { ok: false; error: string; fieldErrors?: Record<string, string> };
+export type ExpenseResult = { ok: true } | { ok: false; error: string; fieldErrors?: Record<string, string>; expired?: true };
 
 /** Postgres code → a message that names what to do. */
 function friendly(code: string | undefined) {
+  if (code === "40001") return msg.stale;
   if (code === "42501") return msg.notAllowed;
   if (code === "23514" || code === "23503") return msg.mismatch;
   return msg.saveFailed;
@@ -21,6 +22,8 @@ export async function saveExpense(raw: unknown): Promise<ExpenseResult> {
   const parsed = expenseInputSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: msg.saveFailed };
   const input = parsed.data;
+  // Answer an expired session in place (requireUser would redirect and the form could not keep the draft).
+  if (!(await (await createClient()).auth.getClaims()).data?.claims?.sub) return { ok: false, error: msg.sessionExpired, expired: true };
   const { supabase } = await requireUser();
 
   // Same order as the page, so leftover centavos land on the same members as in the preview.

@@ -33,6 +33,7 @@ export type SavedExpense = {
   mode: Mode;
   payers: { memberId: string; amount: number }[];
   shares: { memberId: string; amount: number }[];
+  /** `amount` is the line total (unit price × qty). */
   items: { label: string; amount: number; qty: number; memberIds: string[] }[];
 };
 
@@ -65,7 +66,7 @@ export function inputFromSaved(saved: SavedExpense, members: readonly string[]) 
         ? {
             ...common,
             mode: "item",
-            items: saved.items.map((i) => ({ label: i.label, amount: centavosToInput(i.amount), qty: i.qty, members: i.memberIds })),
+            items: saved.items.map((i) => ({ label: i.label, amount: centavosToInput(Math.round(i.amount / i.qty)), qty: i.qty, members: i.memberIds })),
             // Service charge and tax are not stored apart: what the items don't cover comes back as one extra.
             service: extra > 0 ? centavosToInput(extra) : "",
           }

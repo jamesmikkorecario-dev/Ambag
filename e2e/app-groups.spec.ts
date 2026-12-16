@@ -4,6 +4,7 @@ import { expect, prepare, test } from "./fixtures";
 import { adminSignUp } from "./admin";
 import { createClient } from "@supabase/supabase-js";
 import { deleteGroup, group, groupSearch, groups, invite, join, members, profile, setup, signIn } from "../src/lib/app-content";
+import { joinPreview } from "../src/lib/app-content-invite";
 
 // Needs local Supabase (`npx supabase start`) with Mailpit on :54324, and the app built with its env vars.
 test.skip(process.env.SUPABASE_E2E !== "1", "set SUPABASE_E2E=1 with local Supabase running");
@@ -109,7 +110,7 @@ test("create group, add guest, invite; a second user joins", async ({ page, brow
     await expect(b).toHaveURL(/\/sign-in\?next=%2Fapp%2Fjoin%2F/);
     await createUser(`${nameB}@example.com`);
     await signInHere(b, `${nameB}@example.com`);
-    await expect(b.getByRole("heading", { name: join.title })).toBeVisible();
+    await expect(b.getByRole("heading", { name: joinPreview.title(groupName) })).toBeVisible();
     await b.getByRole("button", { name: join.submit }).click();
     await expect(b).toHaveURL(groupUrl);
     await expect(b.getByRole("heading", { level: 1, name: groupName })).toBeVisible();

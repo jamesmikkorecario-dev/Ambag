@@ -54,7 +54,7 @@ describe("buildExpense", () => {
         tax: "",
         items: [
           { label: "Sinigang", amount: "600", qty: 1, members: [A, B] },
-          { label: "Rice", amount: "300", qty: 3, members: [C] },
+          { label: "Rice", amount: "100", qty: 3, members: [C] },
         ],
       }),
       members,
@@ -100,6 +100,30 @@ describe("buildExpense", () => {
     expect(payload).toBeUndefined();
     expect(Object.keys(errors).sort()).toEqual(["amount", "spentOn", "split", "title"]);
     expect(buildExpense(input({ title: "x".repeat(81) }), members).errors.title).toBeDefined();
+  });
+
+  it("item price is per unit: line total = price × qty, extras and shares use the line total", () => {
+    const { payload, shares, total } = buildExpense(
+      input({ mode: "item", items: [{ label: "Rice", amount: "33.33", qty: 3, members: [A, B] }], service: "10" }),
+      members,
+    );
+    expect(payload?.items?.[0]).toMatchObject({ amount: 9999, qty: 3 });
+    expect(total).toBe(10999);
+    expect(Object.values(shares).reduce((a, b) => a + b, 0)).toBe(10999);
+  });
+
+  it("amounts over ₱10,000,000 are rejected with the max message, never clamped", () => {
+    const over = buildExpense(input({ amount: "10000000.01" }), members);
+    expect(over.payload).toBeUndefined();
+    expect(over.errors.amount).toMatch(/10,000,000/);
+    const line = buildExpense(input({ mode: "item", items: [{ label: "X", amount: "5000000", qty: 3, members: [A] }] }), members);
+    expect(line.errors["item.0.amount"]).toMatch(/10,000,000/);
+    expect(buildExpense(input({ amount: "10000000" }), members).errors.amount).toBeUndefined();
+  });
+
+  it("an edit carries expected_updated_at into the payload", () => {
+    const r = buildExpense(input({ id: "11111111-1111-4111-8111-111111111111", expectedUpdatedAt: "2026-12-01T00:00:00Z" }), members);
+    expect(r.payload?.expected_updated_at).toBe("2026-12-01T00:00:00Z");
   });
 
   it("item rows are checked one by one", () => {

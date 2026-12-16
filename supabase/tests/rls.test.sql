@@ -216,7 +216,7 @@ select is((select display_name from public.profiles where user_id = '00000000-00
 -- ── storage ──
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000bb02","role":"authenticated"}', true);
 set local role authenticated;
-select lives_ok($$insert into storage.objects (bucket_id, name, owner) values ('receipts', '00000000-0000-4000-8000-000000000091/r.png', '00000000-0000-4000-8000-00000000bb02')$$,
+select lives_ok($$insert into storage.objects (bucket_id, name, owner) values ('receipts', '00000000-0000-4000-8000-000000000091/receipts/00000000-0000-4000-8000-0000000000e9.png', '00000000-0000-4000-8000-00000000bb02')$$,
   'member uploads a receipt');
 select lives_ok($$insert into storage.objects (bucket_id, name, owner) values ('qr', '00000000-0000-4000-8000-00000000bb02/qr.png', '00000000-0000-4000-8000-00000000bb02')$$,
   'user uploads their own QR');
@@ -227,7 +227,7 @@ select is((select count(*) from storage.objects where bucket_id = 'qr'), 1::bigi
 select is((select count(*) from storage.objects where bucket_id = 'receipts'), 1::bigint, 'co-member reads a receipt');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000cc03","role":"authenticated"}', true);
 select is((select count(*) from storage.objects), 0::bigint, 'outsider reads no files');
-select throws_ok($$insert into storage.objects (bucket_id, name, owner) values ('receipts', '00000000-0000-4000-8000-000000000091/x.png', '00000000-0000-4000-8000-00000000cc03')$$,
+select throws_ok($$insert into storage.objects (bucket_id, name, owner) values ('receipts', '00000000-0000-4000-8000-000000000091/receipts/00000000-0000-4000-8000-0000000000ea.png', '00000000-0000-4000-8000-00000000cc03')$$,
   '42501', null, 'outsider cannot upload a receipt');
 
 select * from finish();

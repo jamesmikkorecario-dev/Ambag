@@ -2,17 +2,16 @@
 
 import Lenis from "lenis";
 import { usePathname } from "next/navigation";
+import { MotionConfig } from "motion/react";
 import { useEffect, type ReactNode } from "react";
+import { setActiveLenis } from "./scroll-lock";
 
 const easeOutExpo = (t: number) => (t === 1 ? 1 : 1 - 2 ** (-10 * t));
-
-/** The live Lenis instance, or null while native scrolling is in use (reduced motion, before mount). */
-let active: Lenis | null = null;
 
 /**
  * Window-level smooth scroll. Lenis still scrolls the real window, so `useScroll` and the story
  * progress keep reading native `scrollY`. Touch stays native; reduced motion = no Lenis at all.
- * Rendered as a plain pass-through so the tree never remounts when Lenis turns on or off.
+ * The tree never remounts when Lenis turns on or off.
  */
 export function SmoothScroll({ children }: { children: ReactNode }) {
   const pathname = usePathname(); // re-run on navigation
@@ -32,12 +31,13 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     };
   }, [pathname]);
 
-  return children;
+  // Motion's reduced-motion setting is only needed on the landing page, so only it ships the library.
+  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }
 
 function start() {
   const lenis = new Lenis({ duration: 1, easing: easeOutExpo, smoothWheel: true, syncTouch: false, autoRaf: true });
-  active = lenis;
+  setActiveLenis(lenis);
 
   // One delegated handler for every in-page link. Lenis reads scroll-padding-top and the target's
   // scroll-margin-top itself, so targets land exactly where native anchors do (below header / phone).
@@ -65,38 +65,6 @@ function start() {
   return () => {
     document.removeEventListener("click", onClick);
     lenis.destroy();
-    if (active === lenis) active = null;
+    setActiveLenis(null);
   };
-}
-
-/** Scroll the window to `y`: smooth through Lenis when it runs, an instant jump otherwise (reduced motion). */
-export function scrollToY(y: number) {
-  if (active) active.scrollTo(y, { force: true });
-  else window.scrollTo({ top: y });
-}
-
-/**
- * Freeze page scrolling without moving it: stops Lenis and hides
- * overflow on <html> with a stable scrollbar gutter, so layout and scrollY stay put.
- */
-export function useScrollLock(locked: boolean) {
-  useEffect(() => {
-    if (!locked) return;
-    const lenis = active;
-    const html = document.documentElement;
-    const y = window.scrollY;
-    const hash = location.hash;
-    const prev = [html.style.overflow, html.style.scrollbarGutter];
-    html.style.scrollbarGutter = "stable";
-    html.style.overflow = "hidden";
-    lenis?.stop();
-    return () => {
-      [html.style.overflow, html.style.scrollbarGutter] = prev;
-      // Layout under the lock (e.g. a card hidden behind its dialog) can shift scrollY: put it back exactly,
-      // unless the lock ended by navigating to an anchor (menu link), and sync Lenis to avoid a stale target.
-      if (location.hash === hash) window.scrollTo(0, y);
-      lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
-      lenis?.start();
-    };
-  }, [locked]);
 }

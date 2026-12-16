@@ -6,6 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { friendlyError, type ActionResult, type MemberRole } from "@/components/app/group-rpc";
 import { deleteGroup as deleteCopy, groups, invite, members } from "@/lib/app-content";
+import { inviteLinks } from "@/lib/app-content-invite";
 import { requireUser } from "@/lib/supabase/server";
 
 const id = z.uuid();
@@ -35,7 +36,11 @@ export async function addGuest(groupId: string, form: FormData): Promise<ActionR
   }
   const { supabase } = await requireUser();
   const { error } = await supabase.from("group_members").insert({ group_id: parsed.data.groupId, display_name: parsed.data.name });
-  if (error) return { ok: false, error: friendlyError(error.message) };
+  if (error) {
+    // 23505: another active member already has this name (case and outer spaces ignored).
+    if (error.code === "23505") return { ok: false, error: inviteLinks.duplicateName, fieldErrors: { name: inviteLinks.duplicateName } };
+    return { ok: false, error: friendlyError(error.message) };
+  }
   refresh(groupId);
   return { ok: true };
 }
@@ -48,6 +53,16 @@ export async function createInvite(groupId: string, memberId?: string): Promise<
   if (error || !token) return { ok: false, error: invite.error };
   const { data } = await supabase.from("invites").select("expires_at").eq("token", token).single();
   return { ok: true, token, expiresAt: data?.expires_at ?? new Date(Date.now() + 7 * 864e5).toISOString() };
+}
+
+/** Owner/treasurer: every existing invite link of the group stops working. */
+export async function resetInviteLink(groupId: string): Promise<ActionResult> {
+  if (!id.safeParse(groupId).success) return generic;
+  const { supabase } = await requireUser();
+  const { error } = await supabase.rpc("reset_invite_link", { p_group: groupId });
+  if (error) return { ok: false, error: error.code === "42501" ? inviteLinks.resetForbidden : inviteLinks.resetError };
+  refresh(groupId);
+  return { ok: true };
 }
 
 export async function setMemberRole(groupId: string, memberId: string, newRole: MemberRole): Promise<ActionResult> {

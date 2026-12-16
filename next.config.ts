@@ -9,9 +9,13 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
 ];
 
+// Not content-hashed, so a day plus stale-while-revalidate rather than immutable.
+const stableCache = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
+const stableAssets = ["/brand/:path*", "/icon.svg", "/pwa-icon/:size", "/apple-icon", "/opengraph-image", "/manifest.webmanifest"];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  headers: async () => [{ source: "/:path*", headers: securityHeaders }, ...stableAssets.map((source) => ({ source, headers: stableCache }))],
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },

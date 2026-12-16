@@ -9,8 +9,8 @@ export function PageHeader({ title, subtitle, back, action }: { title: string; s
       {back ? <BackLink href={back.href}>{back.label}</BackLink> : null}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-extrabold tracking-tight">{title}</h1>
-          {subtitle ? <p className="truncate text-sm text-muted-foreground">{subtitle}</p> : null}
+          <h1 className="break-words text-2xl font-extrabold tracking-tight">{title}</h1>
+          {subtitle ? <p className="break-words text-sm text-muted-foreground">{subtitle}</p> : null}
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>

@@ -10,8 +10,8 @@ import { requireUser } from "@/lib/supabase/server";
 type Result = { ok: true } | { ok: false; error: string };
 const msg = copy.errors;
 
-/** Postgres code → a message that names what to do. */
-const friendly = (code: string | undefined) => (code === "42501" ? msg.notAllowed : msg.generic);
+/** Postgres code → a message that names what to do. 23505: one pending payment per pair (a second tab got there first). */
+const friendly = (code: string | undefined) => (code === "42501" ? msg.notAllowed : code === "23505" ? msg.duplicate : msg.generic);
 
 function refresh(groupId: string) {
   revalidatePath(`/app/groups/${groupId}`, "layout");

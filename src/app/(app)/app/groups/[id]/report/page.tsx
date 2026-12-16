@@ -30,7 +30,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mb-8">
       <h2 className="mb-2 text-lg font-bold">{title}</h2>
-      <div className="overflow-x-auto print:overflow-visible">{children}</div>
+      {/* Scrolls sideways on a phone, so keyboard users must be able to focus it. */}
+      <div role="region" aria-label={title} tabIndex={0} className="overflow-x-auto print:overflow-visible">
+        {children}
+      </div>
     </section>
   );
 }
@@ -74,6 +77,7 @@ export default async function ReportPage({ params }: PageProps<"/app/groups/[id]
         <p className="text-sm text-muted-foreground">
           {copy.expenseCount(data.expenses.length)} · {copy.settled}: {formatCentavos(settled)}
         </p>
+        {data.pending ? <p className="text-sm font-semibold">{exportCopy.pendingNote(data.pending)}</p> : null}
       </Section>
 
       {org || data.expenses.some((e) => e.category) ? (
@@ -161,6 +165,7 @@ export default async function ReportPage({ params }: PageProps<"/app/groups/[id]
                 <tr key={i}>
                   <td className={td}>
                     {s.method === "forgiven" ? copy.forgaveRow(name(s.to_member), name(s.from_member)) : copy.settlementRow(name(s.from_member), name(s.to_member))}
+                    {s.self_confirmed ? <span className="ml-2 text-sm font-semibold text-danger">{copy.selfConfirmed}</span> : null}
                   </td>
                   <td className={`${td} ${num}`}>{formatCentavos(s.amount)}</td>
                 </tr>

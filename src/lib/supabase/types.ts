@@ -97,34 +97,34 @@ isOneToOne: false
                   ]
                 },"expense_item_members": {
                   Row: {
-                    "item_id": string,"member_id": string
+                    "group_id": string,"item_id": string,"member_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "item_id": string,"member_id": string
+                    "group_id": string,"item_id": string,"member_id": string
                   }
                   Update: {
-                    "item_id"?: string,"member_id"?: string
+                    "group_id"?: string,"item_id"?: string,"member_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "expense_item_members_group_id_member_id_fkey"
+      columns: ["group_id","member_id"]
+isOneToOne: false
+      referencedRelation: "group_members"
+      referencedColumns: ["group_id","id"]
+    },{
+      foreignKeyName: "expense_item_members_group_id_member_id_fkey"
+      columns: ["group_id","member_id"]
+isOneToOne: false
+      referencedRelation: "member_balances"
+      referencedColumns: ["group_id","member_id"]
+    },{
       foreignKeyName: "expense_item_members_item_id_fkey"
       columns: ["item_id"]
 isOneToOne: false
       referencedRelation: "expense_items"
       referencedColumns: ["id"]
-    },{
-      foreignKeyName: "expense_item_members_member_id_fkey"
-      columns: ["member_id"]
-isOneToOne: false
-      referencedRelation: "group_members"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "expense_item_members_member_id_fkey"
-      columns: ["member_id"]
-isOneToOne: false
-      referencedRelation: "member_balances"
-      referencedColumns: ["member_id"]
     }
                   ]
                 },"expense_items": {
@@ -149,14 +149,14 @@ isOneToOne: false
                   ]
                 },"expense_payers": {
                   Row: {
-                    "amount": number,"expense_id": string,"member_id": string
+                    "amount": number,"expense_id": string,"group_id": string,"member_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"expense_id": string,"member_id": string
+                    "amount": number,"expense_id": string,"group_id": string,"member_id": string
                   }
                   Update: {
-                    "amount"?: number,"expense_id"?: string,"member_id"?: string
+                    "amount"?: number,"expense_id"?: string,"group_id"?: string,"member_id"?: string
                   }
                   Relationships: [
                     {
@@ -166,29 +166,29 @@ isOneToOne: false
       referencedRelation: "expenses"
       referencedColumns: ["id"]
     },{
-      foreignKeyName: "expense_payers_member_id_fkey"
-      columns: ["member_id"]
+      foreignKeyName: "expense_payers_group_id_member_id_fkey"
+      columns: ["group_id","member_id"]
 isOneToOne: false
       referencedRelation: "group_members"
-      referencedColumns: ["id"]
+      referencedColumns: ["group_id","id"]
     },{
-      foreignKeyName: "expense_payers_member_id_fkey"
-      columns: ["member_id"]
+      foreignKeyName: "expense_payers_group_id_member_id_fkey"
+      columns: ["group_id","member_id"]
 isOneToOne: false
       referencedRelation: "member_balances"
-      referencedColumns: ["member_id"]
+      referencedColumns: ["group_id","member_id"]
     }
                   ]
                 },"expense_shares": {
                   Row: {
-                    "amount": number,"expense_id": string,"member_id": string
+                    "amount": number,"expense_id": string,"group_id": string,"member_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"expense_id": string,"member_id": string
+                    "amount": number,"expense_id": string,"group_id": string,"member_id": string
                   }
                   Update: {
-                    "amount"?: number,"expense_id"?: string,"member_id"?: string
+                    "amount"?: number,"expense_id"?: string,"group_id"?: string,"member_id"?: string
                   }
                   Relationships: [
                     {
@@ -198,17 +198,17 @@ isOneToOne: false
       referencedRelation: "expenses"
       referencedColumns: ["id"]
     },{
-      foreignKeyName: "expense_shares_member_id_fkey"
-      columns: ["member_id"]
+      foreignKeyName: "expense_shares_group_id_member_id_fkey"
+      columns: ["group_id","member_id"]
 isOneToOne: false
       referencedRelation: "group_members"
-      referencedColumns: ["id"]
+      referencedColumns: ["group_id","id"]
     },{
-      foreignKeyName: "expense_shares_member_id_fkey"
-      columns: ["member_id"]
+      foreignKeyName: "expense_shares_group_id_member_id_fkey"
+      columns: ["group_id","member_id"]
 isOneToOne: false
       referencedRelation: "member_balances"
-      referencedColumns: ["member_id"]
+      referencedColumns: ["group_id","member_id"]
     }
                   ]
                 },"expenses": {
@@ -233,18 +233,38 @@ isOneToOne: false
                   ]
                 },"group_members": {
                   Row: {
-                    "created_at": string,"display_name": string,"group_id": string,"id": string,"role": Database["public"]['Enums']["member_role"],"user_id": string | null
+                    "created_at": string,"display_name": string,"group_id": string,"id": string,"left_at": string | null,"left_user_id": string | null,"role": Database["public"]['Enums']["member_role"],"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name": string,"group_id": string,"id"?: string,"role"?: Database["public"]['Enums']["member_role"],"user_id"?: string | null
+                    "created_at"?: string,"display_name": string,"group_id": string,"id"?: string,"left_at"?: string | null,"left_user_id"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"user_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string,"group_id"?: string,"id"?: string,"role"?: Database["public"]['Enums']["member_role"],"user_id"?: string | null
+                    "created_at"?: string,"display_name"?: string,"group_id"?: string,"id"?: string,"left_at"?: string | null,"left_user_id"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"user_id"?: string | null
                   }
                   Relationships: [
                     {
       foreignKeyName: "group_members_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"group_removed_users": {
+                  Row: {
+                    "group_id": string,"removed_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "group_id": string,"removed_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "group_id"?: string,"removed_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "group_removed_users_group_id_fkey"
       columns: ["group_id"]
 isOneToOne: false
       referencedRelation: "groups"
@@ -371,14 +391,14 @@ isOneToOne: false
                   ]
                 },"settlements": {
                   Row: {
-                    "amount": number,"created_at": string,"created_by": string,"from_member": string,"group_id": string,"id": string,"method": Database["public"]['Enums']["settlement_method"],"proof_path": string | null,"status": Database["public"]['Enums']["settlement_status"],"to_member": string,"updated_at": string
+                    "amount": number,"created_at": string,"created_by": string,"from_member": string,"group_id": string,"id": string,"method": Database["public"]['Enums']["settlement_method"],"proof_path": string | null,"self_confirmed": boolean,"status": Database["public"]['Enums']["settlement_status"],"to_member": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"created_at"?: string,"created_by"?: string,"from_member": string,"group_id": string,"id"?: string,"method": Database["public"]['Enums']["settlement_method"],"proof_path"?: string | null,"status"?: Database["public"]['Enums']["settlement_status"],"to_member": string,"updated_at"?: string
+                    "amount": number,"created_at"?: string,"created_by"?: string,"from_member": string,"group_id": string,"id"?: string,"method": Database["public"]['Enums']["settlement_method"],"proof_path"?: string | null,"self_confirmed"?: boolean,"status"?: Database["public"]['Enums']["settlement_status"],"to_member": string,"updated_at"?: string
                   }
                   Update: {
-                    "amount"?: number,"created_at"?: string,"created_by"?: string,"from_member"?: string,"group_id"?: string,"id"?: string,"method"?: Database["public"]['Enums']["settlement_method"],"proof_path"?: string | null,"status"?: Database["public"]['Enums']["settlement_status"],"to_member"?: string,"updated_at"?: string
+                    "amount"?: number,"created_at"?: string,"created_by"?: string,"from_member"?: string,"group_id"?: string,"id"?: string,"method"?: Database["public"]['Enums']["settlement_method"],"proof_path"?: string | null,"self_confirmed"?: boolean,"status"?: Database["public"]['Enums']["settlement_status"],"to_member"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -429,13 +449,7 @@ isOneToOne: false
                     "balance": number | null,"group_id": string,"member_id": string
                   }
                   ComputedFields: never
-                  Insert: {
-                           "balance"?: never,"group_id"?: string | null,"member_id"?: string | null
-                         }
-                        Update: {
-                           "balance"?: never,"group_id"?: string | null,"member_id"?: string | null
-                         }
-                        Relationships: [
+                  Relationships: [
                     {
       foreignKeyName: "group_members_group_id_fkey"
       columns: ["group_id"]
@@ -473,11 +487,22 @@ isOneToOne: false
 "has_role":
 { Args: { "p_group": string,"p_roles": (string)[] }; Returns: boolean
                            },
+"hook_before_user_created":
+{ Args: { "event": Json }; Returns: Json
+                           },
+"invite_preview":
+{ Args: { "p_token": string }; Returns: {
+              "already_member": boolean,"group_id": string,"group_name": string,"inviter_name": string,"removed": boolean
+            }[]
+                           },
 "invoke_send_reminders":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "is_member":
 { Args: { "p_group": string }; Returns: boolean
+                           },
+"is_receipt_path":
+{ Args: { "p": string }; Returns: boolean
                            },
 "leave_group":
 { Args: { "p_group": string }; Returns: undefined
@@ -485,8 +510,14 @@ isOneToOne: false
 "member_has_history":
 { Args: { "p_member": string }; Returns: boolean
                            },
+"my_group_ids":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
 "remove_member":
 { Args: { "p_member": string }; Returns: undefined
+                           },
+"reset_invite_link":
+{ Args: { "p_group": string }; Returns: undefined
                            },
 "review_expense":
 { Args: { "p_approve": boolean,"p_expense": string }; Returns: Database["public"]['Enums']["approval_status"]

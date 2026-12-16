@@ -49,9 +49,9 @@ select throws_ok($$update public.group_members set user_id = '00000000-0000-4000
   '42501', null, 'owner cannot reassign user_id');
 select throws_ok($$update public.group_members set group_id = gen_random_uuid() where display_name = 'ben'$$,
   '42501', null, 'owner cannot move a member to another group');
-select lives_ok($$update public.group_members set role = 'officer', display_name = 'Ben B' where display_name = 'ben'$$,
-  'owner can change role and name');
-select is((select role::text from public.group_members where display_name = 'Ben B'), 'officer', 'role change stuck');
+select lives_ok($$update public.group_members set role = 'officer' where display_name = 'ben'$$,
+  'owner can change a role');
+select is((select role::text from public.group_members where display_name = 'ben'), 'officer', 'role change stuck');
 select throws_ok($$update public.groups set kind = 'barkada' where id = '00000000-0000-4000-8000-0000000000a1'$$,
   '42501', null, 'owner cannot change group kind');
 select throws_ok($$update public.groups set approval_threshold = 1 where id = '00000000-0000-4000-8000-0000000000a1'$$,
@@ -60,7 +60,7 @@ select lives_ok($$update public.groups set name = 'Org 2' where id = '00000000-0
   'owner can rename the group');
 select lives_ok($$select public.set_approval_threshold('00000000-0000-4000-8000-0000000000a1', 1000)$$,
   'threshold RPC still works');
-select lives_ok($$update public.group_members set role = 'member' where display_name = 'Ben B'$$, 'owner demotes ben back');
+select lives_ok($$update public.group_members set role = 'member' where display_name = 'ben'$$, 'owner demotes ben back');
 
 -- ── M2: approval cannot be bypassed ──
 select public.t_as('bb02');
@@ -138,34 +138,34 @@ select set_config('storage.allow_delete_query', 'true', true);
 
 select public.t_as('bb02');
 select lives_ok($$insert into storage.objects (bucket_id, name, owner_id)
-  values ('receipts', '00000000-0000-4000-8000-0000000000a1/r.jpg', '00000000-0000-4000-8000-00000000bb02')$$,
+  values ('receipts', '00000000-0000-4000-8000-0000000000a1/receipts/00000000-0000-4000-8000-0000000000e9.jpg', '00000000-0000-4000-8000-00000000bb02')$$,
   'member uploads a receipt');
 select public.t_as('cc03');
-select is((select count(*) from storage.objects where name = '00000000-0000-4000-8000-0000000000a1/r.jpg'), 1::bigint,
+select is((select count(*) from storage.objects where name = '00000000-0000-4000-8000-0000000000a1/receipts/00000000-0000-4000-8000-0000000000e9.jpg'), 1::bigint,
   'other member reads it');
-select is(public.t_rows($$update storage.objects set metadata = '{}' where name = '00000000-0000-4000-8000-0000000000a1/r.jpg'$$),
+select is(public.t_rows($$update storage.objects set metadata = '{}' where name = '00000000-0000-4000-8000-0000000000a1/receipts/00000000-0000-4000-8000-0000000000e9.jpg'$$),
   0::bigint, 'other member cannot overwrite it');
-select is(public.t_rows($$delete from storage.objects where name = '00000000-0000-4000-8000-0000000000a1/r.jpg'$$),
+select is(public.t_rows($$delete from storage.objects where name = '00000000-0000-4000-8000-0000000000a1/receipts/00000000-0000-4000-8000-0000000000e9.jpg'$$),
   0::bigint, 'other member cannot delete it');
 select public.t_as('bb02');
-select is(public.t_rows($$update storage.objects set metadata = '{}' where name = '00000000-0000-4000-8000-0000000000a1/r.jpg'$$),
+select is(public.t_rows($$update storage.objects set metadata = '{}' where name = '00000000-0000-4000-8000-0000000000a1/receipts/00000000-0000-4000-8000-0000000000e9.jpg'$$),
   1::bigint, 'uploader can overwrite it');
 select public.t_as('dd04');
-select is(public.t_rows($$delete from storage.objects where name = '00000000-0000-4000-8000-0000000000a1/r.jpg'$$),
+select is(public.t_rows($$delete from storage.objects where name = '00000000-0000-4000-8000-0000000000a1/receipts/00000000-0000-4000-8000-0000000000e9.jpg'$$),
   1::bigint, 'treasurer can delete it');
 
 -- ── L2: push subscriptions ──
 select public.t_as('bb02');
 select lives_ok($$insert into public.push_subscriptions (endpoint, p256dh, auth)
-  values ('https://push.example.test/abc', repeat('p', 87), repeat('a', 22))$$, 'normal subscription is stored');
+  values ('https://fcm.googleapis.com/fcm/send/abc', repeat('p', 87), repeat('a', 22))$$, 'normal subscription is stored');
 select throws_ok($$insert into public.push_subscriptions (endpoint, p256dh, auth)
   values ('http://push.example.test/abc', 'p', 'a')$$, '23514', null, 'non-https endpoint is rejected');
 select throws_ok($$insert into public.push_subscriptions (endpoint, p256dh, auth)
-  values ('https://push.example.test/' || repeat('x', 1100), 'p', 'a')$$, '23514', null, 'oversized endpoint is rejected');
+  values ('https://fcm.googleapis.com/fcm/send/' || repeat('x', 1100), 'p', 'a')$$, '23514', null, 'oversized endpoint is rejected');
 select throws_ok($$insert into public.push_subscriptions (endpoint, p256dh, auth)
-  values ('https://push.example.test/def', repeat('p', 200), 'a')$$, '23514', null, 'oversized p256dh is rejected');
+  values ('https://fcm.googleapis.com/fcm/send/def', repeat('p', 200), 'a')$$, '23514', null, 'oversized p256dh is rejected');
 select throws_ok($$insert into public.push_subscriptions (endpoint, p256dh, auth)
-  values ('https://push.example.test/ghi', 'p', repeat('a', 100))$$, '23514', null, 'oversized auth is rejected');
+  values ('https://fcm.googleapis.com/fcm/send/ghi', 'p', repeat('a', 100))$$, '23514', null, 'oversized auth is rejected');
 
 -- ── advisors ──
 reset role;

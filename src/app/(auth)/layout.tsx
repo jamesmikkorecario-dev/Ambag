@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Mascot } from "@/components/brand/mascot";
-import { AuthHeader } from "@/components/sections/site-header";
+import { AuthHeader } from "@/components/sections/header-shell";
 import { hero } from "@/lib/content";
 
 // Sign-in is for people already using Ambag: keep it out of search.

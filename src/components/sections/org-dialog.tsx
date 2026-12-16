@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { useScrollLock } from "@/components/smooth-scroll";
+import { useScrollLock } from "@/components/scroll-lock";
 import { IconButton } from "@/components/ui/icon-button";
 
 export const morph = { type: "spring", stiffness: 380, damping: 34 } as const;

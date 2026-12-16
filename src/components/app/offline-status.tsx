@@ -82,7 +82,7 @@ export function OfflineStatus() {
           </span>
         </p>
       )}
-      {notice ? <p className="text-sm font-semibold">{copy.queued}</p> : null}
+      {notice && pending ? <p className="text-sm font-semibold">{copy.queued}</p> : null}
       {pending ? (
         <div className="flex items-center justify-between gap-3">
           <p className="flex items-center gap-2 text-sm font-semibold">

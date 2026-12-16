@@ -21,6 +21,12 @@ type Step =
   | { step: "review"; receipt: ParsedReceipt; image: Blob; saving: boolean; error?: string }
   | { step: "failed"; message: string };
 
+/** The receipt gives line totals; the form wants a unit price. Not divisible by the quantity → one line of qty 1, so the total stays exact. */
+function unitPrice(i: { amount: number; qty: number }) {
+  const qty = Math.min(999, Math.max(1, Math.round(i.qty)));
+  return i.amount % qty === 0 ? { amount: centavosToInput(i.amount / qty), qty } : { amount: centavosToInput(i.amount), qty: 1 };
+}
+
 /** Receipt → the form's item-mode state. Every item starts shared by everyone; the user fixes it in the form. */
 function toPatch(r: ParsedReceipt, memberIds: string[], path: string): Partial<ExpenseInput> {
   // Nothing readable: keep the photo, leave the form as the user has it.
@@ -29,7 +35,7 @@ function toPatch(r: ParsedReceipt, memberIds: string[], path: string): Partial<E
   const computed = r.items.reduce((a, i) => a + i.amount, 0) + (r.serviceCharge ?? 0) + (r.tax ?? 0);
   return {
     mode: "item",
-    items: r.items.map((i) => ({ label: i.label.slice(0, 200), amount: centavosToInput(i.amount), qty: Math.min(999, Math.max(1, Math.round(i.qty))), members: memberIds })),
+    items: r.items.map((i) => ({ label: i.label.slice(0, 200), ...unitPrice(i), members: memberIds })),
     service: extra(r.serviceCharge),
     tax: extra(r.tax),
     amount: centavosToInput(r.total ?? computed),

@@ -26,6 +26,36 @@ export type GroupPlan = {
   pending: PendingSettlement[];
 };
 
+export type RejectedSettlement = { id: string; to: PlanMember; amount: number; rejectedAt: string };
+
+export const REJECTED_NOTICE_DAYS = 14;
+
+/** The payer's own payments a receiver rejected recently, while that debt is still open and not yet re-sent. */
+export async function loadRejected(supabase: SupabaseClient<Database>, plan: GroupPlan): Promise<RejectedSettlement[]> {
+  if (!plan.me) return [];
+  const since = new Date(Date.now() - REJECTED_NOTICE_DAYS * 86_400_000).toISOString();
+  const { data, error } = await supabase
+    .from("settlements")
+    .select("id, to_member, amount, updated_at")
+    .eq("group_id", plan.groupId)
+    .eq("from_member", plan.me.id)
+    .eq("status", "rejected")
+    .gte("updated_at", since)
+    .order("updated_at", { ascending: false });
+  if (error) throw error;
+  const byId = new Map(plan.members.map((m) => [m.id, m]));
+  return data
+    .filter(
+      (s) =>
+        byId.has(s.to_member) &&
+        plan.transfers.some((t) => t.from.id === plan.me!.id && t.to.id === s.to_member) &&
+        !plan.pending.some((p) => p.from.id === plan.me!.id && p.to.id === s.to_member),
+    )
+    // One notice per receiver: the latest rejection.
+    .filter((s, i, all) => all.findIndex((x) => x.to_member === s.to_member) === i)
+    .map((s) => ({ id: s.id, to: byId.get(s.to_member)!, amount: s.amount, rejectedAt: s.updated_at }));
+}
+
 /**
  * Everything settle-up and utang screens need for the given groups, in 4 queries total (RLS scopes them to the caller).
  * Shared contract for R2: don't recompute balances elsewhere.
